@@ -1,5 +1,41 @@
 # 更新日志
 
+## 0.1.0 — 2026-11-28
+
+### 中文
+
+十一个包统一升至 `0.1.0`（新增 `@v5md/bridge`）。本次发布带来完整的移动端自适应布局、App WebView 原生桥接能力、六大移动平台示例工程、视频插件交互与宽高增强，以及全仓库中英文双语 README。
+
+**新增**
+
+- **移动端自适应视图与交互（`@v5md/view`）**：支持 `layout: 'auto' | 'desktop' | 'mobile'` 与 `toolbarPlacement: 'top' | 'keyboard' | 'none'`；内置 `ViewportManager` 监听 `visualViewport` 并自动避让软键盘；大纲变为底部抽屉、表格独立横向滚动、链接支持气泡菜单与 `onOpenLink` 拦截；键盘条模式（模式 A）在光标进入表格或图片时自动切换上下文工具条，并新增图片宽度档位调节、移动端输入法联想替换（`insertReplacementText`）及选区/状态对外 API。
+- **App WebView 双向桥接（`@v5md/bridge`）**：首发模式 B（原生工具条 + Web 正文）JSON-RPC v1 通信包，自动识别 React Native、Flutter、UniApp、Capacitor、iOS `WKWebView`、Android `WebView` 与 `iframe`；支持格式状态同步、触感反馈与相册选图/外链/剪贴板/导出保存代理。
+- **原生导出对接与移动端离线宿主（`@v5md/plugin-export` / `playground-mobile`）**：导出插件新增 `onSaveFile` 钩子以对接 App 原生分享与文件保存；新增 `playground-mobile` 手机演示页及纯 WebView 离线宿主入口 `dist/embed.html`。
+- **六大移动平台接入示例（`examples/`）**：提供 iOS（Swift + SwiftUI + `WKWebView`）、Android（Kotlin + Jetpack Compose + `WebView`）、Flutter（`webview_flutter`）、React Native（`react-native-webview`）、UniApp（`<web-view>`）与 Capacitor 示例工程，配套 `examples/sync-embed.mjs` 一键同步离线包。
+- **视频插件宽高参数与源码编辑入口（`@v5md/plugin-video`）**：新增 `width` / `height` 参数（支持像素数字与 `px` / `%` / `rem` 等 CSS 单位）；新增 `.v5-video-edit` 悬停/键盘/移动端源码编辑图标按钮。
+- **全仓库中英文双语 README**：为全部 24 处 `README.md` 补齐对应 `README.en.md` 与双向语言切换栏。
+
+**修复**
+
+- 修复点击 `<video>` / `<audio>` 控制栏、起播时间片 `.v5-video-start` 或外链图标 `a.v5-video-glyph` 时误触发块级源码展开导致播放器消失的问题（在 `@v5md/plugin-video` 与 `@v5md/view` `onMouseDown` 双重防护）。
+
+### English
+
+All eleven packages are now on `0.1.0` (including the new `@v5md/bridge`). This release introduces adaptive mobile layout and touch editing, native App WebView bridging, six mobile platform integration examples, video plugin sizing & playback fixes, and bilingual `README.md` / `README.en.md` documentation across the repository.
+
+**Features**
+
+- **Adaptive mobile layout & touch editing (`@v5md/view`)**: Added `layout: 'auto' | 'desktop' | 'mobile'` and `toolbarPlacement: 'top' | 'keyboard' | 'none'`; `ViewportManager` tracks `visualViewport` for soft-keyboard avoidance; outline turns into a bottom drawer, tables scroll horizontally, links expose a touch popover with `onOpenLink`; keyboard-bar mode (Mode A) switches contextually for tables/images, with image width presets, mobile IME `insertReplacementText` handling, and host selection-state APIs.
+- **Mobile App WebView bridge (`@v5md/bridge`)**: New Mode B (Native Toolbar + Web Content) JSON-RPC v1 bridge with auto-detection for React Native, Flutter, UniApp, Capacitor, iOS `WKWebView`, Android `WebView`, and `iframe`, syncing format state, haptics, image picking, link opening, clipboard, and file export.
+- **Native export hook & mobile playground (`@v5md/plugin-export` / `playground-mobile`)**: Added `onSaveFile` to intercept file downloads for native share sheets, plus `playground-mobile` interactive demo and the frameless `dist/embed.html` offline WebView host bundle.
+- **Mobile platform examples (`examples/`)**: Added complete Mode B examples for iOS (Swift + SwiftUI + `WKWebView`), Android (Kotlin + Jetpack Compose + `WebView`), Flutter (`webview_flutter`), React Native (`react-native-webview`), UniApp (`<web-view>`), and Capacitor, with `examples/sync-embed.mjs` to sync `embed.html`.
+- **Video dimensions & edit-source trigger (`@v5md/plugin-video`)**: Added `width` / `height` parameters (pixel numbers or CSS units like `px`, `%`, `rem`) and a hover/keyboard/mobile `.v5-video-edit` icon button to enter fence source editing.
+- **Bilingual documentation**: Added matching `README.en.md` files and language switchers across all 24 README locations in the repository.
+
+**Fixes**
+
+- Prevented clicking `<video>` / `<audio>` controls, `.v5-video-start` chips, or `a.v5-video-glyph` cover links from collapsing the media player into Markdown source mode (guarded in both `@v5md/plugin-video` and `@v5md/view` `onMouseDown`).
+
 ## 0.0.8 — 2026-11-19
 
 ### 中文

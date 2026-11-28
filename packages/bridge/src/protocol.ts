@@ -1,14 +1,7 @@
 export const BRIDGE_PROTOCOL_VERSION = 1 as const
 
 export type BridgePlatform =
-  | 'ios'
-  | 'android'
-  | 'react-native'
-  | 'flutter'
-  | 'uniapp'
-  | 'capacitor'
-  | 'iframe'
-  | 'custom'
+  'ios' | 'android' | 'react-native' | 'flutter' | 'uniapp' | 'capacitor' | 'iframe' | 'custom'
 
 export interface BridgeRequestMessage {
   v: typeof BRIDGE_PROTOCOL_VERSION

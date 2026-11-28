@@ -77,14 +77,17 @@ export function parseBridgeMessage(raw: string): BridgeMessage | null {
 }
 
 export function buildInjectScript(message: BridgeMessage): string {
-  const serialized = JSON.stringify(message).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')
+  const serialized = JSON.stringify(message)
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029')
   return `window.__v5mdBridgeReceive && window.__v5mdBridgeReceive(${serialized}); true;`
 }
 
 export function normalizeSelectionState(raw: unknown): SelectionToolbarState {
   if (!raw || typeof raw !== 'object') return INITIAL_SELECTION_STATE
   const s = raw as Record<string, unknown>
-  const tableAlign = s.tableAlign === 'left' || s.tableAlign === 'center' || s.tableAlign === 'right' ? s.tableAlign : null
+  const tableAlign =
+    s.tableAlign === 'left' || s.tableAlign === 'center' || s.tableAlign === 'right' ? s.tableAlign : null
   return {
     formats: Array.isArray(s.formats) ? s.formats.map(String) : [],
     headingLevel: typeof s.headingLevel === 'number' ? s.headingLevel : null,

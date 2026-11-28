@@ -117,9 +117,9 @@ describe('mobile layout and mode B APIs', () => {
     const previewLink = host.querySelector<HTMLAnchorElement>('a.v5-link')!
     // Advance past repeat window by waiting or mocking Date if same URL; test a fresh URL via setMarkdown.
     editor.setMarkdown('查看 [文档](https://v5md.v5ai.xin/docs)\n')
-    host.querySelector<HTMLAnchorElement>('a.v5-link')!.dispatchEvent(
-      new MouseEvent('click', { bubbles: true, cancelable: true }),
-    )
+    host
+      .querySelector<HTMLAnchorElement>('a.v5-link')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
     expect(onOpenLink).toHaveBeenCalledWith('https://v5md.v5ai.xin/docs')
     expect(previewLink).not.toBeNull()
 

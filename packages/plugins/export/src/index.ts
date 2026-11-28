@@ -153,7 +153,11 @@ function createExportApi(editor: Editor, content: HTMLElement, options: ExportPl
       )
     },
     async downloadHtml(fileName = `${baseName}.html`) {
-      await saveBlob(new Blob([await api.exportHtml()], { type: 'text/html;charset=utf-8' }), fileName, options.onSaveFile)
+      await saveBlob(
+        new Blob([await api.exportHtml()], { type: 'text/html;charset=utf-8' }),
+        fileName,
+        options.onSaveFile,
+      )
     },
     async downloadImage(fileName, imageOptions) {
       const type = imageOptions?.type ?? 'png'
@@ -484,11 +488,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: ExportImageType): Promise
   })
 }
 
-async function saveBlob(
-  blob: Blob,
-  fileName: string,
-  onSaveFile?: ExportPluginOptions['onSaveFile'],
-): Promise<void> {
+async function saveBlob(blob: Blob, fileName: string, onSaveFile?: ExportPluginOptions['onSaveFile']): Promise<void> {
   if (onSaveFile) {
     const base64 = await blobToBase64(blob)
     const handled = await onSaveFile({

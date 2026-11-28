@@ -36,20 +36,14 @@ function globalsOf(win: Window): BridgeGlobals & Record<string, unknown> {
   return win as unknown as BridgeGlobals & Record<string, unknown>
 }
 
-function getAndroidChannel(
-  win: Window,
-  interfaceName: string,
-): { postMessage?: (data: string) => void } | undefined {
+function getAndroidChannel(win: Window, interfaceName: string): { postMessage?: (data: string) => void } | undefined {
   const candidate = globalsOf(win)[interfaceName]
   if (!candidate || typeof candidate !== 'object') return undefined
   const postMessage = (candidate as { postMessage?: unknown }).postMessage
   return typeof postMessage === 'function' ? (candidate as { postMessage: (data: string) => void }) : undefined
 }
 
-function getFlutterChannel(
-  win: Window,
-  channelName: string,
-): { postMessage?: (data: string) => void } | undefined {
+function getFlutterChannel(win: Window, channelName: string): { postMessage?: (data: string) => void } | undefined {
   const candidate = globalsOf(win)[channelName]
   if (!candidate || typeof candidate !== 'object') return undefined
   const postMessage = (candidate as { postMessage?: unknown }).postMessage

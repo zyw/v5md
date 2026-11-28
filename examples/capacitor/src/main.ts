@@ -272,7 +272,9 @@ if (app) {
 
   app.querySelector('[data-action="undo"]')!.addEventListener('click', () => host.sendCommand('editor.undo'))
   app.querySelector('[data-action="redo"]')!.addEventListener('click', () => host.sendCommand('editor.redo'))
-  app.querySelector('[data-action="outline"]')!.addEventListener('click', () => host.sendCommand('editor.toggleOutline'))
+  app
+    .querySelector('[data-action="outline"]')!
+    .addEventListener('click', () => host.sendCommand('editor.toggleOutline'))
   app.querySelector('[data-action="find"]')!.addEventListener('click', () => host.sendCommand('editor.openFind'))
   app.querySelector('[data-action="editable"]')!.addEventListener('click', () => {
     editable = !editable

@@ -113,7 +113,10 @@ export function createSlashMenu(options: SlashMenuOptions): SlashMenu {
       const viewportTop = vv ? vv.offsetTop : 0
       const viewportBottom = vv ? vv.offsetTop + vv.height : typeof window !== 'undefined' ? window.innerHeight : 800
       const maxLeft = Math.max(0, hostRect.width - menuWidth - 8)
-      const left = hostRect.width > 0 ? Math.min(maxLeft, Math.max(0, rect.left - hostRect.left)) : Math.max(0, rect.left - hostRect.left)
+      const left =
+        hostRect.width > 0
+          ? Math.min(maxLeft, Math.max(0, rect.left - hostRect.left))
+          : Math.max(0, rect.left - hostRect.left)
       const placeAbove = rect.bottom + 6 + menuHeight > viewportBottom && rect.top - menuHeight - 6 >= viewportTop
       const top = placeAbove
         ? Math.max(4, rect.top - hostRect.top - menuHeight - 6)

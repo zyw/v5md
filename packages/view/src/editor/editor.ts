@@ -730,8 +730,7 @@ export class Editor {
       else if (node.type === 'image') {
         inImage = true
         formats.push('image')
-      }
-      else if (node.type === 'inlineMath') formats.push('inlineMath')
+      } else if (node.type === 'inlineMath') formats.push('inlineMath')
       else if (node.type === 'math') formats.push('math')
       else if (node.type === 'code') formats.push('code')
       else if (node.type === 'blockquote') formats.push('quote')
@@ -1184,7 +1183,9 @@ export class Editor {
     if (type === 'insertText') this.commit(insertText(this.state, event.data ?? ''))
     else if (type === 'insertReplacementText') {
       const targetRange = event.getTargetRanges?.()[0]
-      const from = targetRange ? domPointToOffset(this.element, targetRange.startContainer, targetRange.startOffset) : null
+      const from = targetRange
+        ? domPointToOffset(this.element, targetRange.startContainer, targetRange.startOffset)
+        : null
       const to = targetRange ? domPointToOffset(this.element, targetRange.endContainer, targetRange.endOffset) : null
       if (from != null && to != null) {
         this.commit(replaceRange(this.state, Math.min(from, to), Math.max(from, to), event.data ?? ''))
@@ -1193,7 +1194,9 @@ export class Editor {
       }
     } else if (type === 'deleteWordBackward' || type === 'deleteSoftLineBackward') {
       const targetRange = event.getTargetRanges?.()[0]
-      const from = targetRange ? domPointToOffset(this.element, targetRange.startContainer, targetRange.startOffset) : null
+      const from = targetRange
+        ? domPointToOffset(this.element, targetRange.startContainer, targetRange.startOffset)
+        : null
       const to = targetRange ? domPointToOffset(this.element, targetRange.endContainer, targetRange.endOffset) : null
       if (from != null && to != null && from !== to) {
         this.commit(replaceRange(this.state, Math.min(from, to), Math.max(from, to), ''))
@@ -1438,13 +1441,7 @@ export class Editor {
 
   private syncTableBar(): void {
     const table = this.element.querySelector('table.v5-table.v5-active')
-    if (
-      this.sourceMode ||
-      !this.editable ||
-      !this.focused ||
-      !table ||
-      this.resolvedLayout === 'mobile'
-    ) {
+    if (this.sourceMode || !this.editable || !this.focused || !table || this.resolvedLayout === 'mobile') {
       this.tableBar?.remove()
       return
     }

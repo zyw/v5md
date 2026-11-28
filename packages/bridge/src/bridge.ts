@@ -1,10 +1,5 @@
 import type { TableCommand } from '@v5md/core'
-import {
-  Editor,
-  type EditorLayout,
-  type EditorOptions,
-  type SelectionToolbarState,
-} from '@v5md/view'
+import { Editor, type EditorLayout, type EditorOptions, type SelectionToolbarState } from '@v5md/view'
 import {
   BRIDGE_PROTOCOL_VERSION,
   type BridgeExportPayload,

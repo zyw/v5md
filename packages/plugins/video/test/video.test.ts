@@ -206,7 +206,9 @@ describe('@v5md/plugin-video', () => {
     expect(element.querySelectorAll<HTMLElement>('.v5-video')[0]?.classList.contains('v5-active')).toBe(true)
 
     // Keyboard activation (detail === 0) on the edit button also activates source mode.
-    const audioEditBtn = element.querySelectorAll<HTMLElement>('.v5-video')[1]!.querySelector<HTMLButtonElement>('.v5-video-edit')!
+    const audioEditBtn = element
+      .querySelectorAll<HTMLElement>('.v5-video')[1]!
+      .querySelector<HTMLButtonElement>('.v5-video-edit')!
     audioEditBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }))
     expect(element.querySelectorAll<HTMLElement>('.v5-video')[1]?.classList.contains('v5-active')).toBe(true)
 

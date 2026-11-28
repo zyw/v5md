@@ -54,7 +54,9 @@ const forceFormatBar = ref(false)
 const requestSeq = ref(0)
 
 const showTableBar = computed(() => selectionState.value.inTable && !forceFormatBar.value)
-const showImageBar = computed(() => selectionState.value.inImage && !selectionState.value.inTable && !forceFormatBar.value)
+const showImageBar = computed(
+  () => selectionState.value.inImage && !selectionState.value.inTable && !forceFormatBar.value,
+)
 
 watch(
   () => [selectionState.value.inTable, selectionState.value.inImage],
@@ -69,7 +71,9 @@ interface AppWebviewHandle {
 
 function getAppWebview(): AppWebviewHandle | null {
   const instance = getCurrentInstance()
-  const proxy = instance?.proxy as { $scope?: { $getAppWebview?: () => { children?: () => AppWebviewHandle[] } } } | null
+  const proxy = instance?.proxy as {
+    $scope?: { $getAppWebview?: () => { children?: () => AppWebviewHandle[] } }
+  } | null
   const current = proxy?.$scope?.$getAppWebview?.()
   const child = current?.children?.()?.[0]
   return child ?? null

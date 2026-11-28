@@ -144,9 +144,9 @@ describe('@v5md/bridge', () => {
 
     // Trigger link open in preview mode
     editor.setEditable(false)
-    host.querySelector<HTMLAnchorElement>('a.v5-link')?.dispatchEvent(
-      new MouseEvent('click', { bubbles: true, cancelable: true }),
-    )
+    host
+      .querySelector<HTMLAnchorElement>('a.v5-link')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
     const openReq = posted.find((m) => m.kind === 'request' && m.method === 'native.openLink')
     expect(openReq).toMatchObject({
       kind: 'request',

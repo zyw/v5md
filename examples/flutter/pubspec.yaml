@@ -1,10 +1,10 @@
 name: v5md_example
 description: v5md mobile WebView bridge integration example for Flutter.
-publish_to: "none"
+publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
+  sdk: '>=3.4.0 <4.0.0'
 
 dependencies:
   flutter:

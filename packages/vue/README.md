@@ -1,5 +1,7 @@
 # @v5md/vue
 
+[English](README.en.md) | 简体中文
+
 `@v5md/view` 的 Vue 3 封装。组件名是 `V5Editor`，用 `v-model` 绑定 Markdown 字符串。
 
 peer dependency 是 `vue@^3.4.0`。样式仍从 `@v5md/view/theme.css` 引入，本包不打包主题。

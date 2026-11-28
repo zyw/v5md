@@ -1,5 +1,7 @@
 # @v5md/plugin-mindmap
 
+[English](README.en.md) | 简体中文
+
 把 ` ```mindmap ` 围栏块渲染成 [Markmap](https://markmap.js.org/) 思维导图。正文是 Markdown 大纲（标题或缩进列表）。
 
 ## 安装

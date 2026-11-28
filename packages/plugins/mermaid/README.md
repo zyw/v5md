@@ -1,5 +1,7 @@
 # @v5md/plugin-mermaid
 
+[English](README.en.md) | 简体中文
+
 把 ` ```mermaid ` 围栏块渲染成 [Mermaid](https://mermaid.js.org/) 图。从 `@v5md/view` 拆出后，需要单独安装本插件才会绘制流程图。
 
 ## 安装

@@ -7,6 +7,8 @@
   flex-direction: column;
   gap: 6px;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -72,6 +74,65 @@
   align-self: flex-start;
   background: var(--v5-border);
   color: var(--v5-fg-muted);
+}
+
+.v5md .v5-doc .v5-video-edit {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 56%);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 120ms ease,
+    background-color 120ms ease;
+}
+
+.v5md .v5-doc .v5-video-preview:hover > .v5-video-edit,
+.v5md .v5-doc .v5-video-preview:focus-within > .v5-video-edit,
+.v5md .v5-doc .v5-video-edit:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.v5md .v5-doc .v5-video-edit:hover,
+.v5md .v5-doc .v5-video-edit:focus-visible {
+  background: rgb(0 0 0 / 80%);
+}
+
+.v5md .v5-doc .v5-video-edit:focus-visible {
+  outline: 2px solid var(--v5-accent);
+  outline-offset: 2px;
+}
+
+.v5md[data-layout='mobile'] .v5-doc .v5-video-edit {
+  opacity: 0.78;
+  pointer-events: auto;
+}
+
+.v5md .v5-doc .v5-video-preview-audio .v5-video-edit {
+  top: 8px;
+  right: 8px;
+  border: 1px solid var(--v5-border);
+  background: var(--v5-surface);
+  color: var(--v5-fg-muted);
+}
+
+.v5md .v5-doc .v5-video-preview-audio .v5-video-edit:hover,
+.v5md .v5-doc .v5-video-preview-audio .v5-video-edit:focus-visible {
+  background: var(--v5-code-bg);
+  color: var(--v5-fg);
 }
 
 /* Cover: shown when the source is a platform page, an unsupported file, or empty.
@@ -152,6 +213,7 @@
 }
 
 /* Read-only preview keeps the player but drops the editing affordance. */
-.v5md.v5-preview .v5-doc .v5-video-start {
+.v5md.v5-preview .v5-doc .v5-video-start,
+.v5md.v5-preview .v5-doc .v5-video-edit {
   display: none;
 }

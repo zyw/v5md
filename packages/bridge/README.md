@@ -1,5 +1,7 @@
 # `@v5md/bridge`
 
+[English](README.en.md) | 简体中文
+
 `v5md` 移动端 App WebView 双向通信桥接包，默认以 **模式 B（App 原生工具条 + Web 正文）** 运行。
 
 ## 安装

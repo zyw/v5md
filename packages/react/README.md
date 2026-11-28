@@ -1,5 +1,7 @@
 # @v5md/react
 
+[English](README.en.md) | 简体中文
+
 `@v5md/view` 的 React 封装。组件名是 `V5Editor`，由 `value` 和 `onChange` 受控。
 
 peer dependency 是 `react` 与 `react-dom` 的 18 或 19。样式从 `@v5md/view/theme.css` 引入，本包不打包主题。

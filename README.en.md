@@ -96,7 +96,7 @@ npm install @v5md/plugin-typography @v5md/plugin-export @v5md/plugin-mermaid @v5
 | [`@v5md/vue`](https://www.npmjs.com/package/@v5md/vue) | Vue 3 apps. Peer dependency: `vue@^3.4` |
 | [`@v5md/react`](https://www.npmjs.com/package/@v5md/react) | React apps. Peer dependencies: `react`, `react-dom` 18 or 19 |
 | [`@v5md/view`](https://www.npmjs.com/package/@v5md/view) | Direct `new Editor()`. Framework packages depend on it; you usually do not declare it again |
-| [`@v5md/bridge`](packages/bridge/README.md) | Embed inside mobile App WebViews (iOS / Android / Flutter / RN / UniApp / Capacitor) |
+| [`@v5md/bridge`](packages/bridge/README.en.md) | Embed inside mobile App WebViews (iOS / Android / Flutter / RN / UniApp / Capacitor) |
 | [`@v5md/core`](https://www.npmjs.com/package/@v5md/core) | `parse`, outline, or edit state only—no editor instance |
 | [`@v5md/plugin-typography`](https://www.npmjs.com/package/@v5md/plugin-typography) | Adjust body font size |
 | [`@v5md/plugin-export`](https://www.npmjs.com/package/@v5md/plugin-export) | Export Markdown, HTML, PDF, or images |
@@ -433,7 +433,7 @@ bridge.getEditor().use(
 - **Native → Web commands**: `editor.init`, `editor.setMarkdown`, `editor.getMarkdown`, `editor.execCommand`, `editor.runTableCommand`, `editor.runBlockCommand`, `editor.resizeImage`, `editor.exportFile`, `editor.undo`, `editor.redo`, `editor.insertImage`, `editor.toggleOutline`, `editor.openFind`, `editor.setTheme`, `editor.setEditable`, `editor.focus`, `editor.blur`, etc.
 - **Web → Native events & requests**: `event.ready`, `event.change`, `event.selectionState`, `event.keyboardChange`, `event.haptic`; and native delegates `native.pickImage`, `native.openLink`, `native.copy`, `native.exportFile`.
 
-See [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) and [`packages/bridge/README.md`](packages/bridge/README.md) for the full protocol and Swift / Kotlin / Flutter / React Native / UniApp / Capacitor examples. Run the interactive mobile demo via [`playground-mobile`](playground-mobile/README.md) (`npm run dev:mobile`) or build the pure WebView offline host (`dist/embed.html`) via `npm run build:mobile`.
+See [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) and [`packages/bridge/README.en.md`](packages/bridge/README.en.md) for the full protocol. Full platform integration examples ([iOS](examples/ios/README.en.md) / [Android](examples/android/README.en.md) / [Flutter](examples/flutter/README.en.md) / [React Native](examples/react-native/README.en.md) / [UniApp](examples/uniapp/README.en.md) / [Capacitor](examples/capacitor/README.en.md)) live in [`examples/`](examples/README.en.md); run the interactive mobile demo via [`playground-mobile`](playground-mobile/README.en.md) (`npm run dev:mobile`) or build the pure WebView offline host (`dist/embed.html`) via `npm run build:mobile`.
 
 ## Plugins
 
@@ -449,12 +449,12 @@ npm install @v5md/plugin-typography @v5md/plugin-export @v5md/plugin-mermaid @v5
 
 | Package | Role | Toolbar / slash |
 | --- | --- | --- |
-| [`@v5md/plugin-typography`](packages/plugins/typography/README.md) | Body font size | None |
-| [`@v5md/plugin-export`](packages/plugins/export/README.md) | Export Markdown / HTML / PDF / images | None |
-| [`@v5md/plugin-mermaid`](packages/plugins/mermaid/README.md) | ` ```mermaid ` diagrams | Optional “Flowchart” toolbar / slash item |
-| [`@v5md/plugin-mindmap`](packages/plugins/mindmap/README.md) | ` ```mindmap ` outline diagrams | Optional “Mind map” toolbar / slash item |
-| [`@v5md/plugin-echarts`](packages/plugins/echarts/README.md) | ` ```echarts ` JSON charts | Optional “Chart” toolbar / slash item |
-| [`@v5md/plugin-video`](packages/plugins/video/README.md) | ` ```video ` / ` ```audio ` players | Optional “Video” / “Audio” toolbar / slash items |
+| [`@v5md/plugin-typography`](packages/plugins/typography/README.en.md) | Body font size | None |
+| [`@v5md/plugin-export`](packages/plugins/export/README.en.md) | Export Markdown / HTML / PDF / images | None |
+| [`@v5md/plugin-mermaid`](packages/plugins/mermaid/README.en.md) | ` ```mermaid ` diagrams | Optional “Flowchart” toolbar / slash item |
+| [`@v5md/plugin-mindmap`](packages/plugins/mindmap/README.en.md) | ` ```mindmap ` outline diagrams | Optional “Mind map” toolbar / slash item |
+| [`@v5md/plugin-echarts`](packages/plugins/echarts/README.en.md) | ` ```echarts ` JSON charts | Optional “Chart” toolbar / slash item |
+| [`@v5md/plugin-video`](packages/plugins/video/README.en.md) | ` ```video ` / ` ```audio ` players | Optional “Video” / “Audio” toolbar / slash items |
 
 Typography and export are API-only; Mermaid / Mindmap / ECharts include insert UI by default—set `toolbar: false` to hide toolbar buttons. Every plugin accepts `locale` to match the editor language. The Vue / React playgrounds wire chart plugins and zh-CN/en switching; see [`playground-vue/src/App.vue`](playground-vue/src/App.vue).
 
@@ -498,7 +498,7 @@ await editor.runCommand('mermaid.insert')
 | `lang` | `mermaid` | Matched fenced lang |
 | `template` | simple flowchart | Default source for insert |
 
-Without the plugin, `mermaid` fences render as ordinary highlighted code. Details: [`packages/plugins/mermaid/README.md`](packages/plugins/mermaid/README.md).
+Without the plugin, `mermaid` fences render as ordinary highlighted code. Details: [`packages/plugins/mermaid/README.en.md`](packages/plugins/mermaid/README.en.md).
 
 ### Mindmap plugin
 
@@ -513,7 +513,7 @@ const editor = new Editor({
 await editor.runCommand('mindmap.insert')
 ```
 
-Fence body is a Markdown outline (headings or indented lists). `locale` affects button labels, status text, and the default template. Details: [`packages/plugins/mindmap/README.md`](packages/plugins/mindmap/README.md).
+Fence body is a Markdown outline (headings or indented lists). `locale` affects button labels, status text, and the default template. Details: [`packages/plugins/mindmap/README.en.md`](packages/plugins/mindmap/README.en.md).
 
 ### ECharts plugin
 
@@ -528,7 +528,22 @@ const editor = new Editor({
 await editor.runCommand('echarts.insert')
 ```
 
-Fence body must be JSON option (no JS execution). `locale` affects button labels, validation errors, and the default option template. See [`packages/plugins/echarts/README.md`](packages/plugins/echarts/README.md) and [`docs/plugin-block-render.md`](docs/plugin-block-render.md).
+Fence body must be JSON option (no JS execution). `locale` affects button labels, validation errors, and the default option template. See [`packages/plugins/echarts/README.en.md`](packages/plugins/echarts/README.en.md) and [`docs/plugin-block-render.md`](docs/plugin-block-render.md).
+
+### Video plugin
+
+```ts
+import { createVideoPlugin } from '@v5md/plugin-video'
+
+const editor = new Editor({
+  element,
+  plugins: [createVideoPlugin({ locale: 'en' })],
+})
+
+await editor.runCommand('video.insert', 'https://example.com/clip.mp4', { width: 640, height: 360, start: 12 })
+```
+
+Plays ` ```video ` / ` ```audio ` fenced blocks with native browser `<video>` / `<audio>`, supporting bare URLs, Markdown links, `src=... poster=... title=... width=640px height=360px start=12s` parameter lines, and JSON (`width` / `height` accept pixel numbers or CSS units such as `px`, `%`, `rem`). Unplayable platform share pages or unsupported formats fall back to a cover linking to the source. See [`packages/plugins/video/README.en.md`](packages/plugins/video/README.en.md).
 
 ### Export plugin
 
@@ -558,7 +573,7 @@ exporter.api.downloadMarkdown('note')         // download .md
 
 API: `exportMarkdown()`, `exportHtml()`, `exportHtmlFragment()`, `exportImage(options?)`, `exportPdf(options?)`, `print()`, `downloadMarkdown()`, `downloadHtml()`, `downloadImage()`, `downloadPdf()`.
 
-`exportHtml()` keeps rendered KaTeX / Mermaid SVG and **snapshots ECharts (and other canvas charts) to images** so clones are not blank. `downloadPdf()` is image-based PDF (Chinese and charts stay intact) with smart page breaks at block boundaries; for selectable vector text use `print()` and the browser “Save as PDF” path. Details: [`packages/plugins/export/README.md`](packages/plugins/export/README.md).
+`exportHtml()` keeps rendered KaTeX / Mermaid SVG and **snapshots ECharts (and other canvas charts) to images** so clones are not blank. `downloadPdf()` is image-based PDF (Chinese and charts stay intact) with smart page breaks at block boundaries; for selectable vector text use `print()` and the browser “Save as PDF” path. Details: [`packages/plugins/export/README.en.md`](packages/plugins/export/README.en.md).
 
 ### Install, invoke, and uninstall
 
@@ -1036,7 +1051,7 @@ const state = createState('# Title\n')       // edit state + undo history
 
 Parsing uses micromark / mdast with GFM strikethrough, tables, task lists, YAML front matter, and math; empty lines become empty paragraphs, `<u>` becomes `underline`, `==...==` becomes `highlight`.
 
-Edit helpers are pure: state in, new state out (document, selection, history). Full list: [`packages/core/README.md`](packages/core/README.md).
+Edit helpers are pure: state in, new state out (document, selection, history). Full list: [`packages/core/README.en.md`](packages/core/README.en.md).
 
 ## Browsers and dependencies
 
@@ -1063,7 +1078,7 @@ Edit helpers are pure: state in, new state out (document, selection, history). F
 
 **Charts?** Install `@v5md/plugin-mermaid` / `mindmap` / `echarts` and put them in `plugins`. Fence langs are `mermaid`, `mindmap`, and `echarts`; you can also insert via slash menu or toolbar.
 
-**Video?** Install `@v5md/plugin-video` and put a direct video URL in a ` ``video ` fence to play it in place; title, poster and start time go on the same line (`src=a.mp4 poster=cover.jpg title="Replay" start=42s`) or as JSON. Bilibili / YouTube share pages cannot be embedded, so they render as a cover that links out; use a direct mp4 URL to actually play.
+**Video?** Install `@v5md/plugin-video` and put a direct video URL in a ` ``video ` fence to play it in place; title, poster, width, height, and start time go on the same line (`src=a.mp4 poster=cover.jpg title="Replay" width=640 height=360 start=42s`) or as JSON. Bilibili / YouTube share pages cannot be embedded, so they render as a cover that links out; use a direct mp4 URL to actually play.
 
 **Will the editor corrupt content?** Only edited regions are rewritten; untouched spans stay as-is. You can `parse()` before write if you want a sanity check.
 
@@ -1071,17 +1086,17 @@ Edit helpers are pure: state in, new state out (document, selection, history). F
 
 | Package | Description |
 | --- | --- |
-| [`@v5md/core`](packages/core/README.md) | Markdown parse and edit—no DOM |
-| [`@v5md/view`](packages/view/README.md) | `contenteditable` editor, toolbar, outline, theme, mobile layout |
-| [`@v5md/bridge`](packages/bridge/README.md) | Mobile App WebView bidirectional bridge (Mode B) |
-| [`@v5md/vue`](packages/vue/README.md) | Vue 3 component |
-| [`@v5md/react`](packages/react/README.md) | React component |
-| [`@v5md/plugin-typography`](packages/plugins/typography/README.md) | Typography plugin |
-| [`@v5md/plugin-export`](packages/plugins/export/README.md) | Export plugin |
-| [`@v5md/plugin-mermaid`](packages/plugins/mermaid/README.md) | Mermaid plugin |
-| [`@v5md/plugin-mindmap`](packages/plugins/mindmap/README.md) | Mindmap plugin |
-| [`@v5md/plugin-echarts`](packages/plugins/echarts/README.md) | ECharts plugin |
-| [`@v5md/plugin-video`](packages/plugins/video/README.md) | Video / audio plugin |
+| [`@v5md/core`](packages/core/README.en.md) | Markdown parse and edit—no DOM |
+| [`@v5md/view`](packages/view/README.en.md) | `contenteditable` editor, toolbar, outline, theme, mobile layout |
+| [`@v5md/bridge`](packages/bridge/README.en.md) | Mobile App WebView bidirectional bridge (Mode B) |
+| [`@v5md/vue`](packages/vue/README.en.md) | Vue 3 component |
+| [`@v5md/react`](packages/react/README.en.md) | React component |
+| [`@v5md/plugin-typography`](packages/plugins/typography/README.en.md) | Typography plugin |
+| [`@v5md/plugin-export`](packages/plugins/export/README.en.md) | Export plugin |
+| [`@v5md/plugin-mermaid`](packages/plugins/mermaid/README.en.md) | Mermaid plugin |
+| [`@v5md/plugin-mindmap`](packages/plugins/mindmap/README.en.md) | Mindmap plugin |
+| [`@v5md/plugin-echarts`](packages/plugins/echarts/README.en.md) | ECharts plugin |
+| [`@v5md/plugin-video`](packages/plugins/video/README.en.md) | Video / audio plugin |
 
 Dependency graph: `core ← view ← {bridge, vue, react, plugin-*}`.
 

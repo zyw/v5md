@@ -1,5 +1,7 @@
 # @v5md/plugin-export
 
+[English](README.en.md) | 简体中文
+
 v5md 的导出插件：Markdown、HTML、PDF 和图片。没有工具条按钮，全部通过外部 API 调用。
 
 ## 安装

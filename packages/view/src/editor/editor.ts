@@ -1523,6 +1523,7 @@ export class Editor {
       this.commit(toggleTask(this.state, Number(check.dataset.start ?? 0)), true)
       return
     }
+    if (target.closest('video, audio, .v5-video-start, a.v5-video-glyph')) return
     const voidHost = target.closest<HTMLElement>('[data-void]')
     if (voidHost?.dataset.void === 'image') {
       event.preventDefault()

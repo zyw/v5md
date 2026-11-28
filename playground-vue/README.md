@@ -1,5 +1,7 @@
 # playground-vue
 
+[English](README.en.md) | 简体中文
+
 v5md 的 Vue 3 示例页。左侧是编辑器，右侧是当前 Markdown 源码。
 
 ## 启动

@@ -1,5 +1,7 @@
 # v5md Flutter 示例（Dart + `webview_flutter`）
 
+[English](README.en.md) | 简体中文
+
 演示如何通过 `webview_flutter` 与 `@v5md/bridge` 在 Flutter 应用中接入 **模式 B（原生工具条 + Web 正文）**。
 
 ## 准备离线资源

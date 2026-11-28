@@ -1,5 +1,7 @@
 # v5md 移动端接入示例（Mode B）
 
+[English](README.en.md) | 简体中文
+
 本目录包含面向 **iOS**、**Android**、**Flutter**、**React Native**、**UniApp** 与 **Capacitor** 的集成示例，展示如何通过 `@v5md/bridge` 在原生 App 中实现 **模式 B（原生工具条 + Web 正文）**。
 
 ## 示例目录

@@ -1,5 +1,7 @@
 # v5md UniApp 示例（Vue 3 + `<web-view>`）
 
+[English](README.en.md) | 简体中文
+
 演示如何通过 UniApp `<web-view>` 与 `@v5md/bridge` 在 App-Plus / H5 端接入 **模式 B（原生工具条 + Web 正文）**。
 
 ## 准备离线资源

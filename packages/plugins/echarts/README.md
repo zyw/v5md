@@ -1,5 +1,7 @@
 # @v5md/plugin-echarts
 
+[English](README.en.md) | 简体中文
+
 把 ` ```echarts ` 围栏块渲染成 [ECharts](https://echarts.apache.org/) 图表。正文必须是 **JSON option**（不执行 JS）。
 
 ## 安装

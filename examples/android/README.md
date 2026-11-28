@@ -1,5 +1,7 @@
 # v5md Android 示例（Kotlin + Jetpack Compose + WebView）
 
+[English](README.en.md) | 简体中文
+
 演示如何通过 Android `WebView` 与 `@v5md/bridge` 在原生应用中接入 **模式 B（原生工具条 + Web 正文）**。
 
 ## 准备离线资源

@@ -1,5 +1,7 @@
 # @v5md/core
 
+[English](README.en.md) | 简体中文
+
 Markdown 的解析和编辑。这个包不创建 DOM，也不依赖浏览器。`@v5md/view` 在它上面画编辑器。
 
 每次编辑都是对 Markdown 字符串的一次替换：算出 `from`、`to` 和要插入的文本，写入历史，再交给调用方重新 `parse`。

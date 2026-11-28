@@ -1,5 +1,7 @@
 # @v5md/plugin-video
 
+[English](README.en.md) | 简体中文
+
 把 ` ```video ` / ` ```audio ` 围栏块渲染成浏览器原生播放器。
 
 Markdown 没有视频语法；v5md 沿用图表插件的围栏块方案：围栏在别的解析器里就是普通代码块，内容不会丢，在 v5md 里是一个可编辑的播放器。
@@ -46,13 +48,13 @@ https://cdn.example.com/clip.mp4
 
 ````md
 ```video
-src=https://cdn.example.com/clip.mp4 poster=cover.jpg title="发布会回放" start=42s
+src=https://cdn.example.com/clip.mp4 poster=cover.jpg title="发布会回放" width=640px height=360px start=42s
 ```
 ````
 
 ````md
 ```video
-{"src":"https://cdn.example.com/clip.mp4","poster":"cover.jpg","title":"发布会回放","start":42}
+{"src":"https://cdn.example.com/clip.mp4","poster":"cover.jpg","title":"发布会回放","width":640,"height":360,"start":42}
 ```
 ````
 
@@ -61,6 +63,8 @@ src=https://cdn.example.com/clip.mp4 poster=cover.jpg title="发布会回放" st
 | `src` | 视频直链。相对路径（如 `assets/clip.mp4`）按页面地址解析 |
 | `poster` | 封面图，播放前和无法播放时显示 |
 | `title` | 标题，显示在播放器下方，同时作为 `aria-label` |
+| `width` | 播放器宽度，支持纯数字像素（如 `640`）或带单位（`px` / `%` / `rem` / `em` / `vw` 等，如 `80%`） |
+| `height` | 播放器高度，支持纯数字像素（如 `360`）或带单位（`px` / `%` / `rem` / `em` / `vh` 等） |
 | `start` | 起始秒数，写 `42s` 或 `42`；播放器上会出现 `0:42` 角标，点一下从该处播放 |
 
 ` ```audio ` 围栏用同一套写法，渲染成 `<audio>`；`audio` 围栏里也可以放视频地址，播放器会按标签决定。

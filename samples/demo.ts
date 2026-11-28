@@ -215,10 +215,18 @@ sequenceDiagram
 
 ## 视频与音频（Video）
 
-围栏语言为 \`video\` / \`audio\`，正文写地址即可播放；标题、封面、起播点用同一行参数补充。
+围栏语言为 \`video\` / \`audio\`，正文写地址即可播放；标题、封面、宽高、起播点用同一行参数补充。
+| 字段 | 说明 |
+| --- | --- |
+| \`src\` | 视频直链。相对路径（如 \`assets/clip.mp4\`）按页面地址解析 |
+| \`poster\` | 封面图，播放前和无法播放时显示 |
+| \`title\` | 标题，显示在播放器下方，同时作为 \`aria-label\` |
+| \`width\` | 播放器宽度，支持纯数字像素（如 \`640\`）或带单位（\`px\` / \`%\` / \`rem\` / \`em\` / \`vw\` 等，如 \`80%\`） |
+| \`height\` | 播放器高度，支持纯数字像素（如 \`360\`）或带单位（\`px\` / \`%\` / \`rem\` / \`em\` / \`vh\` 等） |
+| \`start\` | 起始秒数，写 \`42s\` 或 \`42\`；播放器上会出现 \`0:42\` 角标，点一下从该处播放 |
 
 \`\`\`video
-src=/samples/v5md-simple.mp4 poster=/samples/v5md-simple.poster.jpg title="v5md 使用手册 · 功能演示"
+src=/samples/v5md-simple.mp4 poster=/samples/v5md-simple.poster.jpg title="v5md 使用手册 · 功能演示" width=640 height=360
 \`\`\`
 
 > \`poster\` 只决定播放前显示的那一帧；点播放就换成真实 mp4。地址写直链，围栏语法不用改。

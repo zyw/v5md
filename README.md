@@ -540,10 +540,10 @@ const editor = new Editor({
   plugins: [createVideoPlugin({ locale: 'zh-CN' })],
 })
 
-await editor.runCommand('video.insert', 'https://example.com/clip.mp4', { start: 12 })
+await editor.runCommand('video.insert', 'https://example.com/clip.mp4', { width: 640, height: 360, start: 12 })
 ```
 
-用浏览器原生 `<video>` / `<audio>` 播放 ` ```video ` / ` ```audio ` 围栏块，支持直链、Markdown 链接、`src=... poster=... title=... start=12s` 参数行与 JSON。不可内嵌的平台分享页或不支持格式会回退为带来源链接的封面。完整说明见 [`packages/plugins/video/README.md`](packages/plugins/video/README.md)。
+用浏览器原生 `<video>` / `<audio>` 播放 ` ```video ` / ` ```audio ` 围栏块，支持直链、Markdown 链接、`src=... poster=... title=... width=640px height=360px start=12s` 参数行与 JSON（`width` / `height` 支持数字像素或 `px` / `%` / `rem` 等 CSS 单位）。不可内嵌的平台分享页或不支持格式会回退为带来源链接的封面。完整说明见 [`packages/plugins/video/README.md`](packages/plugins/video/README.md)。
 
 ### 导出插件
 
@@ -1078,7 +1078,7 @@ const state = createState('# 标题\n')       // 编辑状态 + 撤销历史
 
 **图表怎么用？** 分别安装 `@v5md/plugin-mermaid` / `mindmap` / `echarts`，放进 `plugins`。围栏 lang 对应 `mermaid`、`mindmap`、`echarts`；也可用斜杠菜单或工具条插入。
 
-**视频怎么用？** 装 `@v5md/plugin-video`，围栏 ` ``video ` 里写视频直链即可在块内播放；标题、封面、起播点写在同一行（`src=a.mp4 poster=cover.jpg title="回放" start=42s`），或写成 JSON。B 站 / YouTube 的分享页面无法内嵌，会显示成带链接的封面；换成 mp4 直链才能播放。
+**视频怎么用？** 装 `@v5md/plugin-video`，围栏 ` ``video ` 里写视频直链即可在块内播放；标题、封面、宽高、起播点写在同一行（`src=a.mp4 poster=cover.jpg title="回放" width=640 height=360 start=42s`），或写成 JSON。B 站 / YouTube 的分享页面无法内嵌，会显示成带链接的封面；换成 mp4 直链才能播放。
 
 **内容会被编辑器改坏吗？** 只重写你实际编辑到的那一段，没碰过的内容原样保留。不放心的话可以先用 `parse()` 校验一遍再写入。
 

@@ -1,5 +1,7 @@
 # v5md iOS 示例（Swift + SwiftUI + WKWebView）
 
+[English](README.en.md) | 简体中文
+
 演示如何通过 `WKWebView` 与 `@v5md/bridge` 在 iOS 原生应用中接入 **模式 B（原生工具条 + Web 正文）**。
 
 ## 准备离线资源

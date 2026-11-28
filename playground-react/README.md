@@ -1,5 +1,7 @@
 # playground-react
 
+[English](README.en.md) | 简体中文
+
 v5md 的 React 示例页。左侧是编辑器，右侧是当前 Markdown 源码。
 
 ## 启动

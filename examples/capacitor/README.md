@@ -1,5 +1,7 @@
 # v5md Capacitor 示例（TypeScript + Vite + Capacitor Plugins）
 
+[English](README.en.md) | 简体中文
+
 演示如何在 Capacitor 应用中直接挂载 `@v5md/view` 与 `@v5md/bridge`，并通过自定义 `BridgeTransport` 将 `native.*` 请求与 `event.haptic` 直连到 Capacitor 官方原生插件。
 
 ## 安装与运行

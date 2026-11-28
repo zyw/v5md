@@ -1,5 +1,7 @@
 # @v5md/view
 
+[English](README.en.md) | 简体中文
+
 把 `@v5md/core` 的 Markdown 画成可编辑页面。宿主给一个元素，`Editor` 把它变成 `contenteditable`，并在内部挂上工具条、大纲和文档区。
 
 ```ts

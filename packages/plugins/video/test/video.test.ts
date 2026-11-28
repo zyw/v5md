@@ -162,4 +162,131 @@ describe('@v5md/plugin-video', () => {
     expect(element.querySelector('.v5-code')).not.toBeNull()
     editor.destroy()
   })
+
+  it('keeps players playable on mousedown and enters source mode only via the edit button', () => {
+    const { element, editor } = mount(
+      fence('video', 'src=clip.mp4 start=12s') +
+        '\n' +
+        fence('audio', 'song.mp3') +
+        '\n' +
+        fence('video', 'https://www.bilibili.com/video/BV1xx411c7mD'),
+    )
+    const videoBlock = element.querySelectorAll<HTMLElement>('.v5-video')[0]!
+    const audioBlock = element.querySelectorAll<HTMLElement>('.v5-video')[1]!
+    const coverBlock = element.querySelectorAll<HTMLElement>('.v5-video')[2]!
+
+    const videoEl = videoBlock.querySelector<HTMLVideoElement>('video')!
+    const startChip = videoBlock.querySelector<HTMLButtonElement>('.v5-video-start')!
+    const audioEl = audioBlock.querySelector<HTMLAudioElement>('audio')!
+    const coverGlyph = coverBlock.querySelector<HTMLAnchorElement>('a.v5-video-glyph')!
+
+    const videoMouseDown = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    videoEl.dispatchEvent(videoMouseDown)
+    expect(videoMouseDown.defaultPrevented).toBe(false)
+    expect(videoBlock.classList.contains('v5-active')).toBe(false)
+
+    const chipMouseDown = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    startChip.dispatchEvent(chipMouseDown)
+    expect(videoBlock.classList.contains('v5-active')).toBe(false)
+
+    const audioMouseDown = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    audioEl.dispatchEvent(audioMouseDown)
+    expect(audioMouseDown.defaultPrevented).toBe(false)
+    expect(audioBlock.classList.contains('v5-active')).toBe(false)
+
+    const glyphMouseDown = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    coverGlyph.dispatchEvent(glyphMouseDown)
+    expect(glyphMouseDown.defaultPrevented).toBe(false)
+    expect(coverBlock.classList.contains('v5-active')).toBe(false)
+
+    // Clicking the hover edit button enters source mode.
+    const editBtn = videoBlock.querySelector<HTMLButtonElement>('.v5-video-edit')!
+    expect(editBtn.getAttribute('aria-label')).toBe('编辑源码')
+    editBtn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+    expect(element.querySelectorAll<HTMLElement>('.v5-video')[0]?.classList.contains('v5-active')).toBe(true)
+
+    // Keyboard activation (detail === 0) on the edit button also activates source mode.
+    const audioEditBtn = element.querySelectorAll<HTMLElement>('.v5-video')[1]!.querySelector<HTMLButtonElement>('.v5-video-edit')!
+    audioEditBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }))
+    expect(element.querySelectorAll<HTMLElement>('.v5-video')[1]?.classList.contains('v5-active')).toBe(true)
+
+    // Locale updates edit button aria-label.
+    const enMount = mount(fence('video', 'clip.mp4'), [createVideoPlugin({ locale: 'en' })])
+    expect(enMount.element.querySelector('.v5-video-edit')?.getAttribute('aria-label')).toBe('Edit source')
+    enMount.editor.destroy()
+
+    editor.destroy()
+  })
+
+  it('guards @v5md/view onMouseDown even if mousedown reaches host from a video element', () => {
+    const { element, editor } = mount(fence('video', 'clip.mp4'))
+    const block = element.querySelector<HTMLElement>('.v5-video')!
+    const preview = block.querySelector<HTMLElement>('.v5-video-preview')!
+    const syntheticVideo = document.createElement('video')
+    preview.append(syntheticVideo)
+
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    syntheticVideo.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(block.classList.contains('v5-active')).toBe(false)
+    editor.destroy()
+  })
+
+  it('parses, serializes, and applies width and height in-place', () => {
+    expect(parseVideoBlock('src=clip.mp4 width=640 height=360')).toMatchObject({
+      src: 'clip.mp4',
+      width: '640px',
+      height: '360px',
+    })
+    expect(parseVideoBlock('src=clip.mp4 width=75% height=24rem')).toMatchObject({
+      width: '75%',
+      height: '24rem',
+    })
+    expect(parseVideoBlock('{"src":"clip.mp4","width":480,"height":"270px"}')).toMatchObject({
+      width: '480px',
+      height: '270px',
+    })
+    expect(parseVideoBlock('src=clip.mp4 width=-20 height=0')).toMatchObject({
+      width: undefined,
+      height: undefined,
+    })
+    expect(parseVideoBlock('src=clip.mp4 width="calc(100%)" height="10px;background:red"')).toMatchObject({
+      width: undefined,
+      height: undefined,
+    })
+
+    const serialized = serializeVideoBlock('clip.mp4', { width: 640, height: '360px', title: '演示' })
+    expect(serialized).toBe('src=clip.mp4 title=演示 width=640px height=360px')
+    expect(parseVideoBlock(serialized)).toMatchObject({ width: '640px', height: '360px' })
+
+    const { element, editor } = mount(fence('video', 'src=clip.mp4 width=640 height=360'))
+    const preview = element.querySelector<HTMLElement>('.v5-video-preview')!
+    const video = element.querySelector<HTMLVideoElement>('.v5-video-preview > video')!
+    expect(preview.style.width).toBe('640px')
+    expect(video.style.height).toBe('360px')
+
+    // Editing nearby text keeps the exact same <video> element and its dimensions.
+    editor.setMarkdown('# t\n\n' + fence('video', 'src=clip.mp4 width=640 height=360'))
+    expect(element.querySelector('.v5-video-preview > video')).toBe(video)
+    expect(preview.style.width).toBe('640px')
+    expect(video.style.height).toBe('360px')
+
+    // Changing dimensions updates styles and clears removed dimensions.
+    editor.setMarkdown(fence('video', 'src=clip.mp4 width=80%'))
+    const nextPreview = element.querySelector<HTMLElement>('.v5-video-preview')!
+    const nextVideo = element.querySelector<HTMLVideoElement>('.v5-video-preview > video')!
+    expect(element.querySelectorAll('video')).toHaveLength(1)
+    expect(nextPreview.style.width).toBe('80%')
+    expect(nextVideo.style.height).toBe('')
+
+    // API insert also accepts width/height.
+    const api = editor.getPlugin<VideoApi>('video')?.api
+    editor.setMarkdown('')
+    expect(api?.insert('song.mp3', { audio: true, width: '320px', height: 48 })).toBe(true)
+    expect(editor.getMarkdown()).toContain('width=320px height=48px')
+    expect(element.querySelector<HTMLElement>('.v5-video-preview-audio')?.style.width).toBe('320px')
+    expect(element.querySelector<HTMLAudioElement>('.v5-video-preview-audio > audio')?.style.height).toBe('48px')
+
+    editor.destroy()
+  })
 })

@@ -1,5 +1,7 @@
 # v5md Brand Kit
 
+[English](README.en.md) | 简体中文
+
 方向：**Peek**（光标显形 `#`）  
 主色：Ink Teal `#0F766E` · Ink `#0B1220` · Mist `#F0FDFA`
 

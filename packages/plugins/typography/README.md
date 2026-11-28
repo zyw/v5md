@@ -1,5 +1,7 @@
 # @v5md/plugin-typography
 
+[English](README.en.md) | 简体中文
+
 v5md 的字号插件。没有工具条按钮，只提供外部 API。
 
 ## 安装

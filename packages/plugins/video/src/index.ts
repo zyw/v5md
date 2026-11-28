@@ -40,6 +40,10 @@ export interface VideoBlock {
   src: string
   poster?: string
   title?: string
+  /** Normalized CSS width (e.g. `640px`, `80%`). */
+  width?: string
+  /** Normalized CSS height (e.g. `360px`, `24rem`). */
+  height?: string
   /** Playback starts around this second; survives render → edit → render. */
   start: number
   /** `false` when no URL was found and the block can only show a prompt. */
@@ -51,6 +55,10 @@ export interface VideoBlock {
 export interface VideoBlockOptions {
   poster?: string
   title?: string
+  /** Width in pixels or CSS length (`640`, `'640px'`, `'80%'`). */
+  width?: number | string
+  /** Height in pixels or CSS length (`360`, `'360px'`, `'24rem'`). */
+  height?: number | string
   /** Seconds. */
   start?: number
   /** Render inside an ` ```audio ` fence. */
@@ -83,6 +91,7 @@ type VideoCopy = {
   unsupported: string
   decodeFailed: string
   openSource: string
+  editSource: string
   play: string
   caption: string
 }
@@ -96,6 +105,7 @@ const COPY: Record<LocaleCode, VideoCopy> = {
     unsupported: '浏览器不支持该格式',
     decodeFailed: '视频编码无法解码',
     openSource: '打开视频源',
+    editSource: '编辑源码',
     play: '从 {time} 开始播放',
     caption: '视频',
   },
@@ -107,6 +117,7 @@ const COPY: Record<LocaleCode, VideoCopy> = {
     unsupported: 'Browser cannot play this format',
     decodeFailed: 'Video cannot be decoded',
     openSource: 'Open video source',
+    editSource: 'Edit source',
     play: 'Play from {time}',
     caption: 'Video',
   },
@@ -118,6 +129,8 @@ const AUDIO_ICON =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 17.5V6.5l10-2v11"/><circle cx="6.8" cy="17.5" r="2.4"/><circle cx="16.8" cy="15.5" r="2.4"/></svg>'
 const PLAY_ICON =
   '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8.5 5.6v12.8L18.8 12 8.5 5.6Z" fill="currentColor" stroke="none"/></svg>'
+const EDIT_ICON =
+  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>'
 
 function fenceBlock(lang: string, source: string): string {
   const body = source.replace(/^\n+/, '').replace(/\n+$/, '')
@@ -182,6 +195,22 @@ function secondsOf(value: unknown): number {
   return Number.isFinite(number) && number > 0 ? number : 0
 }
 
+const DIMENSION_VALUE = /^(\d+(?:\.\d+)?)(px|%|rem|em|vw|vh|dvh|svh)?$/i
+
+function dimensionOf(value: unknown): string | undefined {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value > 0 ? `${value}px` : undefined
+  }
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  const match = DIMENSION_VALUE.exec(trimmed)
+  if (!match) return undefined
+  const numeric = Number(match[1])
+  if (!Number.isFinite(numeric) || numeric <= 0) return undefined
+  const unit = match[2]?.toLowerCase() ?? 'px'
+  return `${match[1]}${unit}`
+}
+
 function stripControlAndSpace(url: string): string {
   let clean = ''
   for (let index = 0; index < url.length; index += 1) {
@@ -220,13 +249,18 @@ function isSafePosterUrl(url: string): boolean {
  */
 export function parseVideoBlock(source: string, kind: VideoKind = 'video'): VideoBlock {
   const body = source.trim()
-  const settle = (src: string, extra: { poster?: string; title?: string; start?: number } = {}): VideoBlock => {
+  const settle = (
+    src: string,
+    extra: { poster?: string; title?: string; width?: unknown; height?: unknown; start?: number } = {},
+  ): VideoBlock => {
     const rawPoster = extra.poster?.trim()
     const block: VideoBlock = {
       kind,
       src: src.trim(),
       poster: rawPoster && isSafePosterUrl(rawPoster) ? rawPoster : undefined,
       title: extra.title?.trim() || undefined,
+      width: dimensionOf(extra.width),
+      height: dimensionOf(extra.height),
       start: extra.start && extra.start > 0 ? extra.start : 0,
       hasSource: Boolean(src.trim()),
     }
@@ -250,7 +284,13 @@ export function parseVideoBlock(source: string, kind: VideoKind = 'video'): Vide
     const record = data as Record<string, unknown>
     const text = (key: string): string | undefined =>
       typeof record[key] === 'string' && (record[key] as string).trim() ? (record[key] as string) : undefined
-    return settle(text('src') ?? '', { poster: text('poster'), title: text('title'), start: secondsOf(record.start) })
+    return settle(text('src') ?? '', {
+      poster: text('poster'),
+      title: text('title'),
+      width: record.width,
+      height: record.height,
+      start: secondsOf(record.start),
+    })
   }
 
   const firstLine =
@@ -265,6 +305,8 @@ export function parseVideoBlock(source: string, kind: VideoKind = 'video'): Vide
     return settle(attribute(body, 'src') ?? '', {
       poster: attribute(body, 'poster'),
       title: attribute(body, 'title'),
+      width: attribute(body, 'width'),
+      height: attribute(body, 'height'),
       start: secondsOf(attribute(body, 'start')),
     })
   }
@@ -278,6 +320,10 @@ export function serializeVideoBlock(src: string, options: VideoBlockOptions = {}
   const parts = [`src=${quote(src.trim())}`]
   if (options.poster?.trim()) parts.push(`poster=${quote(options.poster.trim())}`)
   if (options.title?.trim()) parts.push(`title=${quote(options.title.trim())}`)
+  const width = dimensionOf(options.width)
+  const height = dimensionOf(options.height)
+  if (width) parts.push(`width=${width}`)
+  if (height) parts.push(`height=${height}`)
   if (options.start && options.start > 0) parts.push(`start=${Math.round(options.start)}s`)
   return parts.join(' ')
 }
@@ -305,6 +351,10 @@ function coverElement(block: VideoBlock, copy: VideoCopy): HTMLElement {
   const cover = document.createElement('div')
   cover.className = 'v5-video-cover'
   cover.dataset.kind = block.kind
+  if (block.height) {
+    cover.style.height = block.height
+    cover.style.minHeight = '0'
+  }
   if (block.poster && isSafePosterUrl(block.poster)) {
     const poster = document.createElement('img')
     poster.className = 'v5-video-poster'
@@ -323,6 +373,7 @@ function coverElement(block: VideoBlock, copy: VideoCopy): HTMLElement {
     glyph.target = '_blank'
     glyph.rel = 'noopener noreferrer'
     glyph.setAttribute('aria-label', copy.openSource)
+    glyph.addEventListener('mousedown', (event) => event.stopPropagation())
   }
   const reason = document.createElement('p')
   reason.className = 'v5-video-reason'
@@ -353,20 +404,28 @@ function sameMedia(element: HTMLMediaElement, block: VideoBlock): boolean {
  * changes or a cover replaces it, so editing nearby text never reloads the
  * video and a running player keeps its position.
  */
+function applyPreviewSize(preview: HTMLElement, block: VideoBlock): void {
+  if (block.width) preview.style.width = block.width
+  else preview.style.removeProperty('width')
+}
+
 function paint(preview: HTMLElement, block: VideoBlock, copy: VideoCopy, attributes?: Record<string, string>): void {
   preview.dataset.videoSrc = block.src
   preview.dataset.videoKind = block.kind
+  applyPreviewSize(preview, block)
   const current = playerOf(preview)
   if (block.reason || (current && !sameMedia(current, block))) {
     if (current && !current.paused) current.pause()
     if (block.reason) {
       preview.replaceChildren(coverElement(block, copy))
+      syncEditButton(preview, copy)
       return
     }
     const next = createPlayer(block, copy, attributes)
     preview.replaceChildren(next)
     syncCaption(preview, block)
     refreshStartChip(preview, block, copy, next)
+    syncEditButton(preview, copy)
     return
   }
 
@@ -374,6 +433,7 @@ function paint(preview: HTMLElement, block: VideoBlock, copy: VideoCopy, attribu
     applyMediaAttributes(current, block, copy, attributes)
     syncCaption(preview, block)
     refreshStartChip(preview, block, copy, current)
+    syncEditButton(preview, copy)
     return
   }
 
@@ -381,6 +441,7 @@ function paint(preview: HTMLElement, block: VideoBlock, copy: VideoCopy, attribu
   preview.replaceChildren(next)
   syncCaption(preview, block)
   refreshStartChip(preview, block, copy, next)
+  syncEditButton(preview, copy)
 }
 
 function createPlayer(block: VideoBlock, copy: VideoCopy, attributes?: Record<string, string>): HTMLMediaElement {
@@ -396,10 +457,14 @@ function createPlayer(block: VideoBlock, copy: VideoCopy, attributes?: Record<st
   element.append(source)
   applyMediaAttributes(element, block, copy, attributes)
   if (block.start > 0) seekTo(element, block.start)
+  element.addEventListener('mousedown', (event) => event.stopPropagation())
   // A block that fails to decode (or whose <source> fails to load) falls back to its cover instead of an empty player.
   const fallback = () => {
     const preview = element.parentElement
-    if (preview) preview.replaceChildren(coverElement({ ...block, reason: 'decode-failed' }, copy))
+    if (preview) {
+      preview.replaceChildren(coverElement({ ...block, reason: 'decode-failed' }, copy))
+      syncEditButton(preview, copy)
+    }
   }
   source.addEventListener('error', fallback)
   element.addEventListener('error', fallback)
@@ -415,6 +480,8 @@ function applyMediaAttributes(
   element.setAttribute('aria-label', block.title ?? (block.kind === 'audio' ? copy.audioTitle : copy.caption))
   if (block.poster && isSafePosterUrl(block.poster)) element.setAttribute('poster', block.poster)
   else element.removeAttribute('poster')
+  if (block.height) element.style.height = block.height
+  else element.style.removeProperty('height')
   for (const [name, value] of Object.entries(attributes ?? {})) element.setAttribute(name, value)
 }
 
@@ -463,13 +530,34 @@ function refreshStartChip(preview: HTMLElement, block: VideoBlock, copy: VideoCo
   chip.textContent = formatTime(block.start)
   chip.setAttribute('aria-label', label)
   if (!existing) {
-    chip.addEventListener('mousedown', (event) => event.preventDefault())
+    chip.addEventListener('mousedown', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+    })
     chip.addEventListener('click', () => {
       media.currentTime = block.start
       void media.play().catch(() => undefined)
     })
     preview.append(chip)
   }
+}
+
+function syncEditButton(preview: HTMLElement, copy: VideoCopy): void {
+  const existing = preview.querySelector<HTMLButtonElement>(':scope > .v5-video-edit')
+  const button = existing ?? document.createElement('button')
+  button.type = 'button'
+  button.className = 'v5-video-edit'
+  button.setAttribute('aria-label', copy.editSource)
+  button.setAttribute('title', copy.editSource)
+  if (!existing) {
+    button.innerHTML = EDIT_ICON
+    button.addEventListener('click', (event) => {
+      if (event.detail === 0) {
+        preview.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+      }
+    })
+  }
+  preview.append(button)
 }
 
 function createRenderer(options: {
@@ -582,9 +670,15 @@ export function createVideoPlugin(options: VideoPluginOptions = {}): V5mdPlugin<
 function picked(value: unknown): VideoBlockOptions {
   if (!value || typeof value !== 'object') return {}
   const record = value as Record<string, unknown>
+  const dimension = (key: string): number | string | undefined => {
+    const val = record[key]
+    return typeof val === 'number' || typeof val === 'string' ? val : undefined
+  }
   return {
     poster: typeof record.poster === 'string' ? record.poster : undefined,
     title: typeof record.title === 'string' ? record.title : undefined,
+    width: dimension('width'),
+    height: dimension('height'),
     start: typeof record.start === 'number' ? record.start : undefined,
     audio: record.audio === true,
   }

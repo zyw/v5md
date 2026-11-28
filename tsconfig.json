@@ -3,6 +3,7 @@
   "references": [
     { "path": "packages/core" },
     { "path": "packages/view" },
+    { "path": "packages/bridge" },
     { "path": "packages/vue" },
     { "path": "packages/react" },
     { "path": "packages/plugins/typography" },

@@ -92,6 +92,8 @@ export const en: LocaleMessages = {
     resizeImage: 'Resize image',
   },
   link: {
+    open: 'Open',
+    edit: 'Edit',
     modifierCtrl: 'Ctrl',
     openSystem: 'open the link in the system browser',
     openTab: 'open the link in a new tab',

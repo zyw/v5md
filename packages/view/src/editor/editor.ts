@@ -62,8 +62,26 @@ import {
 } from '../plugin.js'
 import { renderDocument } from './render.js'
 import { applyChrome, clearFindHighlight, domPointToOffset, offsetToDomPoint, paintFindHighlight } from './selection.js'
+import { ViewportManager, type ViewportMetrics } from './viewport.js'
 import { copyRichText, toWechatHtml, type WechatHtmlOptions } from '../convert/wechat.js'
 import { DEFAULT_THEME, resolveTheme, type ThemeName } from '../theme/theme.js'
+
+export type EditorLayout = 'auto' | 'desktop' | 'mobile'
+export type ToolbarPlacement = 'top' | 'keyboard' | 'none'
+
+export interface SelectionToolbarState {
+  selection: TextSelection
+  formats: string[]
+  headingLevel: number | null
+  inTable: boolean
+  tableAlign: 'left' | 'center' | 'right' | null
+  canUndo: boolean
+  canRedo: boolean
+  editable: boolean
+  sourceMode: boolean
+  focused: boolean
+  cursorRect: { top: number; bottom: number; left: number; right: number } | null
+}
 
 export interface FindRequest {
   kind: 'find' | 'replace'
@@ -83,6 +101,10 @@ export interface EditorOptions {
    * kept as a custom theme as long as matching CSS exists.
    */
   theme?: ThemeName | string
+  /** Layout mode. Defaults to `'auto'`. */
+  layout?: EditorLayout
+  /** Toolbar placement. Defaults to `'top'` on desktop and `'keyboard'` on mobile (or `'none'` if `toolbar: false`). */
+  toolbarPlacement?: ToolbarPlacement
   toolbar?: boolean
   outline?: boolean
   /** Pin the toolbar to the top while scrolling. Defaults to false. */
@@ -97,6 +119,14 @@ export interface EditorOptions {
   /** Handles the image toolbar button. Return false to keep the system file picker. */
   onPickImage?: () => void | false
   onFindRequest?: (request: FindRequest) => void
+  /** Intercepts external link opening (return `false` to fall back to default behavior). */
+  onOpenLink?: (url: string) => void | false
+  /** Intercepts clipboard rich-text writes (e.g., `copyForWechat`). */
+  onCopy?: (payload: { html: string; text: string }) => boolean | Promise<boolean>
+  /** Fires when caret selection, active formats, or undo/redo availability changes. */
+  onSelectionStateChange?: (state: SelectionToolbarState) => void
+  /** Fires when visualViewport / soft-keyboard metrics change. */
+  onViewportChange?: (metrics: ViewportMetrics) => void
   plugins?: V5mdPlugin[]
 }
 
@@ -134,6 +164,13 @@ export class Editor {
   private locale: LocaleCode = DEFAULT_LOCALE
   private messages: LocaleMessages = getMessages(DEFAULT_LOCALE)
   private theme: ThemeName = DEFAULT_THEME
+  private layoutOption: EditorLayout = 'auto'
+  private resolvedLayout: 'desktop' | 'mobile' = 'desktop'
+  private toolbarPlacementOption?: ToolbarPlacement
+  private savedSelection: TextSelection | null = null
+  private linkPopover: HTMLElement | null = null
+  private readonly viewport: ViewportManager
+  private lastSelectionStateJson = ''
 
   constructor(options: EditorOptions) {
     this.options = options
@@ -141,6 +178,9 @@ export class Editor {
     this.locale = resolveLocale(options.locale)
     this.messages = getMessages(this.locale)
     this.theme = resolveTheme(options.theme)
+    this.layoutOption = options.layout ?? 'auto'
+    this.toolbarPlacementOption = options.toolbarPlacement
+    this.resolvedLayout = this.resolveLayout()
     if (options.placeholder === undefined) this.options.placeholder = this.messages.placeholder
     this.toolbarVisible = options.toolbar !== false
     this.outlineVisible = options.outline !== false
@@ -148,6 +188,14 @@ export class Editor {
     this.outlineSticky = options.outlineSticky !== false
     this.lineNumbers = options.lineNumbers !== false
     this.editable = options.editable !== false
+    this.viewport = new ViewportManager({
+      host: this.element,
+      onChange: (metrics) => {
+        this.options.onViewportChange?.(metrics)
+        if (this.focused && metrics.keyboardOpen) this.ensureCaretVisible()
+        if (this.slash?.isOpen()) this.updateSlash()
+      },
+    })
     this.pluginRegistry = new PluginRegistry(BUILTIN_COMMAND_IDS, BUILTIN_TOOLBAR_IDS)
     this.plugins = new PluginHost(this.pluginRegistry, {
       context: () => this.createCommandContext(),
@@ -175,7 +223,7 @@ export class Editor {
     this.state = createState(options.value ?? '')
     this.blockChrome = new BlockChrome({
       host: this.element,
-      isEnabled: () => this.editable && !this.sourceMode,
+      isEnabled: () => this.editable && !this.sourceMode && this.resolvedLayout !== 'mobile',
       isFocused: () => this.focused,
       getDoc: () => this.state.doc,
       getCaret: () => this.state.selection.head,
@@ -536,8 +584,10 @@ export class Editor {
     }
     this.blockHost.destroyAll()
     this.toolbarHost.destroy()
+    this.viewport.destroy()
     this.abort.abort()
     this.hideSlash()
+    this.hideLinkPopover()
     this.blockChrome.destroy()
     this.findBar?.destroy()
     this.findBar = null
@@ -595,9 +645,153 @@ export class Editor {
 
   async copyForWechat(): Promise<boolean> {
     const html = toWechatHtml(this.state.doc)
-    const copied = await copyRichText(html, html)
+    const copied = this.options.onCopy
+      ? await this.options.onCopy({ html, text: html })
+      : await copyRichText(html, html)
     this.toolbarHost.flash(copied)
     return copied
+  }
+
+  getLayout(): 'desktop' | 'mobile' {
+    return this.resolvedLayout
+  }
+
+  setLayout(layout: EditorLayout): void {
+    this.layoutOption = layout
+    const next = this.resolveLayout()
+    if (next === this.resolvedLayout) return
+    this.resolvedLayout = next
+    this.element.dataset.layout = next
+    this.element.dataset.toolbarPlacement = this.effectiveToolbarPlacement()
+    this.toolbarHost.setHidden(this.effectiveToolbarPlacement() === 'none')
+    this.toolbarHost.refresh()
+    this.syncStickyChrome()
+    if (next === 'mobile') this.blockChrome.hide()
+    this.syncChrome()
+  }
+
+  canUndo(): boolean {
+    return this.state.history.undos.length > 0
+  }
+
+  canRedo(): boolean {
+    return this.state.history.redos.length > 0
+  }
+
+  blur(): void {
+    this.surface().blur()
+  }
+
+  saveSelection(): TextSelection {
+    this.savedSelection = { ...this.state.selection }
+    return { ...this.savedSelection }
+  }
+
+  restoreSavedSelection(saved?: TextSelection): void {
+    const target = saved ?? this.savedSelection
+    if (target) {
+      const length = this.state.doc.length
+      this.state = {
+        ...this.state,
+        selection: {
+          anchor: Math.max(0, Math.min(target.anchor, length)),
+          head: Math.max(0, Math.min(target.head, length)),
+        },
+      }
+    }
+    this.focused = true
+    this.focusSurface()
+    this.syncChrome()
+    this.restoreSelection()
+  }
+
+  getSelectionState(): SelectionToolbarState {
+    const path = pathAt(parse(this.state.doc), this.state.selection.head, this.state.doc.length)
+    const formats: string[] = []
+    let headingLevel: number | null = null
+    let inTable = false
+    let tableAlign: 'left' | 'center' | 'right' | null = null
+    let orderedList: boolean | null = null
+    let taskList = false
+
+    for (const node of path) {
+      if (node.type === 'strong') formats.push('bold')
+      else if (node.type === 'emphasis') formats.push('italic')
+      else if (node.type === 'underline') formats.push('underline')
+      else if (node.type === 'inlineCode') formats.push('inlineCode')
+      else if (node.type === 'strikethrough') formats.push('strike')
+      else if (node.type === 'highlight') formats.push('highlight')
+      else if (node.type === 'link') formats.push('link')
+      else if (node.type === 'inlineMath') formats.push('inlineMath')
+      else if (node.type === 'math') formats.push('math')
+      else if (node.type === 'code') formats.push('code')
+      else if (node.type === 'blockquote') formats.push('quote')
+      else if (node.type === 'heading' && node.depth) {
+        headingLevel = node.depth
+        if (node.depth >= 1 && node.depth <= 3) formats.push(`heading${node.depth}`)
+      } else if (node.type === 'list') {
+        orderedList = Boolean(node.ordered)
+      } else if (node.type === 'listItem' && typeof node.checked === 'boolean') {
+        taskList = true
+      } else if (node.type === 'table') {
+        inTable = true
+      }
+    }
+
+    if (taskList) formats.push('taskList')
+    else if (orderedList === true) formats.push('orderedList')
+    else if (orderedList === false) formats.push('bulletList')
+
+    if (inTable) {
+      formats.push('table')
+      const tableNode = path.find((node) => node.type === 'table')
+      const rowNode = path.find((node) => node.type === 'tableRow')
+      const cellNode = path.find((node) => node.type === 'tableCell')
+      if (tableNode && rowNode && cellNode) {
+        const cells = rowNode.children.filter((child) => child.type === 'tableCell')
+        const column = cells.indexOf(cellNode)
+        const raw = column >= 0 ? tableNode.align?.[column] : undefined
+        tableAlign = raw === 'center' || raw === 'right' ? raw : 'left'
+      } else {
+        tableAlign = 'left'
+      }
+    }
+
+    return {
+      selection: { ...this.state.selection },
+      formats: [...new Set(formats)],
+      headingLevel,
+      inTable,
+      tableAlign,
+      canUndo: this.canUndo(),
+      canRedo: this.canRedo(),
+      editable: this.editable,
+      sourceMode: this.sourceMode,
+      focused: this.focused,
+      cursorRect: this.measureCursorRect(),
+    }
+  }
+
+  runTableCommand(command: TableCommand): boolean {
+    if (!this.editable || this.sourceMode) return false
+    const next = editTable(this.state, command)
+    if (next === this.state) return false
+    this.focused = true
+    this.commit(next)
+    return true
+  }
+
+  runBlockCommand(action: string): boolean {
+    if (!this.editable || this.sourceMode) return false
+    const offset = this.state.selection.head
+    const block = this.topBlocks().find(
+      (node) => node.end > node.start && node.type !== 'yaml' && node.start <= offset && offset <= node.end,
+    )
+    const source = this.blockChrome.currentSource() ?? block?.start ?? null
+    if (source === null) return false
+    const before = this.state.doc
+    this.runBlockAction(action, source)
+    return this.state.doc !== before
   }
 
   isToolbarVisible(): boolean {
@@ -606,7 +800,8 @@ export class Editor {
 
   setToolbarVisible(visible: boolean): void {
     this.toolbarVisible = visible
-    this.toolbarHost.setHidden(!visible)
+    this.element.dataset.toolbarPlacement = this.effectiveToolbarPlacement()
+    this.toolbarHost.setHidden(!visible || this.effectiveToolbarPlacement() === 'none')
     this.syncStickyChrome()
   }
 
@@ -685,6 +880,9 @@ export class Editor {
     this.element.classList.add('v5md')
     this.element.lang = this.locale
     this.applyTheme()
+    this.resolvedLayout = this.resolveLayout()
+    this.element.dataset.layout = this.resolvedLayout
+    this.element.dataset.toolbarPlacement = this.effectiveToolbarPlacement()
     this.element.classList.toggle('v5-preview', !this.editable)
     // The shell stacks chrome above `.v5-body` (a row flexbox holding outline
     // and document). A contenteditable flex container turns IME composition
@@ -752,7 +950,10 @@ export class Editor {
   }
 
   private mountChrome(): void {
-    this.outlinePanel = createOutline((start) => this.focusAt(start), this.messages)
+    this.outlinePanel = createOutline((start) => {
+      this.focusAt(start)
+      if (this.resolvedLayout === 'mobile') this.setOutlineVisible(false)
+    }, this.messages)
     this.outlinePanel.element.hidden = !this.outlineVisible
     const doc = document.createElement('div')
     doc.className = 'v5-doc'
@@ -760,7 +961,7 @@ export class Editor {
     body.className = 'v5-body'
     body.append(this.outlinePanel.element, doc)
     this.element.append(this.toolbarHost.element, body)
-    this.toolbarHost.mount(this.toolbarVisible)
+    this.toolbarHost.mount(this.toolbarVisible && this.effectiveToolbarPlacement() !== 'none')
   }
 
   private onToolbarCommand(command: string): void {
@@ -899,6 +1100,7 @@ export class Editor {
     if (this.outlinePanel?.element.contains(target)) return true
     if (this.tableBar?.contains(target)) return true
     if (this.slash?.element.contains(target)) return true
+    if (this.linkPopover?.contains(target)) return true
     if (this.blockChrome.owns(target)) return true
     return false
   }
@@ -952,7 +1154,32 @@ export class Editor {
     }
     event.preventDefault()
     if (type === 'insertText') this.commit(insertText(this.state, event.data ?? ''))
-    else if (type === 'insertParagraph') this.commit(splitBlock(this.state))
+    else if (type === 'insertReplacementText') {
+      const targetRange = event.getTargetRanges?.()[0]
+      const from = targetRange ? domPointToOffset(this.element, targetRange.startContainer, targetRange.startOffset) : null
+      const to = targetRange ? domPointToOffset(this.element, targetRange.endContainer, targetRange.endOffset) : null
+      if (from != null && to != null) {
+        this.commit(replaceRange(this.state, Math.min(from, to), Math.max(from, to), event.data ?? ''))
+      } else {
+        this.commit(insertText(this.state, event.data ?? ''))
+      }
+    } else if (type === 'deleteWordBackward' || type === 'deleteSoftLineBackward') {
+      const targetRange = event.getTargetRanges?.()[0]
+      const from = targetRange ? domPointToOffset(this.element, targetRange.startContainer, targetRange.startOffset) : null
+      const to = targetRange ? domPointToOffset(this.element, targetRange.endContainer, targetRange.endOffset) : null
+      if (from != null && to != null && from !== to) {
+        this.commit(replaceRange(this.state, Math.min(from, to), Math.max(from, to), ''))
+      } else {
+        this.commit(deleteBackward(this.state))
+      }
+    } else if (type === 'deleteByCut') this.commit(insertText(this.state, ''))
+    else if (type === 'insertFromPaste') {
+      const html = event.dataTransfer?.getData('text/html') ?? ''
+      const text = event.dataTransfer?.getData('text/plain') ?? event.data ?? ''
+      const rich = Boolean(html) && /<(p|h1|h2|h3|h4|li|blockquote|pre|ul|ol)\b/i.test(html)
+      const markdown = rich && !(this.sourceMode && text) ? htmlToMarkdown(html) : text
+      if (markdown) this.commit(insertText(this.state, markdown))
+    } else if (type === 'insertParagraph') this.commit(splitBlock(this.state))
     else if (type === 'insertLineBreak') this.commit(insertSoftBreak(this.state))
     else if (type === 'deleteContentBackward') this.commit(deleteBackward(this.state))
     else if (type === 'deleteContentForward') this.commit(deleteForward(this.state))
@@ -962,6 +1189,12 @@ export class Editor {
 
   private onPointerDown = (event: PointerEvent) => {
     this.blockChrome.pointerDown(event)
+    if (this.linkPopover?.isConnected) {
+      const target = event.target
+      if (!(target instanceof Node && (this.linkPopover.contains(target) || linkAnchor(target)))) {
+        this.hideLinkPopover()
+      }
+    }
   }
 
   private onKeyDown = (event: KeyboardEvent) => {
@@ -1102,7 +1335,39 @@ export class Editor {
     if (this.isChromeTarget(event.target)) return
     if (this.composing || this.rendering) return
     if (event instanceof InputEvent && event.isComposing) return
+    if (this.syncUncontrolledLeafInput()) return
     this.render()
+  }
+
+  private syncUncontrolledLeafInput(): boolean {
+    if (!this.editable) return false
+    const selection = document.getSelection()
+    const node = selection?.anchorNode
+    if (!node || !this.element.contains(node)) return false
+    const element = node instanceof HTMLElement ? node : node.parentElement
+    const leaf = element?.closest<HTMLElement>('[data-leaf]')
+    if (!leaf || leaf.classList.contains('v5-marker') || leaf.hasAttribute('data-void')) return false
+    const start = Number(leaf.getAttribute('data-start') ?? 0)
+    const end = Number(leaf.getAttribute('data-end') ?? start)
+    if (start < 0 || end < start || end > this.state.doc.length) return false
+    let nextText = leaf.textContent ?? ''
+    if (leaf.dataset.caret === 'true') nextText = nextText.replace(/\u200b/g, '')
+    const prevText = this.state.doc.slice(start, end)
+    if (nextText === prevText) return false
+    let prefix = 0
+    while (prefix < prevText.length && prefix < nextText.length && prevText[prefix] === nextText[prefix]) prefix += 1
+    let suffix = 0
+    while (
+      suffix < prevText.length - prefix &&
+      suffix < nextText.length - prefix &&
+      prevText[prevText.length - 1 - suffix] === nextText[nextText.length - 1 - suffix]
+    ) {
+      suffix += 1
+    }
+    const caretOffset = start + (nextText.length - suffix)
+    const nextState = replaceRange(this.state, start, end, nextText)
+    this.commit({ ...nextState, selection: { anchor: caretOffset, head: caretOffset } })
+    return true
   }
 
   private onFocus = () => {
@@ -1114,13 +1379,16 @@ export class Editor {
     if (this.rendering || this.imageResize.active) return
     this.focused = false
     this.hideSlash()
+    this.hideLinkPopover()
     this.blockChrome.hideMenu()
     this.clearChrome()
+    this.emitSelectionState()
   }
 
   private syncChrome(): void {
     if (!this.editable) {
       this.clearChrome()
+      this.emitSelectionState()
       return
     }
     applyChrome(this.element, this.state.selection.head, this.state.selection.anchor, this.state.doc.length)
@@ -1128,6 +1396,7 @@ export class Editor {
     this.toolbarHost.sync()
     this.updateSlash()
     this.blockChrome.position()
+    this.emitSelectionState()
   }
 
   private clearChrome(): void {
@@ -1139,7 +1408,13 @@ export class Editor {
 
   private syncTableBar(): void {
     const table = this.element.querySelector('table.v5-table.v5-active')
-    if (this.sourceMode || !this.editable || !this.focused || !table) {
+    if (
+      this.sourceMode ||
+      !this.editable ||
+      !this.focused ||
+      !table ||
+      (this.resolvedLayout === 'mobile' && this.effectiveToolbarPlacement() === 'none')
+    ) {
       this.tableBar?.remove()
       return
     }
@@ -1201,7 +1476,7 @@ export class Editor {
     }
     if (
       target.closest(
-        '.v5-toolbar, .v5-outline, .v5-tablebar, .v5-slash-menu, .v5-block-handle, .v5-block-menu, .v5-image-resize',
+        '.v5-toolbar, .v5-outline, .v5-tablebar, .v5-slash-menu, .v5-block-handle, .v5-block-menu, .v5-image-resize, .v5-link-popover',
       )
     ) {
       event.preventDefault()
@@ -1267,10 +1542,23 @@ export class Editor {
 
   private onClick = (event: MouseEvent) => {
     const link = linkAnchor(event.target)
-    if (!link || !this.element.contains(link)) return
+    if (!link || !this.element.contains(link)) {
+      this.hideLinkPopover()
+      return
+    }
     event.preventDefault()
+    const href = link.getAttribute('href') ?? ''
+    if (this.resolvedLayout === 'mobile') {
+      if (!this.editable) {
+        this.hideLinkPopover()
+        openExternalLink(href, this.options.onOpenLink)
+        return
+      }
+      this.showLinkPopover(link, href)
+      return
+    }
     if (!this.opensLink(event)) return
-    openExternalLink(link.getAttribute('href') ?? '')
+    openExternalLink(href, this.options.onOpenLink)
   }
 
   private onContextMenu = (event: MouseEvent) => {
@@ -1279,7 +1567,7 @@ export class Editor {
     event.preventDefault()
     // A Ctrl+click also dispatches click. That click opens the link; opening here as well makes two tabs.
     if (event.ctrlKey || event.metaKey) return
-    openExternalLink(link.getAttribute('href') ?? '')
+    openExternalLink(link.getAttribute('href') ?? '', this.options.onOpenLink)
   }
 
   private onSelectionChange = () => {
@@ -1354,10 +1642,11 @@ export class Editor {
     this.blockChrome.hover(event)
   }
 
-  private runBlockAction(action: string): void {
+  private runBlockAction(action: string, sourceStart?: number): void {
     this.blockChrome.hideMenu()
     const blocks = this.topBlocks().filter((block) => block.end > block.start && block.type !== 'yaml')
-    const index = blocks.findIndex((block) => block.start === this.blockChrome.currentSource())
+    const source = sourceStart ?? this.blockChrome.currentSource()
+    const index = blocks.findIndex((block) => block.start === source)
     if (index < 0) return
     const block = blocks[index]
     if (action === 'up' || action === 'down') {
@@ -1402,6 +1691,116 @@ export class Editor {
 
   private onDragEnd = () => {
     this.blockChrome.dragEnd()
+  }
+
+  private resolveLayout(): 'desktop' | 'mobile' {
+    if (this.layoutOption === 'mobile' || this.layoutOption === 'desktop') return this.layoutOption
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      if (window.matchMedia('(pointer: coarse)').matches) return 'mobile'
+    }
+    if (this.element.clientWidth > 0 && this.element.clientWidth <= 768) return 'mobile'
+    return 'desktop'
+  }
+
+  private effectiveToolbarPlacement(): ToolbarPlacement {
+    if (!this.toolbarVisible) return 'none'
+    if (this.toolbarPlacementOption) return this.toolbarPlacementOption
+    return this.resolvedLayout === 'mobile' ? 'keyboard' : 'top'
+  }
+
+  private measureCursorRect(): { top: number; bottom: number; left: number; right: number } | null {
+    const point = offsetToDomPoint(this.element, this.state.selection.head)
+    if (!point || typeof document.createRange !== 'function') return null
+    try {
+      const range = document.createRange()
+      range.setStart(point.node, point.offset)
+      range.collapse(true)
+      const rect = range.getBoundingClientRect()
+      if (rect.width === 0 && rect.height === 0 && rect.top === 0 && rect.left === 0) return null
+      return {
+        top: Math.round(rect.top),
+        bottom: Math.round(rect.bottom),
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+      }
+    } catch {
+      return null
+    }
+  }
+
+  private ensureCaretVisible(): void {
+    const rect = this.measureCursorRect()
+    if (!rect || typeof DOMRect === 'undefined') return
+    const barHeight = this.effectiveToolbarPlacement() === 'keyboard' ? 52 : 0
+    this.viewport.ensureRectVisible(
+      new DOMRect(rect.left, rect.top, Math.max(1, rect.right - rect.left), Math.max(16, rect.bottom - rect.top)),
+      barHeight + 24,
+    )
+  }
+
+  private emitSelectionState(): void {
+    const callback = this.options.onSelectionStateChange
+    if (!callback) return
+    const next = this.getSelectionState()
+    const serialized = JSON.stringify(next)
+    if (serialized === this.lastSelectionStateJson) return
+    this.lastSelectionStateJson = serialized
+    callback(next)
+  }
+
+  private showLinkPopover(link: HTMLAnchorElement, href: string): void {
+    this.hideLinkPopover()
+    const popover = document.createElement('div')
+    popover.className = 'v5-link-popover'
+    popover.contentEditable = 'false'
+
+    const openBtn = document.createElement('button')
+    openBtn.type = 'button'
+    openBtn.dataset.linkAction = 'open'
+    openBtn.setAttribute('aria-label', this.messages.link.open)
+    openBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>'
+    openBtn.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      this.hideLinkPopover()
+      openExternalLink(href, this.options.onOpenLink)
+    })
+
+    const editBtn = document.createElement('button')
+    editBtn.type = 'button'
+    editBtn.dataset.linkAction = 'edit'
+    editBtn.setAttribute('aria-label', this.messages.link.edit)
+    editBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
+    editBtn.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      this.hideLinkPopover()
+      const start = Number(link.getAttribute('data-start') ?? 0)
+      const end = Number(link.getAttribute('data-end') ?? start)
+      const caret = start < end ? start + 1 : start
+      this.state = { ...this.state, selection: { anchor: caret, head: caret } }
+      this.focused = true
+      this.focusSurface()
+      this.syncChrome()
+      this.restoreSelection()
+    })
+
+    popover.append(openBtn, editBtn)
+    this.linkPopover = popover
+    this.element.append(popover)
+    const linkRect = link.getBoundingClientRect()
+    const hostRect = this.element.getBoundingClientRect()
+    const top = Math.max(4, linkRect.top - hostRect.top - (popover.offsetHeight || 40) - 6)
+    const left = Math.max(4, Math.min(hostRect.width - (popover.offsetWidth || 84) - 4, linkRect.left - hostRect.left))
+    popover.style.top = `${top}px`
+    popover.style.left = `${left}px`
+  }
+
+  private hideLinkPopover(): void {
+    this.linkPopover?.remove()
+    this.linkPopover = null
   }
 }
 

@@ -6,10 +6,11 @@
     "packages/*",
     "packages/plugins/*",
     "playground-vue",
-    "playground-react"
+    "playground-react",
+    "playground-mobile"
   ],
   "scripts": {
-    "build": "npm run build -w @v5md/core && npm run build -w @v5md/view && npm run build -w @v5md/vue && npm run build -w @v5md/react && npm run build -w @v5md/plugin-typography && npm run build -w @v5md/plugin-export && npm run build -w @v5md/plugin-echarts && npm run build -w @v5md/plugin-mermaid && npm run build -w @v5md/plugin-mindmap && npm run build -w @v5md/plugin-video",
+    "build": "npm run build -w @v5md/core && npm run build -w @v5md/view && npm run build -w @v5md/bridge && npm run build -w @v5md/vue && npm run build -w @v5md/react && npm run build -w @v5md/plugin-typography && npm run build -w @v5md/plugin-export && npm run build -w @v5md/plugin-echarts && npm run build -w @v5md/plugin-mermaid && npm run build -w @v5md/plugin-mindmap && npm run build -w @v5md/plugin-video",
     "test": "vitest run",
     "typecheck": "tsc -b",
     "lint": "eslint .",
@@ -20,9 +21,11 @@
     "publish:packages": "npm run test && npm run build && npm publish --workspaces --access public",
     "dev:vue": "npm run dev -w playground-vue",
     "dev:react": "npm run dev -w playground-react",
+    "dev:mobile": "npm run dev -w playground-mobile",
     "build:vue": "npm run build -w playground-vue",
     "build:react": "npm run build -w playground-react",
-    "build:playground": "npm run build:vue && npm run build:react"
+    "build:mobile": "npm run build -w playground-mobile",
+    "build:playground": "npm run build:vue && npm run build:react && npm run build:mobile"
   },
   "devDependencies": {
     "eslint": "^9.39.4",

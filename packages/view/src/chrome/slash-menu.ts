@@ -107,8 +107,19 @@ export function createSlashMenu(options: SlashMenuOptions): SlashMenu {
       range.collapse(true)
       const rect = range.getBoundingClientRect()
       const hostRect = host.getBoundingClientRect()
-      element.style.left = `${Math.max(0, rect.left - hostRect.left)}px`
-      element.style.top = `${Math.max(0, rect.bottom - hostRect.top + 6)}px`
+      const menuHeight = element.offsetHeight || 220
+      const menuWidth = element.offsetWidth || 180
+      const vv = typeof window !== 'undefined' ? window.visualViewport : null
+      const viewportTop = vv ? vv.offsetTop : 0
+      const viewportBottom = vv ? vv.offsetTop + vv.height : typeof window !== 'undefined' ? window.innerHeight : 800
+      const maxLeft = Math.max(0, hostRect.width - menuWidth - 8)
+      const left = hostRect.width > 0 ? Math.min(maxLeft, Math.max(0, rect.left - hostRect.left)) : Math.max(0, rect.left - hostRect.left)
+      const placeAbove = rect.bottom + 6 + menuHeight > viewportBottom && rect.top - menuHeight - 6 >= viewportTop
+      const top = placeAbove
+        ? Math.max(4, rect.top - hostRect.top - menuHeight - 6)
+        : Math.max(0, rect.bottom - hostRect.top + 6)
+      element.style.left = `${left}px`
+      element.style.top = `${top}px`
     },
     move(delta) {
       if (commands.length === 0) return

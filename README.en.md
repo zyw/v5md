@@ -14,7 +14,7 @@ A WYSIWYG Markdown editor. **The Markdown string is the single source of truth**
 
 The same editor embeds in Vue 3 and React, or mounts on any DOM element. No framework lock-in, no takeover of your data layer, no proprietary format—what you save is standard Markdown. Built-in UI supports Simplified Chinese and English; Mermaid, mind maps, and ECharts charts come from official plugins on demand.
 
-Current version `0.0.8` (ten packages: `core` / `view` / `vue` / `react` plus six official plugins). See [@v5md/view](https://www.npmjs.com/package/@v5md/view) on npm; the latest capabilities in this repo (localization, chart plugins, export improvements, and more) are documented here and in [`CHANGELOG.md`](CHANGELOG.md). All packages are ESM (`"type": "module"`).
+Current version `0.0.8` (eleven packages: `core` / `view` / `bridge` / `vue` / `react` plus six official plugins). See [@v5md/view](https://www.npmjs.com/package/@v5md/view) on npm; the latest capabilities in this repo (localization, mobile & App WebView bridge, chart plugins, export improvements, and more) are documented here and in [`CHANGELOG.md`](CHANGELOG.md). All packages are ESM (`"type": "module"`).
 
 ## Table of contents
 
@@ -22,6 +22,7 @@ Current version `0.0.8` (ten packages: `core` / `view` / `vue` / `react` plus si
 - [Getting started](#getting-started)
 - [Common API](#common-api)
 - [Localization](#localization)
+- [Mobile and App embedding](#mobile-and-app-embedding)
 - [Plugins](#plugins)
 - [Plugin development](#plugin-development)
 - [Theme and styling](#theme-and-styling)
@@ -80,6 +81,9 @@ npm install react react-dom @v5md/react
 # Vanilla JS / other frameworks
 npm install @v5md/view
 
+# Mobile App WebView bridge (Mode B: native toolbar + web body)
+npm install @v5md/bridge @v5md/view
+
 # Parse Markdown only, no UI
 npm install @v5md/core
 
@@ -92,6 +96,7 @@ npm install @v5md/plugin-typography @v5md/plugin-export @v5md/plugin-mermaid @v5
 | [`@v5md/vue`](https://www.npmjs.com/package/@v5md/vue) | Vue 3 apps. Peer dependency: `vue@^3.4` |
 | [`@v5md/react`](https://www.npmjs.com/package/@v5md/react) | React apps. Peer dependencies: `react`, `react-dom` 18 or 19 |
 | [`@v5md/view`](https://www.npmjs.com/package/@v5md/view) | Direct `new Editor()`. Framework packages depend on it; you usually do not declare it again |
+| [`@v5md/bridge`](packages/bridge/README.md) | Embed inside mobile App WebViews (iOS / Android / Flutter / RN / UniApp / Capacitor) |
 | [`@v5md/core`](https://www.npmjs.com/package/@v5md/core) | `parse`, outline, or edit state only—no editor instance |
 | [`@v5md/plugin-typography`](https://www.npmjs.com/package/@v5md/plugin-typography) | Adjust body font size |
 | [`@v5md/plugin-export`](https://www.npmjs.com/package/@v5md/plugin-export) | Export Markdown, HTML, PDF, or images |
@@ -244,6 +249,8 @@ editor.destroy()
 | `value` | `string` | `''` | Initial Markdown |
 | `placeholder` | `string` | — | Empty-document hint; omit to use the current locale default |
 | `locale` | `'zh-CN' \| 'en' \| string` | `'zh-CN'` | Built-in UI language (toolbar, slash menu, find bar, outline, table bar, block menu, …) |
+| `layout` | `'auto' \| 'desktop' \| 'mobile'` | `'auto'` | Layout mode; `'auto'` resolves by coarse pointer or host width (`<= 768px`) |
+| `toolbarPlacement` | `'top' \| 'keyboard' \| 'none'` | `'top'` (desktop) / `'keyboard'` (mobile) | Toolbar placement; `'none'` when `toolbar: false` |
 | `toolbar` | `boolean` | `true` | Show toolbar |
 | `outline` | `boolean` | `true` | Show outline |
 | `toolbarSticky` | `boolean` | `false` | Pin toolbar while scrolling |
@@ -255,6 +262,10 @@ editor.destroy()
 | `onUploadImage` | `(file: File) => string \| Promise<string>` | — | Image upload; result becomes `![filename](url)` |
 | `onPickImage` | `() => void \| false` | — | Custom image button; `false` keeps system picker |
 | `onFindRequest` | `(request: { kind: 'find' \| 'replace' }) => void` | — | Handle Mod+F / Mod+H |
+| `onOpenLink` | `(url: string) => void \| false` | — | Intercept external link opening (e.g. in-app browser); return `false` for default |
+| `onCopy` | `(payload: { html: string; text: string }) => boolean \| Promise<boolean>` | — | Intercept rich-text clipboard writes (e.g. `copyForWechat`) |
+| `onSelectionStateChange` | `(state: SelectionToolbarState) => void` | — | Caret, active format, and undo/redo state updates for external/native toolbars |
+| `onViewportChange` | `(metrics: ViewportMetrics) => void` | — | `visualViewport` and soft-keyboard metrics updates |
 
 ### Localization
 
@@ -378,6 +389,42 @@ outline.update(editor.getOutline())
 ```
 
 `createToolbarFromItems(items, onCommand, onImage, onPickImage?)` takes a custom button list with the same shape as `V5mdToolbarItem` in plugins.
+
+## Mobile and App embedding
+
+### Mobile adaptation
+
+`@v5md/view` includes mobile layout and touch adaptations (`layout: 'mobile'`, or `'auto'` on coarse pointers / narrow containers):
+
+- **Viewport & soft-keyboard avoidance**: `ViewportManager` tracks `window.visualViewport`, writes `--v5-keyboard-height`, `--v5-viewport-height`, and `--v5-viewport-offset-top` on the host, and scrolls the active caret clear of the keyboard; the slash menu flips above the caret when space below is tight.
+- **Touch typography & drawers**: `16px` base body/find font prevents iOS WebKit focus auto-zoom; tables scroll horizontally inside the container; outline renders as a bottom-sheet drawer that closes on pick; desktop hover block handles are hidden and image resize handles expose enlarged `44×44px` touch hit targets.
+- **Links & mobile IME**: tapping a link in editable mobile mode opens a compact 2-icon popover (open / edit), while preview mode opens directly via `onOpenLink`; `beforeinput` supports `insertReplacementText`, `deleteWordBackward`, and `deleteSoftLineBackward`, with an uncontrolled leaf-sync fallback in `onInput` for Android/iOS keyboard suggestions.
+- **External toolbar APIs**: `getLayout()`, `setLayout()`, `getSelectionState()` (`formats`, `headingLevel`, `inTable`, `tableAlign`, `canUndo`, `canRedo`, `cursorRect`), `canUndo()`, `canRedo()`, `saveSelection()` / `restoreSavedSelection()`, `runTableCommand()`, `runBlockCommand()`, and `blur()`.
+
+### Mode B (Native App toolbar + Web body) with `@v5md/bridge`
+
+For native App WebViews, **Mode B** keeps only the document surface inside the WebView while native UI renders the keyboard accessory toolbar and handles media picking, link routing, and file sharing:
+
+```ts
+import '@v5md/view/theme.css'
+import { mountBridge } from '@v5md/bridge'
+
+const bridge = mountBridge({
+  element: document.querySelector('#editor')!,
+  editorOptions: {
+    value: '# Mobile note\n\nStart writing…',
+    locale: 'en',
+    theme: 'paper',
+  },
+})
+```
+
+`mountBridge()` defaults to Mode B (`layout: 'mobile'`, `toolbar: false`, `toolbarPlacement: 'none'`, `outline: false`) and auto-detects **React Native**, **Flutter**, **UniApp**, **Capacitor**, **iOS `WKWebView`**, **Android `WebView`**, and **iframe** channels:
+
+- **Native → Web commands**: `editor.init`, `editor.setMarkdown`, `editor.getMarkdown`, `editor.execCommand`, `editor.runTableCommand`, `editor.runBlockCommand`, `editor.undo`, `editor.redo`, `editor.insertImage`, `editor.toggleOutline`, `editor.openFind`, `editor.setTheme`, `editor.setEditable`, `editor.focus`, `editor.blur`, etc.
+- **Web → Native events & requests**: `event.ready`, `event.change`, `event.selectionState`, `event.keyboardChange`, `event.haptic`; and native delegates `native.pickImage`, `native.openLink`, `native.copy`, `native.exportFile`.
+
+See [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) and [`packages/bridge/README.md`](packages/bridge/README.md) for the full protocol and Swift / Kotlin / Flutter / React Native / UniApp / Capacitor examples. Run the interactive mobile demo via [`playground-mobile`](playground-mobile/README.md) (`npm run dev:mobile`) to preview Mode B inside a 390px phone frame.
 
 ## Plugins
 
@@ -1015,7 +1062,8 @@ Edit helpers are pure: state in, new state out (document, selection, history). F
 | Package | Description |
 | --- | --- |
 | [`@v5md/core`](packages/core/README.md) | Markdown parse and edit—no DOM |
-| [`@v5md/view`](packages/view/README.md) | `contenteditable` editor, toolbar, outline, theme |
+| [`@v5md/view`](packages/view/README.md) | `contenteditable` editor, toolbar, outline, theme, mobile layout |
+| [`@v5md/bridge`](packages/bridge/README.md) | Mobile App WebView bidirectional bridge (Mode B) |
 | [`@v5md/vue`](packages/vue/README.md) | Vue 3 component |
 | [`@v5md/react`](packages/react/README.md) | React component |
 | [`@v5md/plugin-typography`](packages/plugins/typography/README.md) | Typography plugin |
@@ -1025,7 +1073,7 @@ Edit helpers are pure: state in, new state out (document, selection, history). F
 | [`@v5md/plugin-echarts`](packages/plugins/echarts/README.md) | ECharts plugin |
 | [`@v5md/plugin-video`](packages/plugins/video/README.md) | Video / audio plugin |
 
-Dependency graph: `core ← view ← {vue, react, plugin-*}`.
+Dependency graph: `core ← view ← {bridge, vue, react, plugin-*}`.
 
 Local development:
 
@@ -1036,6 +1084,7 @@ npm run lint
 npm test
 npm run dev:vue     # http://localhost:5173
 npm run dev:react   # http://localhost:5174
+npm run dev:mobile  # http://localhost:5175 (Mode B mobile demo)
 ```
 
 Conventions for layout, naming, comments, and commits: [`CONTRIBUTING.md`](CONTRIBUTING.md). Build and publish: [发布教程](发布教程.md). Release notes: [`CHANGELOG.md`](CHANGELOG.md). CI on GitHub Actions runs lint, format:check, typecheck, build, and test.

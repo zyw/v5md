@@ -64,15 +64,17 @@ export function linkAnchor(target: EventTarget | null): HTMLAnchorElement | null
 let lastOpened = { url: '', at: 0 }
 
 /**
- * Opens a link outside the editor. A browser gets a new tab. The Tauri shell is asked to
- * hand the same URL to the system browser. A right-click and the click it produces count once.
+ * Opens a link outside the editor. An `onOpenLink` host hook takes precedence; otherwise
+ * a browser gets a new tab and the Tauri shell is asked to hand the URL to the system browser.
+ * A right-click and the click it produces count once.
  */
-export function openExternalLink(raw: string): void {
+export function openExternalLink(raw: string, onOpenLink?: (url: string) => void | false): void {
   const url = externalLinkUrl(raw)
   if (!url) return
   const now = Date.now()
   if (lastOpened.url === url && now - lastOpened.at < REPEAT_WINDOW_MS) return
   lastOpened = { url, at: now }
+  if (onOpenLink && onOpenLink(url) !== false) return
   const internals = desktopInternals()
   if (typeof internals?.invoke === 'function') {
     void internals.invoke(DESKTOP_OPEN_COMMAND, { url }).catch((error: unknown) => {

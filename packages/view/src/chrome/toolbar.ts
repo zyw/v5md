@@ -197,6 +197,10 @@ export function createToolbarController(options: ToolbarControllerOptions): Tool
     if (current) current.tabIndex = 0
   }
 
+  bar.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Element && event.target.closest('button')) event.preventDefault()
+  })
+
   bar.addEventListener('keydown', (event) => {
     if (menu && !menu.hidden && menu.contains(event.target as Node)) return
     const visible = visibleToolbarButtons()
@@ -237,10 +241,11 @@ export function createToolbarController(options: ToolbarControllerOptions): Tool
   }
 
   const layout = (): void => {
+    const placement = bar.closest('.v5md')?.getAttribute('data-toolbar-placement')
     const width = bar.hidden ? 0 : bar.clientWidth
     let visibleCount = items.length
     let overflow = false
-    if (width > 0) {
+    if (placement !== 'keyboard' && width > 0) {
       const totalSlots = Math.max(1, Math.floor((width - 20) / MIN_ITEM_WIDTH))
       if (items.length > totalSlots) {
         visibleCount = Math.max(1, totalSlots - 1)

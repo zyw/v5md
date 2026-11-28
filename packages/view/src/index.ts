@@ -1,7 +1,15 @@
 import 'katex/dist/katex.min.css'
 
 export { Editor } from './editor/editor.js'
-export type { EditorOptions, FindRequest } from './editor/editor.js'
+export type {
+  EditorLayout,
+  EditorOptions,
+  FindRequest,
+  SelectionToolbarState,
+  ToolbarPlacement,
+} from './editor/editor.js'
+export { ViewportManager } from './editor/viewport.js'
+export type { ViewportManagerOptions, ViewportMetrics } from './editor/viewport.js'
 export { DEFAULT_THEME, THEME_IDS, isThemeId, normalizeTheme, resolveTheme } from './theme/theme.js'
 export type { ThemeId, ThemeName } from './theme/theme.js'
 export { DEFAULT_LOCALE, getMessages, normalizeLocale, resolveLocale } from './i18n/index.js'

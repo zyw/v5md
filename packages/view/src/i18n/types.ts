@@ -93,6 +93,8 @@ export interface LocaleMessages {
     resizeImage: string
   }
   link: {
+    open: string
+    edit: string
     modifierCtrl: string
     openSystem: string
     openTab: string

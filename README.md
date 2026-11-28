@@ -14,7 +14,7 @@
 
 同一套编辑器可以嵌进 Vue 3 和 React，也可以直接挂到任意 DOM 元素上。不依赖框架、不接管你的数据流、不生成私有格式——存下来的就是标准 Markdown。内置界面支持简体中文与英文；流程图、思维导图、ECharts 图表通过官方插件按需接入。
 
-当前版本 `0.0.8`（十个包：`core` / `view` / `vue` / `react` 与六个官方插件）。npm 上见 [@v5md/view](https://www.npmjs.com/package/@v5md/view)；仓库最新能力（国际化、图表插件、导出增强等）以本 README 与 [`CHANGELOG.md`](CHANGELOG.md) 为准。所有包均为 ESM（`"type": "module"`）。
+当前版本 `0.0.8`（十一个包：`core` / `view` / `bridge` / `vue` / `react` 与六个官方插件）。npm 上见 [@v5md/view](https://www.npmjs.com/package/@v5md/view)；仓库最新能力（国际化、移动端与 App 嵌入桥接、图表插件、导出增强等）以本 README 与 [`CHANGELOG.md`](CHANGELOG.md) 为准。所有包均为 ESM（`"type": "module"`）。
 
 ## 目录
 
@@ -22,6 +22,7 @@
 - [快速开始](#快速开始)
 - [常用 API](#常用-api)
 - [语言（国际化）](#语言国际化)
+- [移动端与 App 嵌入](#移动端与-app-嵌入)
 - [插件](#插件)
 - [插件开发](#插件开发)
 - [主题与样式](#主题与样式)
@@ -80,6 +81,9 @@ npm install react react-dom @v5md/react
 # 原生 JS / 其他框架
 npm install @v5md/view
 
+# 移动端 App WebView 双向桥接（模式 B：原生工具条 + Web 正文）
+npm install @v5md/bridge @v5md/view
+
 # 只解析 Markdown，不画页面
 npm install @v5md/core
 
@@ -92,6 +96,7 @@ npm install @v5md/plugin-typography @v5md/plugin-export @v5md/plugin-mermaid @v5
 | [`@v5md/vue`](https://www.npmjs.com/package/@v5md/vue) | Vue 3 项目。peer dependency 是 `vue@^3.4` |
 | [`@v5md/react`](https://www.npmjs.com/package/@v5md/react) | React 项目。peer dependency 是 `react`、`react-dom` 18 或 19 |
 | [`@v5md/view`](https://www.npmjs.com/package/@v5md/view) | 直接 `new Editor()`。框架包依赖它，一般不用再单独声明 |
+| [`@v5md/bridge`](packages/bridge/README.md) | 嵌进移动端 App WebView（iOS / Android / Flutter / RN / UniApp / Capacitor） |
 | [`@v5md/core`](https://www.npmjs.com/package/@v5md/core) | 只要 `parse`、大纲或编辑状态，不创建编辑器 |
 | [`@v5md/plugin-typography`](https://www.npmjs.com/package/@v5md/plugin-typography) | 要改正文字号 |
 | [`@v5md/plugin-export`](https://www.npmjs.com/package/@v5md/plugin-export) | 要导出 Markdown、HTML、PDF 或图片 |
@@ -244,6 +249,8 @@ editor.destroy()
 | `value` | `string` | `''` | 初始 Markdown |
 | `placeholder` | `string` | — | 空文档提示；不传则用当前 `locale` 的默认文案 |
 | `locale` | `'zh-CN' \| 'en' \| string` | `'zh-CN'` | 内置 UI 语言（工具条、斜杠菜单、查找栏、大纲、表格条、块菜单等） |
+| `layout` | `'auto' \| 'desktop' \| 'mobile'` | `'auto'` | 布局模式；`'auto'` 按触控环境或容器宽度（`<= 768px`）自动切换 |
+| `toolbarPlacement` | `'top' \| 'keyboard' \| 'none'` | 桌面 `'top'` / 移动 `'keyboard'` | 工具条位置；`toolbar: false` 时为 `'none'` |
 | `toolbar` | `boolean` | `true` | 是否显示工具条 |
 | `outline` | `boolean` | `true` | 是否显示大纲 |
 | `toolbarSticky` | `boolean` | `false` | 滚动时是否钉住工具条 |
@@ -255,6 +262,10 @@ editor.destroy()
 | `onUploadImage` | `(file: File) => string \| Promise<string>` | — | 图片上传，返回值写成 `![文件名](地址)` |
 | `onPickImage` | `() => void \| false` | — | 接管图片按钮；返回 `false` 用系统选择框 |
 | `onFindRequest` | `(request: { kind: 'find' \| 'replace' }) => void` | — | 接管 Mod+F / Mod+H |
+| `onOpenLink` | `(url: string) => void \| false` | — | 接管外部链接打开（如 App 内置浏览器）；返回 `false` 回退默认行为 |
+| `onCopy` | `(payload: { html: string; text: string }) => boolean \| Promise<boolean>` | — | 接管富文本剪贴板写入（如公众号复制） |
+| `onSelectionStateChange` | `(state: SelectionToolbarState) => void` | — | 光标、激活格式或撤销/重做状态变化回调，供原生工具条实时同步 |
+| `onViewportChange` | `(metrics: ViewportMetrics) => void` | — | `visualViewport` 与软键盘高度变化回调 |
 
 ### 语言（国际化）
 
@@ -378,6 +389,42 @@ outline.update(editor.getOutline())
 ```
 
 `createToolbarFromItems(items, onCommand, onImage, onPickImage?)` 传入自定义按钮列表，元素结构与插件里的 `V5mdToolbarItem` 同形。
+
+## 移动端与 App 嵌入
+
+### 移动端自适应能力
+
+`@v5md/view` 内置移动端视图与交互适配（`layout: 'mobile'` 或 `'auto'` 自动识别触控设备与窄屏）：
+
+- **视口与软键盘避让**：`ViewportManager` 监听 `window.visualViewport`，向根元素写入 `--v5-keyboard-height`、`--v5-viewport-height`、`--v5-viewport-offset-top`，键盘弹出时自动滚正被遮挡的光标；斜杠菜单在接近视口底部时自动向上翻转。
+- **触控排版与抽屉**：正文与查找框使用 `16px` 基准字号防止 iOS 聚焦放大；表格独立横向滚动；大纲变为底部抽屉，点击标题后自动跳转并收起；隐藏桌面悬停块手柄，扩大图片缩放触控热区。
+- **链接与输入法增强**：编辑态单击链接弹出纯图标气泡（打开 / 编辑），预览态单击直接走 `onOpenLink`；`beforeinput` 支持移动端常见的 `insertReplacementText`、`deleteWordBackward`、`deleteSoftLineBackward`，并在 `onInput` 补充非受控叶节点差异同步，兼容 Android / iOS 输入法联想替换。
+- **面向外部工具条的实例方法**：`getLayout()`、`setLayout()`、`getSelectionState()`（返回 `formats`、`headingLevel`、`inTable`、`tableAlign`、`canUndo`、`canRedo`、`cursorRect`）、`canUndo()`、`canRedo()`、`saveSelection()` / `restoreSavedSelection()`、`runTableCommand()`、`runBlockCommand()`、`blur()`。
+
+### 模式 B（App 原生工具条 + Web 正文）与 `@v5md/bridge`
+
+推荐在 App WebView 嵌入场景使用 **模式 B**：Web 端关闭内置工具条只渲染正文，通过 `@v5md/bridge` 将光标所在格式与表格状态实时推送给原生层，由 App 原生控件渲染键盘上方工具条，并接管相册选图、外链打开与文件分享：
+
+```ts
+import '@v5md/view/theme.css'
+import { mountBridge } from '@v5md/bridge'
+
+const bridge = mountBridge({
+  element: document.querySelector('#editor')!,
+  editorOptions: {
+    value: '# 移动端笔记\n\n开始编写…',
+    locale: 'zh-CN',
+    theme: 'paper',
+  },
+})
+```
+
+`mountBridge()` 默认以模式 B 挂载（`layout: 'mobile'`、`toolbar: false`、`toolbarPlacement: 'none'`、`outline: false`），并自动探测 **React Native**、**Flutter**、**UniApp**、**Capacitor**、**iOS `WKWebView`**、**Android `WebView`** 与 **iframe** 通信通道：
+
+- **Native → Web 指令**：`editor.init`、`editor.setMarkdown`、`editor.getMarkdown`、`editor.execCommand`、`editor.runTableCommand`、`editor.runBlockCommand`、`editor.undo`、`editor.redo`、`editor.insertImage`、`editor.toggleOutline`、`editor.openFind`、`editor.setTheme`、`editor.setEditable`、`editor.focus`、`editor.blur` 等。
+- **Web → Native 事件与请求**：`event.ready`、`event.change`、`event.selectionState`、`event.keyboardChange`、`event.haptic`；以及代理原生能力的 `native.pickImage`、`native.openLink`、`native.copy`、`native.exportFile`。
+
+完整协议与 Swift / Kotlin / Flutter / React Native / UniApp / Capacitor 接入示例见 [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) 与 [`packages/bridge/README.md`](packages/bridge/README.md)。本地可运行示例见 [`playground-mobile`](playground-mobile/README.md)（执行 `npm run dev:mobile` 启动，支持在桌面端 390px 手机视口框内模拟模式 B 原生工具条与 Bridge 通信）。
 
 ## 插件
 
@@ -1030,7 +1077,8 @@ const state = createState('# 标题\n')       // 编辑状态 + 撤销历史
 | 包 | 说明 |
 | --- | --- |
 | [`@v5md/core`](packages/core/README.md) | Markdown 解析与编辑，不接触 DOM |
-| [`@v5md/view`](packages/view/README.md) | `contenteditable` 编辑器、工具条、大纲、主题 |
+| [`@v5md/view`](packages/view/README.md) | `contenteditable` 编辑器、工具条、大纲、主题、移动端适配 |
+| [`@v5md/bridge`](packages/bridge/README.md) | 移动端 App WebView 双向通信桥接（模式 B） |
 | [`@v5md/vue`](packages/vue/README.md) | Vue 3 组件 |
 | [`@v5md/react`](packages/react/README.md) | React 组件 |
 | [`@v5md/plugin-typography`](packages/plugins/typography/README.md) | 字号插件 |
@@ -1040,7 +1088,7 @@ const state = createState('# 标题\n')       // 编辑状态 + 撤销历史
 | [`@v5md/plugin-echarts`](packages/plugins/echarts/README.md) | ECharts 图表插件 |
 | [`@v5md/plugin-video`](packages/plugins/video/README.md) | 视频 / 音频插件 |
 
-依赖方向：`core ← view ← {vue, react, plugin-*}`。
+依赖方向：`core ← view ← {bridge, vue, react, plugin-*}`。
 
 本地开发：
 
@@ -1051,6 +1099,7 @@ npm run lint
 npm test
 npm run dev:vue     # http://localhost:5173
 npm run dev:react   # http://localhost:5174
+npm run dev:mobile  # http://localhost:5175 (移动端模式 B 示例)
 ```
 
 目录分层、命名、注释语言、提交信息等约定写在 [`CONTRIBUTING.md`](CONTRIBUTING.md)；打包与发布流程见 [`发布教程.md`](发布教程.md)；版本说明见 [`CHANGELOG.md`](CHANGELOG.md)。CI 在 GitHub Actions 上跑 lint、format:check、typecheck、build 和 test。

@@ -15,6 +15,7 @@
 @import './table-bar.css';
 @import './toolbar.css';
 @import './outline.css';
+@import './mobile.css';
 @import './themes/github.css';
 @import './themes/nord.css';
 @import './themes/tokyo-night.css';

@@ -92,6 +92,8 @@ export const zhCN: LocaleMessages = {
     resizeImage: '调整图片大小',
   },
   link: {
+    open: '打开',
+    edit: '编辑',
     modifierCtrl: 'Ctrl键',
     openSystem: '系统默认浏览器打开链接',
     openTab: '在新标签页打开链接',

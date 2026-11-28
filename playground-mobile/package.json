@@ -1,0 +1,24 @@
+{
+  "name": "playground-mobile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5175 --strictPort",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@v5md/bridge": "0.0.8",
+    "@v5md/plugin-echarts": "0.0.8",
+    "@v5md/plugin-mermaid": "0.0.8",
+    "@v5md/plugin-mindmap": "0.0.8",
+    "@v5md/plugin-typography": "0.0.8",
+    "@v5md/plugin-video": "0.0.8",
+    "@v5md/view": "0.0.8",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

@@ -39,6 +39,8 @@ Web 端暴露 `window.__v5mdBridgeReceive(payload)` 与 `window.postMessage(payl
 | `editor.execCommand` | `{ command, args? }` | 执行内置或插件命令（`bold`、`heading1`~`3`、`bulletList`、`orderedList`、`taskList`、`quote`、`code`、`table`、`link` 等） |
 | `editor.runTableCommand` | `{ command }` | 执行表格行列与对齐命令（`insertRowBelow`、`alignCenter` 等） |
 | `editor.runBlockCommand` | `{ action }` | 对光标所在块执行 `up`/`down`/`before`/`after`/`delete` 或块转换 |
+| `editor.resizeImage` | `{ percent?: 50 \| 75 \| 100, width?, height? }` | 按百分比档位或像素调整当前图片尺寸 |
+| `editor.exportFile` | `{ kind: 'markdown' \| 'html' \| 'image' \| 'pdf', fileName? }` | 触发 `@v5md/plugin-export` 导出，配合 `onSaveFile` 走原生分享 |
 | `editor.undo` / `editor.redo` | — | 撤销 / 重做，返回 `{ canUndo, canRedo }` |
 | `editor.insertText` | `{ text }` | 在光标处插入文本 |
 | `editor.insertImage` | `{ url, alt? }` | 恢复保存的选区并插入图片 |
@@ -178,3 +180,27 @@ const sendCommand = (command: string) => {
 
 - **UniApp**：`@v5md/bridge` 自动识别 `window.uni.postMessage`，通过 `<web-view @message="onMessage">` 接收事件；调用方法可通过 `currentWebview.evalJS("window.__v5mdBridgeReceive(...)")`。
 - **Capacitor**：自动识别 `Capacitor.isNativePlatform()`；当原生页面内嵌 WebView 时，可直接在同一 JS 上下文中挂载 `Editor`（`layout: 'mobile', toolbarPlacement: 'none'`）或通过自定义 `BridgeTransport` 连接到 Capacitor 原生插件（`Browser` / `Camera` / `Haptics` / `Share`）。
+
+---
+
+## 原生导出对接与离线宿主包
+
+1. **导出插件接管原生分享/保存**：
+
+```ts
+import { createExportPlugin } from '@v5md/plugin-export'
+
+const bridge = mountBridge({ element })
+bridge.getEditor().use(
+  createExportPlugin({
+    locale: 'zh-CN',
+    onSaveFile: bridge.createExportSaveHandler(),
+  }),
+)
+```
+
+当原生发送 `editor.exportFile`（如 `{ kind: 'pdf' }`）时，WebView 会自动生成文件并通过 `native.exportFile` 把 `{ fileName, mimeType, base64 }` 传给原生层调用系统分享或文件存储。
+
+2. **纯 WebView 离线宿主入口（`embed.html`）**：
+
+执行 `npm run build:mobile` 后，会在 `playground-mobile/dist/` 生成基于相对路径（`base: './'`）的纯 WebView 离线包 `embed.html`（无手机演示外框，自带 `@v5md/bridge` 与全套插件），可直接拷贝到 iOS Bundle、Android `assets/`、Flutter assets 或 Capacitor `www/` 中通过本地文件协议加载。可通过 URL 查询参数预置初始主题与语言，如 `embed.html?theme=nord&locale=zh-CN`。

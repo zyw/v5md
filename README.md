@@ -397,17 +397,18 @@ outline.update(editor.getOutline())
 `@v5md/view` 内置移动端视图与交互适配（`layout: 'mobile'` 或 `'auto'` 自动识别触控设备与窄屏）：
 
 - **视口与软键盘避让**：`ViewportManager` 监听 `window.visualViewport`，向根元素写入 `--v5-keyboard-height`、`--v5-viewport-height`、`--v5-viewport-offset-top`，键盘弹出时自动滚正被遮挡的光标；斜杠菜单在接近视口底部时自动向上翻转。
-- **触控排版与抽屉**：正文与查找框使用 `16px` 基准字号防止 iOS 聚焦放大；表格独立横向滚动；大纲变为底部抽屉，点击标题后自动跳转并收起；隐藏桌面悬停块手柄，扩大图片缩放触控热区。
+- **触控排版与抽屉**：正文与查找框使用 `16px` 基准字号防止 iOS 聚焦放大；表格独立横向滚动；大纲变为底部抽屉，点击标题后自动跳转并收起；隐藏桌面悬停块手柄，扩大图片缩放触控热区；使用内置键盘条（`toolbarPlacement: 'keyboard'`，模式 A）时，光标进入表格或图片会自动切换为对应的表格操作或图片宽度档位栏。
 - **链接与输入法增强**：编辑态单击链接弹出纯图标气泡（打开 / 编辑），预览态单击直接走 `onOpenLink`；`beforeinput` 支持移动端常见的 `insertReplacementText`、`deleteWordBackward`、`deleteSoftLineBackward`，并在 `onInput` 补充非受控叶节点差异同步，兼容 Android / iOS 输入法联想替换。
-- **面向外部工具条的实例方法**：`getLayout()`、`setLayout()`、`getSelectionState()`（返回 `formats`、`headingLevel`、`inTable`、`tableAlign`、`canUndo`、`canRedo`、`cursorRect`）、`canUndo()`、`canRedo()`、`saveSelection()` / `restoreSavedSelection()`、`runTableCommand()`、`runBlockCommand()`、`blur()`。
+- **面向外部工具条的实例方法**：`getLayout()`、`setLayout()`、`getSelectionState()`（返回 `formats`、`headingLevel`、`inTable`、`inImage`、`tableAlign`、`canUndo`、`canRedo`、`cursorRect`）、`canUndo()`、`canRedo()`、`saveSelection()` / `restoreSavedSelection()`、`runTableCommand()`、`runBlockCommand()`、`resizeSelectedImage()`、`resizeSelectedImagePercent(50 | 75 | 100)`、`blur()`。
 
 ### 模式 B（App 原生工具条 + Web 正文）与 `@v5md/bridge`
 
-推荐在 App WebView 嵌入场景使用 **模式 B**：Web 端关闭内置工具条只渲染正文，通过 `@v5md/bridge` 将光标所在格式与表格状态实时推送给原生层，由 App 原生控件渲染键盘上方工具条，并接管相册选图、外链打开与文件分享：
+推荐在 App WebView 嵌入场景使用 **模式 B**：Web 端关闭内置工具条只渲染正文，通过 `@v5md/bridge` 将光标所在格式、图片与表格状态实时推送给原生层，由 App 原生控件渲染键盘上方工具条，并接管相册选图、外链打开与文件分享：
 
 ```ts
 import '@v5md/view/theme.css'
 import { mountBridge } from '@v5md/bridge'
+import { createExportPlugin } from '@v5md/plugin-export'
 
 const bridge = mountBridge({
   element: document.querySelector('#editor')!,
@@ -417,14 +418,22 @@ const bridge = mountBridge({
     theme: 'paper',
   },
 })
+
+// 可选：接管导出文件保存，转为触发 native.exportFile
+bridge.getEditor().use(
+  createExportPlugin({
+    locale: 'zh-CN',
+    onSaveFile: bridge.createExportSaveHandler(),
+  }),
+)
 ```
 
 `mountBridge()` 默认以模式 B 挂载（`layout: 'mobile'`、`toolbar: false`、`toolbarPlacement: 'none'`、`outline: false`），并自动探测 **React Native**、**Flutter**、**UniApp**、**Capacitor**、**iOS `WKWebView`**、**Android `WebView`** 与 **iframe** 通信通道：
 
-- **Native → Web 指令**：`editor.init`、`editor.setMarkdown`、`editor.getMarkdown`、`editor.execCommand`、`editor.runTableCommand`、`editor.runBlockCommand`、`editor.undo`、`editor.redo`、`editor.insertImage`、`editor.toggleOutline`、`editor.openFind`、`editor.setTheme`、`editor.setEditable`、`editor.focus`、`editor.blur` 等。
+- **Native → Web 指令**：`editor.init`、`editor.setMarkdown`、`editor.getMarkdown`、`editor.execCommand`、`editor.runTableCommand`、`editor.runBlockCommand`、`editor.resizeImage`、`editor.exportFile`、`editor.undo`、`editor.redo`、`editor.insertImage`、`editor.toggleOutline`、`editor.openFind`、`editor.setTheme`、`editor.setEditable`、`editor.focus`、`editor.blur` 等。
 - **Web → Native 事件与请求**：`event.ready`、`event.change`、`event.selectionState`、`event.keyboardChange`、`event.haptic`；以及代理原生能力的 `native.pickImage`、`native.openLink`、`native.copy`、`native.exportFile`。
 
-完整协议与 Swift / Kotlin / Flutter / React Native / UniApp / Capacitor 接入示例见 [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) 与 [`packages/bridge/README.md`](packages/bridge/README.md)。本地可运行示例见 [`playground-mobile`](playground-mobile/README.md)（执行 `npm run dev:mobile` 启动，支持在桌面端 390px 手机视口框内模拟模式 B 原生工具条与 Bridge 通信）。
+完整协议与 Swift / Kotlin / Flutter / React Native / UniApp / Capacitor 接入示例见 [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) 与 [`packages/bridge/README.md`](packages/bridge/README.md)。本地可运行示例与离线 WebView 宿主入口（`npm run build:mobile` 产物 `dist/embed.html`）见 [`playground-mobile`](playground-mobile/README.md)（`npm run dev:mobile`）。
 
 ## 插件
 
@@ -560,6 +569,7 @@ exporter.api.downloadMarkdown('note')         // 下载 .md
 | `imageScale` | `2` | 截图倍率 |
 | `pdfMargin` | `24` | PDF 页边距（pt） |
 | `renderer` | — | 替换 html2canvas / jsPDF 实现，便于测试或换渲染器 |
+| `onSaveFile` | — | 接管文件保存（接收 `{ fileName, mimeType, blob, base64 }`，供移动端 App WebView 原生分享/保存）；返回 `false` 回退浏览器下载 |
 
 API：`exportMarkdown()`、`exportHtml()`、`exportHtmlFragment()`、`exportImage(options?)`、`exportPdf(options?)`、`print()`、`downloadMarkdown()`、`downloadHtml()`、`downloadImage()`、`downloadPdf()`。
 

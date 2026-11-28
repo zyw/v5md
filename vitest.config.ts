@@ -11,6 +11,7 @@ export default defineConfig({
       '@v5md/core': path.resolve(__dirname, 'packages/core/src/index.ts'),
       '@v5md/view': path.resolve(__dirname, 'packages/view/src/index.ts'),
       '@v5md/bridge': path.resolve(__dirname, 'packages/bridge/src/index.ts'),
+      '@v5md/plugin-export': path.resolve(__dirname, 'packages/plugins/export/src/index.ts'),
     },
   },
 })

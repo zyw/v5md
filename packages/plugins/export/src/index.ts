@@ -20,6 +20,13 @@ export interface ExportRenderer {
   pdf(element: HTMLElement, options: Required<ExportPdfOptions>): Promise<Blob>
 }
 
+export interface ExportSavePayload {
+  fileName: string
+  mimeType: string
+  blob: Blob
+  base64: string
+}
+
 export interface ExportPluginOptions {
   name?: string
   /** Document title used when exporting HTML. */
@@ -32,6 +39,11 @@ export interface ExportPluginOptions {
   pdfMargin?: number
   /** Override the default html2canvas / jsPDF implementation for testing or custom renderers. */
   renderer?: Partial<ExportRenderer>
+  /**
+   * Intercepts file saving (e.g., mobile App WebView native share/save).
+   * Return `false` to fall back to the browser `<a download>` flow.
+   */
+  onSaveFile?: (payload: ExportSavePayload) => void | boolean | Promise<void | boolean>
   /** Affects default title / file name when those options are omitted. Defaults to zh-CN. */
   locale?: LocaleCode | string
 }
@@ -46,7 +58,7 @@ export interface ExportApi {
   exportPdf(options?: ExportPdfOptions): Promise<Blob>
   /** Opens the browser print dialog (supports "Save as PDF"). */
   print(): Promise<void>
-  downloadMarkdown(fileName?: string): void
+  downloadMarkdown(fileName?: string): void | Promise<void>
   downloadHtml(fileName?: string): Promise<void>
   downloadImage(fileName?: string, options?: ExportImageOptions): Promise<void>
   downloadPdf(fileName?: string, options?: ExportPdfOptions): Promise<void>
@@ -117,32 +129,40 @@ function createExportApi(editor: Editor, content: HTMLElement, options: ExportPl
       printHtml(await api.exportHtml())
     },
     exportImage(imageOptions = {}) {
+      const requestedScale = imageOptions.scale ?? imageScale
+      const scale = editor.getLayout() === 'mobile' ? Math.min(requestedScale, 2) : requestedScale
       return renderImage(requireContent(), {
         type: imageOptions.type ?? 'png',
-        scale: imageOptions.scale ?? imageScale,
+        scale,
       })
     },
     exportPdf(pdfOptions = {}) {
+      const requestedScale = pdfOptions.scale ?? imageScale
+      const scale = editor.getLayout() === 'mobile' ? Math.min(requestedScale, 2) : requestedScale
       return renderPdf(requireContent(), {
         margin: pdfOptions.margin ?? pdfMargin,
         format: pdfOptions.format ?? 'a4',
-        scale: pdfOptions.scale ?? imageScale,
+        scale,
       })
     },
     downloadMarkdown(fileName = `${baseName}.md`) {
-      downloadBlob(new Blob([api.exportMarkdown()], { type: 'text/markdown;charset=utf-8' }), fileName)
+      return saveBlob(
+        new Blob([api.exportMarkdown()], { type: 'text/markdown;charset=utf-8' }),
+        fileName,
+        options.onSaveFile,
+      )
     },
     async downloadHtml(fileName = `${baseName}.html`) {
-      downloadBlob(new Blob([await api.exportHtml()], { type: 'text/html;charset=utf-8' }), fileName)
+      await saveBlob(new Blob([await api.exportHtml()], { type: 'text/html;charset=utf-8' }), fileName, options.onSaveFile)
     },
     async downloadImage(fileName, imageOptions) {
       const type = imageOptions?.type ?? 'png'
       const blob = await api.exportImage(imageOptions)
-      downloadBlob(blob, fileName ?? `${baseName}.${type === 'jpeg' ? 'jpg' : 'png'}`)
+      await saveBlob(blob, fileName ?? `${baseName}.${type === 'jpeg' ? 'jpg' : 'png'}`, options.onSaveFile)
     },
     async downloadPdf(fileName = `${baseName}.pdf`, pdfOptions) {
       const blob = await api.exportPdf(pdfOptions)
-      downloadBlob(blob, fileName)
+      await saveBlob(blob, fileName, options.onSaveFile)
     },
   }
 
@@ -462,6 +482,39 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: ExportImageType): Promise
       0.95,
     )
   })
+}
+
+async function saveBlob(
+  blob: Blob,
+  fileName: string,
+  onSaveFile?: ExportPluginOptions['onSaveFile'],
+): Promise<void> {
+  if (onSaveFile) {
+    const base64 = await blobToBase64(blob)
+    const handled = await onSaveFile({
+      fileName,
+      mimeType: blob.type || 'application/octet-stream',
+      blob,
+      base64,
+    })
+    if (handled !== false) return
+  }
+  downloadBlob(blob, fileName)
+}
+
+async function blobToBase64(blob: Blob): Promise<string> {
+  if (typeof blob.arrayBuffer === 'function' && typeof btoa === 'function') {
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    let binary = ''
+    const chunk = 0x8000
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
+    }
+    return btoa(binary)
+  }
+  const dataUrl = await blobToDataUrl(blob)
+  const comma = dataUrl.indexOf(',')
+  return comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl
 }
 
 function downloadBlob(blob: Blob, fileName: string): void {

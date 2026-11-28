@@ -50,7 +50,7 @@ describe('mobile layout and mode B APIs', () => {
     state = editor.getSelectionState()
     expect(state.formats).toContain('bold')
 
-    editor.focusAt(editor.getMarkdown().indexOf('c'))
+    editor.focusAt(editor.getMarkdown().lastIndexOf('c'))
     state = editor.getSelectionState()
     expect(state.inTable).toBe(true)
     expect(state.tableAlign).toBe('center')
@@ -166,6 +166,36 @@ describe('mobile layout and mode B APIs', () => {
     Object.defineProperty(deleteEvent, 'getTargetRanges', { value: () => [delRange] })
     host.querySelector('.v5-doc')!.dispatchEvent(deleteEvent)
     expect(editor.getMarkdown()).toBe('hello ')
+
+    editor.destroy()
+    host.remove()
+  })
+
+  it('reports inImage, resizes images by percent preset, and switches Mode A keyboard context bar', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const editor = new Editor({
+      element: host,
+      value: '![图](https://example.com/a.png)\n\n| a | b |\n| --- | --- |\n| c | d |\n',
+      layout: 'mobile',
+      toolbar: true,
+      toolbarPlacement: 'keyboard',
+    })
+
+    editor.focusAt(editor.getMarkdown().indexOf('图'))
+    expect(editor.getSelectionState().inImage).toBe(true)
+    expect(host.querySelector('.v5-contextbar[data-context="image"]')).not.toBeNull()
+
+    expect(editor.resizeSelectedImagePercent(50)).toBe(true)
+    expect(editor.getMarkdown()).toContain('=180x')
+
+    editor.focusAt(editor.getMarkdown().lastIndexOf('c'))
+    expect(editor.getSelectionState().inTable).toBe(true)
+    const tableContext = host.querySelector('.v5-contextbar[data-context="table"]')
+    expect(tableContext).not.toBeNull()
+
+    tableContext!.querySelector<HTMLButtonElement>('.v5-contextbar-back')?.click()
+    expect(host.querySelector('.v5-contextbar')).toBeNull()
 
     editor.destroy()
     host.remove()

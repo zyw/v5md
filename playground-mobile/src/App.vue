@@ -59,6 +59,7 @@ const selectionState = ref<SelectionToolbarState>({
 
 const themeGroups = PLAYGROUND_THEME_GROUPS
 const showTableBar = computed(() => selectionState.value.inTable && !forceFormatBar.value)
+const showImageBar = computed(() => selectionState.value.inImage && !selectionState.value.inTable && !forceFormatBar.value)
 
 const BLOCK_ACTIONS = [
   'up',
@@ -174,7 +175,7 @@ function handleNativeInbound(message: BridgeMessage) {
         const wasFocused = selectionState.value.focused
         selectionState.value = next
         if (!wasFocused && next.focused) barCollapsed.value = false
-        if (!next.inTable) forceFormatBar.value = false
+        if (!next.inTable && !next.inImage) forceFormatBar.value = false
       }
       outlineOpen.value = bridge.value?.getEditor().isOutlineVisible() ?? false
     }
@@ -249,6 +250,10 @@ function execCommand(command: string) {
 
 function execTableCommand(command: string) {
   void sendBridgeRequest('editor.runTableCommand', { command })
+}
+
+function execImagePreset(percent: 50 | 75 | 100) {
+  void sendBridgeRequest('editor.resizeImage', { percent })
 }
 
 function execBlockAction(action: string) {
@@ -526,6 +531,31 @@ onUnmounted(() => {
             </button>
             <button type="button" class="bar-btn" :aria-label="messages.table.deleteTable" @click="execTableCommand('deleteTable')">
               <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><rect x="3.1" y="3.1" width="9.8" height="9.8" rx="2" /><path d="M6.1 6.1 9.9 9.9M9.9 6.1 6.1 9.9" /></svg>
+            </button>
+          </div>
+        </template>
+
+        <template v-else-if="showImageBar">
+          <div class="native-bar-pin">
+            <button
+              type="button"
+              class="bar-btn"
+              :aria-label="messages.toolbar.aria"
+              @click="forceFormatBar = true"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="m15 6-6 6 6 6" />
+              </svg>
+            </button>
+          </div>
+          <div class="native-bar-scroll">
+            <button type="button" class="bar-btn bar-btn-text" aria-label="50%" @click="execImagePreset(50)">50%</button>
+            <button type="button" class="bar-btn bar-btn-text" aria-label="75%" @click="execImagePreset(75)">75%</button>
+            <button type="button" class="bar-btn bar-btn-text" aria-label="100%" @click="execImagePreset(100)">100%</button>
+            <button type="button" class="bar-btn" :aria-label="messages.block.delete" @click="execBlockAction('delete')">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M5 7h14M9.5 7V4.8h5V7M8 7l.7 12h6.6L16 7" />
+              </svg>
             </button>
           </div>
         </template>
@@ -854,6 +884,14 @@ body {
   width: 44px;
   height: 44px;
   flex: 0 0 44px;
+}
+
+.bar-btn-text {
+  width: auto;
+  min-width: 48px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .icon-btn svg,

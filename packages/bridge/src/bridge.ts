@@ -128,6 +128,18 @@ export class V5mdBridge {
     return this.requestNative('native.exportFile', { ...payload })
   }
 
+  /** Returns an `onSaveFile` handler compatible with `@v5md/plugin-export`. */
+  createExportSaveHandler(): (payload: BridgeExportPayload) => Promise<boolean> {
+    return async (payload) => {
+      await this.requestExportFile({
+        fileName: payload.fileName,
+        mimeType: payload.mimeType,
+        base64: payload.base64,
+      })
+      return true
+    }
+  }
+
   requestNative<T = unknown>(method: string, params?: Record<string, unknown>): Promise<T> {
     if (this.destroyed) return Promise.reject(new Error('v5md bridge has been destroyed'))
     const id = `v5_${++this.requestSeq}`
@@ -253,6 +265,32 @@ export class V5mdBridge {
       case 'editor.runBlockCommand': {
         const changed = this.editor.runBlockCommand(String(params.action ?? ''))
         return { changed }
+      }
+      case 'editor.resizeImage': {
+        const percent = params.percent
+        if (percent === 50 || percent === 75 || percent === 100) {
+          return { changed: this.editor.resizeSelectedImagePercent(percent) }
+        }
+        const width = Number(params.width ?? 0)
+        const height = typeof params.height === 'number' ? params.height : undefined
+        return { changed: width > 0 ? this.editor.resizeSelectedImage(width, height) : false }
+      }
+      case 'editor.exportFile': {
+        const handle = this.editor.getPlugin<{
+          downloadMarkdown(fileName?: string): void | Promise<void>
+          downloadHtml(fileName?: string): Promise<void>
+          downloadImage(fileName?: string): Promise<void>
+          downloadPdf(fileName?: string): Promise<void>
+        }>('export')
+        if (!handle) throw new Error('v5md export plugin is not installed')
+        const kind = String(params.kind ?? 'markdown')
+        const fileName = typeof params.fileName === 'string' ? params.fileName : undefined
+        if (kind === 'markdown') await handle.api.downloadMarkdown(fileName)
+        else if (kind === 'html') await handle.api.downloadHtml(fileName)
+        else if (kind === 'image') await handle.api.downloadImage(fileName)
+        else if (kind === 'pdf') await handle.api.downloadPdf(fileName)
+        else throw new Error(`Unknown export kind: ${kind}`)
+        return { ok: true }
       }
       case 'editor.undo': {
         this.editor.undo()

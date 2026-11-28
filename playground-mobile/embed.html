@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>v5md</title>
+    <style>
+      html,
+      body,
+      #v5md-embed {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100dvh;
+      }
+      body {
+        padding-top: env(safe-area-inset-top, 0px);
+        box-sizing: border-box;
+      }
+      #v5md-embed > .v5md {
+        min-height: 100dvh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="v5md-embed"></div>
+    <script type="module" src="/src/embed.ts"></script>
+  </body>
+</html>

@@ -60,8 +60,58 @@
   border-bottom: 0;
 }
 
-.v5md[data-toolbar-placement='keyboard'] .v5-toolbar::-webkit-scrollbar {
+.v5md[data-toolbar-placement='keyboard'] .v5-toolbar::-webkit-scrollbar,
+.v5md[data-toolbar-placement='keyboard'] .v5-contextbar::-webkit-scrollbar {
   display: none;
+}
+
+.v5md[data-toolbar-placement='keyboard'] .v5-contextbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--v5-keyboard-height, 0px);
+  z-index: 36;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--v5-border-strong);
+  background: var(--v5-surface);
+  user-select: none;
+}
+
+.v5md[data-toolbar-placement='keyboard'] .v5-contextbar button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--v5-fg-muted);
+  font-family: var(--v5-font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.v5md[data-toolbar-placement='keyboard'] .v5-contextbar button[aria-pressed='true'] {
+  background: var(--v5-surface-active);
+  color: var(--v5-fg-strong);
+}
+
+.v5md[data-toolbar-placement='keyboard'] .v5-contextbar .v5-tablebar {
+  position: static;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .v5md[data-toolbar-placement='keyboard'] .v5-toolbar-group {

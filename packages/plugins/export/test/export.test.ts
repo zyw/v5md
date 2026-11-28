@@ -138,4 +138,45 @@ describe('@v5md/plugin-export', () => {
     editor.destroy()
     element.remove()
   })
+
+  it('delegates file saving to onSaveFile hook with base64 payload', async () => {
+    const element = document.createElement('div')
+    document.body.append(element)
+    const onSaveFile = vi.fn(async () => true)
+    const editor = new Editor({
+      element,
+      value: '# Hello',
+      plugins: [
+        createExportPlugin({
+          fileName: 'note',
+          onSaveFile,
+          renderer: {
+            image: async () => new Blob(['png-bytes'], { type: 'image/png' }),
+          },
+        }),
+      ],
+    })
+    const api = editor.getPlugin<ExportApi>('export')!.api
+
+    await api.downloadMarkdown('custom.md')
+    expect(onSaveFile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fileName: 'custom.md',
+        mimeType: 'text/markdown;charset=utf-8',
+        base64: expect.any(String),
+      }),
+    )
+
+    await api.downloadImage('shot.png')
+    expect(onSaveFile).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        fileName: 'shot.png',
+        mimeType: 'image/png',
+        base64: btoa('png-bytes'),
+      }),
+    )
+
+    editor.destroy()
+    element.remove()
+  })
 })

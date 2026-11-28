@@ -74,6 +74,7 @@ export interface SelectionToolbarState {
   formats: string[]
   headingLevel: number | null
   inTable: boolean
+  inImage: boolean
   tableAlign: 'left' | 'center' | 'right' | null
   canUndo: boolean
   canRedo: boolean
@@ -169,6 +170,8 @@ export class Editor {
   private toolbarPlacementOption?: ToolbarPlacement
   private savedSelection: TextSelection | null = null
   private linkPopover: HTMLElement | null = null
+  private mobileContextBar: HTMLElement | null = null
+  private mobileContextDismissed = false
   private readonly viewport: ViewportManager
   private lastSelectionStateJson = ''
 
@@ -588,6 +591,7 @@ export class Editor {
     this.abort.abort()
     this.hideSlash()
     this.hideLinkPopover()
+    this.hideMobileContextBar()
     this.blockChrome.destroy()
     this.findBar?.destroy()
     this.findBar = null
@@ -710,6 +714,7 @@ export class Editor {
     const formats: string[] = []
     let headingLevel: number | null = null
     let inTable = false
+    let inImage = false
     let tableAlign: 'left' | 'center' | 'right' | null = null
     let orderedList: boolean | null = null
     let taskList = false
@@ -722,6 +727,10 @@ export class Editor {
       else if (node.type === 'strikethrough') formats.push('strike')
       else if (node.type === 'highlight') formats.push('highlight')
       else if (node.type === 'link') formats.push('link')
+      else if (node.type === 'image') {
+        inImage = true
+        formats.push('image')
+      }
       else if (node.type === 'inlineMath') formats.push('inlineMath')
       else if (node.type === 'math') formats.push('math')
       else if (node.type === 'code') formats.push('code')
@@ -762,6 +771,7 @@ export class Editor {
       formats: [...new Set(formats)],
       headingLevel,
       inTable,
+      inImage,
       tableAlign,
       canUndo: this.canUndo(),
       canRedo: this.canRedo(),
@@ -779,6 +789,23 @@ export class Editor {
     this.focused = true
     this.commit(next)
     return true
+  }
+
+  resizeSelectedImage(width: number, height?: number): boolean {
+    if (!this.editable || this.sourceMode) return false
+    const clamped = Math.min(4096, Math.max(16, Math.round(width)))
+    const next = resizeImage(this.state, clamped, height)
+    if (next === this.state) return false
+    this.focused = true
+    this.commit(next)
+    return true
+  }
+
+  resizeSelectedImagePercent(percent: 50 | 75 | 100): boolean {
+    const surfaceWidth = this.surface().clientWidth
+    const baseWidth = surfaceWidth > 32 ? surfaceWidth - 32 : 360
+    const targetWidth = Math.round((baseWidth * percent) / 100)
+    return this.resizeSelectedImage(targetWidth)
   }
 
   runBlockCommand(action: string): boolean {
@@ -1101,6 +1128,7 @@ export class Editor {
     if (this.tableBar?.contains(target)) return true
     if (this.slash?.element.contains(target)) return true
     if (this.linkPopover?.contains(target)) return true
+    if (this.mobileContextBar?.contains(target)) return true
     if (this.blockChrome.owns(target)) return true
     return false
   }
@@ -1394,6 +1422,7 @@ export class Editor {
     applyChrome(this.element, this.state.selection.head, this.state.selection.anchor, this.state.doc.length)
     this.syncTableBar()
     this.toolbarHost.sync()
+    this.syncMobileContextBar()
     this.updateSlash()
     this.blockChrome.position()
     this.emitSelectionState()
@@ -1404,6 +1433,7 @@ export class Editor {
       element.classList.remove('v5-active', 'v5-source-visible')
     })
     this.tableBar?.remove()
+    this.hideMobileContextBar()
   }
 
   private syncTableBar(): void {
@@ -1413,7 +1443,7 @@ export class Editor {
       !this.editable ||
       !this.focused ||
       !table ||
-      (this.resolvedLayout === 'mobile' && this.effectiveToolbarPlacement() === 'none')
+      this.resolvedLayout === 'mobile'
     ) {
       this.tableBar?.remove()
       return
@@ -1476,7 +1506,7 @@ export class Editor {
     }
     if (
       target.closest(
-        '.v5-toolbar, .v5-outline, .v5-tablebar, .v5-slash-menu, .v5-block-handle, .v5-block-menu, .v5-image-resize, .v5-link-popover',
+        '.v5-toolbar, .v5-outline, .v5-tablebar, .v5-contextbar, .v5-slash-menu, .v5-block-handle, .v5-block-menu, .v5-image-resize, .v5-link-popover',
       )
     ) {
       event.preventDefault()
@@ -1801,6 +1831,88 @@ export class Editor {
   private hideLinkPopover(): void {
     this.linkPopover?.remove()
     this.linkPopover = null
+  }
+
+  private syncMobileContextBar(): void {
+    const modeAActive =
+      this.resolvedLayout === 'mobile' &&
+      this.effectiveToolbarPlacement() === 'keyboard' &&
+      this.editable &&
+      !this.sourceMode &&
+      this.focused
+    if (!modeAActive) {
+      this.mobileContextDismissed = false
+      this.hideMobileContextBar()
+      return
+    }
+
+    const state = this.getSelectionState()
+    const kind = state.inTable ? 'table' : state.inImage ? 'image' : null
+    if (!kind) {
+      this.mobileContextDismissed = false
+      this.hideMobileContextBar()
+      return
+    }
+    if (this.mobileContextDismissed) {
+      this.hideMobileContextBar()
+      return
+    }
+
+    const bar = document.createElement('div')
+    bar.className = 'v5-contextbar'
+    bar.dataset.context = kind
+    bar.contentEditable = 'false'
+    bar.setAttribute('role', 'toolbar')
+    bar.setAttribute('aria-label', kind === 'table' ? this.messages.table.aria : this.messages.toolbar.image)
+    bar.addEventListener('pointerdown', (event) => {
+      if (event.target instanceof Element && event.target.closest('button')) event.preventDefault()
+    })
+
+    const back = document.createElement('button')
+    back.type = 'button'
+    back.className = 'v5-contextbar-back'
+    back.setAttribute('aria-label', this.messages.toolbar.aria)
+    back.innerHTML =
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>'
+    back.addEventListener('click', () => {
+      this.mobileContextDismissed = true
+      this.syncMobileContextBar()
+    })
+    bar.append(back)
+
+    if (kind === 'table') {
+      const tableBar = createTableBar((command: TableCommand) => {
+        this.runTableCommand(command)
+      }, this.messages)
+      markTableAlign(tableBar, state.tableAlign ?? 'left')
+      bar.append(tableBar)
+    } else {
+      for (const percent of [50, 75, 100] as const) {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'v5-contextbar-preset'
+        btn.dataset.imagePercent = String(percent)
+        btn.setAttribute('aria-label', `${percent}%`)
+        btn.textContent = `${percent}%`
+        btn.addEventListener('click', () => {
+          this.resizeSelectedImagePercent(percent)
+        })
+        bar.append(btn)
+      }
+    }
+
+    this.mobileContextBar?.remove()
+    this.mobileContextBar = bar
+    this.element.append(bar)
+    this.toolbarHost.setHidden(true)
+  }
+
+  private hideMobileContextBar(): void {
+    if (this.mobileContextBar) {
+      this.mobileContextBar.remove()
+      this.mobileContextBar = null
+    }
+    this.toolbarHost.setHidden(!this.toolbarVisible || this.effectiveToolbarPlacement() === 'none')
   }
 }
 

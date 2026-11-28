@@ -397,9 +397,9 @@ outline.update(editor.getOutline())
 `@v5md/view` includes mobile layout and touch adaptations (`layout: 'mobile'`, or `'auto'` on coarse pointers / narrow containers):
 
 - **Viewport & soft-keyboard avoidance**: `ViewportManager` tracks `window.visualViewport`, writes `--v5-keyboard-height`, `--v5-viewport-height`, and `--v5-viewport-offset-top` on the host, and scrolls the active caret clear of the keyboard; the slash menu flips above the caret when space below is tight.
-- **Touch typography & drawers**: `16px` base body/find font prevents iOS WebKit focus auto-zoom; tables scroll horizontally inside the container; outline renders as a bottom-sheet drawer that closes on pick; desktop hover block handles are hidden and image resize handles expose enlarged `44×44px` touch hit targets.
+- **Touch typography & drawers**: `16px` base body/find font prevents iOS WebKit focus auto-zoom; tables scroll horizontally inside the container; outline renders as a bottom-sheet drawer that closes on pick; desktop hover block handles are hidden and image resize handles expose enlarged `44×44px` touch hit targets; in Mode A (`toolbarPlacement: 'keyboard'`), the keyboard bar automatically switches to a contextual table or image-preset bar when the caret enters a table or image.
 - **Links & mobile IME**: tapping a link in editable mobile mode opens a compact 2-icon popover (open / edit), while preview mode opens directly via `onOpenLink`; `beforeinput` supports `insertReplacementText`, `deleteWordBackward`, and `deleteSoftLineBackward`, with an uncontrolled leaf-sync fallback in `onInput` for Android/iOS keyboard suggestions.
-- **External toolbar APIs**: `getLayout()`, `setLayout()`, `getSelectionState()` (`formats`, `headingLevel`, `inTable`, `tableAlign`, `canUndo`, `canRedo`, `cursorRect`), `canUndo()`, `canRedo()`, `saveSelection()` / `restoreSavedSelection()`, `runTableCommand()`, `runBlockCommand()`, and `blur()`.
+- **External toolbar APIs**: `getLayout()`, `setLayout()`, `getSelectionState()` (`formats`, `headingLevel`, `inTable`, `inImage`, `tableAlign`, `canUndo`, `canRedo`, `cursorRect`), `canUndo()`, `canRedo()`, `saveSelection()` / `restoreSavedSelection()`, `runTableCommand()`, `runBlockCommand()`, `resizeSelectedImage()`, `resizeSelectedImagePercent(50 | 75 | 100)`, and `blur()`.
 
 ### Mode B (Native App toolbar + Web body) with `@v5md/bridge`
 
@@ -408,6 +408,7 @@ For native App WebViews, **Mode B** keeps only the document surface inside the W
 ```ts
 import '@v5md/view/theme.css'
 import { mountBridge } from '@v5md/bridge'
+import { createExportPlugin } from '@v5md/plugin-export'
 
 const bridge = mountBridge({
   element: document.querySelector('#editor')!,
@@ -417,14 +418,22 @@ const bridge = mountBridge({
     theme: 'paper',
   },
 })
+
+// Optional: route exports through native.exportFile
+bridge.getEditor().use(
+  createExportPlugin({
+    locale: 'en',
+    onSaveFile: bridge.createExportSaveHandler(),
+  }),
+)
 ```
 
 `mountBridge()` defaults to Mode B (`layout: 'mobile'`, `toolbar: false`, `toolbarPlacement: 'none'`, `outline: false`) and auto-detects **React Native**, **Flutter**, **UniApp**, **Capacitor**, **iOS `WKWebView`**, **Android `WebView`**, and **iframe** channels:
 
-- **Native → Web commands**: `editor.init`, `editor.setMarkdown`, `editor.getMarkdown`, `editor.execCommand`, `editor.runTableCommand`, `editor.runBlockCommand`, `editor.undo`, `editor.redo`, `editor.insertImage`, `editor.toggleOutline`, `editor.openFind`, `editor.setTheme`, `editor.setEditable`, `editor.focus`, `editor.blur`, etc.
+- **Native → Web commands**: `editor.init`, `editor.setMarkdown`, `editor.getMarkdown`, `editor.execCommand`, `editor.runTableCommand`, `editor.runBlockCommand`, `editor.resizeImage`, `editor.exportFile`, `editor.undo`, `editor.redo`, `editor.insertImage`, `editor.toggleOutline`, `editor.openFind`, `editor.setTheme`, `editor.setEditable`, `editor.focus`, `editor.blur`, etc.
 - **Web → Native events & requests**: `event.ready`, `event.change`, `event.selectionState`, `event.keyboardChange`, `event.haptic`; and native delegates `native.pickImage`, `native.openLink`, `native.copy`, `native.exportFile`.
 
-See [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) and [`packages/bridge/README.md`](packages/bridge/README.md) for the full protocol and Swift / Kotlin / Flutter / React Native / UniApp / Capacitor examples. Run the interactive mobile demo via [`playground-mobile`](playground-mobile/README.md) (`npm run dev:mobile`) to preview Mode B inside a 390px phone frame.
+See [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) and [`packages/bridge/README.md`](packages/bridge/README.md) for the full protocol and Swift / Kotlin / Flutter / React Native / UniApp / Capacitor examples. Run the interactive mobile demo via [`playground-mobile`](playground-mobile/README.md) (`npm run dev:mobile`) or build the pure WebView offline host (`dist/embed.html`) via `npm run build:mobile`.
 
 ## Plugins
 
@@ -545,6 +554,7 @@ exporter.api.downloadMarkdown('note')         // download .md
 | `imageScale` | `2` | Screenshot scale |
 | `pdfMargin` | `24` | PDF margin (pt) |
 | `renderer` | — | Replace html2canvas / jsPDF for tests or custom renderers |
+| `onSaveFile` | — | Intercept file saving (`{ fileName, mimeType, blob, base64 }`) for mobile WebView native share/save; return `false` to fall back to browser download |
 
 API: `exportMarkdown()`, `exportHtml()`, `exportHtmlFragment()`, `exportImage(options?)`, `exportPdf(options?)`, `print()`, `downloadMarkdown()`, `downloadHtml()`, `downloadImage()`, `downloadPdf()`.
 

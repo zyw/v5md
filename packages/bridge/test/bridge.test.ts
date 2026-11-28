@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { createExportPlugin } from '@v5md/plugin-export'
 import {
   BRIDGE_PROTOCOL_VERSION,
   detectPlatform,
@@ -161,6 +162,58 @@ describe('@v5md/bridge', () => {
         result: { ok: true },
       })
     }
+
+    bridge.destroy()
+    host.remove()
+  })
+
+  it('handles editor.resizeImage and editor.exportFile via createExportSaveHandler()', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const { transport, posted, deliver } = createMemoryTransport()
+    const bridge = mountBridge({
+      element: host,
+      transport,
+      editorOptions: { value: '![pic](https://example.com/a.png)\n' },
+    })
+    const editor = bridge.getEditor()
+    editor.use(createExportPlugin({ fileName: 'mobile-doc', onSaveFile: bridge.createExportSaveHandler() }))
+    editor.focusAt(editor.getMarkdown().indexOf('pic'))
+
+    deliver({
+      v: BRIDGE_PROTOCOL_VERSION,
+      kind: 'request',
+      id: 'img-1',
+      method: 'editor.resizeImage',
+      params: { percent: 50 },
+    })
+    await Promise.resolve()
+    expect(editor.getMarkdown()).toContain('=180x')
+
+    deliver({
+      v: BRIDGE_PROTOCOL_VERSION,
+      kind: 'request',
+      id: 'exp-1',
+      method: 'editor.exportFile',
+      params: { kind: 'markdown', fileName: 'out.md' },
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const exportReq = posted.find((m) => m.kind === 'request' && m.method === 'native.exportFile')
+    expect(exportReq).toMatchObject({
+      kind: 'request',
+      method: 'native.exportFile',
+      params: { fileName: 'out.md', mimeType: 'text/markdown;charset=utf-8' },
+    })
+    if (exportReq?.kind === 'request') {
+      deliver({
+        v: BRIDGE_PROTOCOL_VERSION,
+        kind: 'response',
+        id: exportReq.id,
+        ok: true,
+        result: { ok: true },
+      })
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0))
 
     bridge.destroy()
     host.remove()

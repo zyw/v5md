@@ -9,6 +9,7 @@
   "dependencies": {
     "@v5md/bridge": "0.0.8",
     "@v5md/plugin-echarts": "0.0.8",
+    "@v5md/plugin-export": "0.0.8",
     "@v5md/plugin-mermaid": "0.0.8",
     "@v5md/plugin-mindmap": "0.0.8",
     "@v5md/plugin-typography": "0.0.8",

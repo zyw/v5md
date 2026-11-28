@@ -67,3 +67,20 @@ createExportPlugin({
 ```
 
 `downloadPdf()` 当前是图片式 PDF（保证中文与图表不丢字）；需要可选中文字时请用 `print()`，或通过自定义 `renderer.pdf` 接入其他方案。
+
+## 移动端 App WebView 保存与分享
+
+在 App WebView 中 `<a download>` 通常无法触发下载，可通过 `onSaveFile` 接管所有 `download*` 方法，将 `{ fileName, mimeType, blob, base64 }` 转发给原生分享或本地存储（返回 `false` 时回退浏览器下载）。移动端布局下截图与 PDF 的 `scale` 会自动限制在 `2` 以内，避免 WebView 画布超限：
+
+```ts
+import { mountBridge } from '@v5md/bridge'
+import { createExportPlugin } from '@v5md/plugin-export'
+
+const bridge = mountBridge({ element })
+bridge.getEditor().use(
+  createExportPlugin({
+    locale: 'zh-CN',
+    onSaveFile: bridge.createExportSaveHandler(),
+  }),
+)
+```

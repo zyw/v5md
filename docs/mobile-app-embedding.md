@@ -201,6 +201,14 @@ bridge.getEditor().use(
 
 当原生发送 `editor.exportFile`（如 `{ kind: 'pdf' }`）时，WebView 会自动生成文件并通过 `native.exportFile` 把 `{ fileName, mimeType, base64 }` 传给原生层调用系统分享或文件存储。
 
-2. **纯 WebView 离线宿主入口（`embed.html`）**：
+2. **纯 WebView 离线宿主入口（`embed.html`）与各平台完整示例**：
 
-执行 `npm run build:mobile` 后，会在 `playground-mobile/dist/` 生成基于相对路径（`base: './'`）的纯 WebView 离线包 `embed.html`（无手机演示外框，自带 `@v5md/bridge` 与全套插件），可直接拷贝到 iOS Bundle、Android `assets/`、Flutter assets 或 Capacitor `www/` 中通过本地文件协议加载。可通过 URL 查询参数预置初始主题与语言，如 `embed.html?theme=nord&locale=zh-CN`。
+执行 `npm run build:mobile` 后，会在 `playground-mobile/dist/` 生成基于相对路径（`base: './'`）的纯 WebView 离线包 `embed.html`（无手机演示外框，自带 `@v5md/bridge` 与全套插件），可直接拷贝到 iOS Bundle、Android `assets/`、Flutter assets 或 UniApp `hybrid/html/` 中通过本地文件协议加载。可通过 URL 查询参数预置初始主题与语言，如 `embed.html?theme=nord&locale=zh-CN`。
+
+完整可集成示例工程（含原生工具条、相册选图、外链打开、剪贴板、系统分享与资源同步脚本）见 [`examples/`](../examples/README.md)：
+- [iOS（Swift + SwiftUI + `WKWebView`）](../examples/ios/README.md)
+- [Android（Kotlin + Jetpack Compose + `WebView`）](../examples/android/README.md)
+- [Flutter（Dart + `webview_flutter`）](../examples/flutter/README.md)
+- [React Native（TypeScript + `react-native-webview`）](../examples/react-native/README.md)
+- [UniApp（Vue 3 + `<web-view>`）](../examples/uniapp/README.md)
+- [Capacitor（TypeScript + Vite + Capacitor Plugins）](../examples/capacitor/README.md)

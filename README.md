@@ -433,7 +433,7 @@ bridge.getEditor().use(
 - **Native → Web 指令**：`editor.init`、`editor.setMarkdown`、`editor.getMarkdown`、`editor.execCommand`、`editor.runTableCommand`、`editor.runBlockCommand`、`editor.resizeImage`、`editor.exportFile`、`editor.undo`、`editor.redo`、`editor.insertImage`、`editor.toggleOutline`、`editor.openFind`、`editor.setTheme`、`editor.setEditable`、`editor.focus`、`editor.blur` 等。
 - **Web → Native 事件与请求**：`event.ready`、`event.change`、`event.selectionState`、`event.keyboardChange`、`event.haptic`；以及代理原生能力的 `native.pickImage`、`native.openLink`、`native.copy`、`native.exportFile`。
 
-完整协议与 Swift / Kotlin / Flutter / React Native / UniApp / Capacitor 接入示例见 [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) 与 [`packages/bridge/README.md`](packages/bridge/README.md)。本地可运行示例与离线 WebView 宿主入口（`npm run build:mobile` 产物 `dist/embed.html`）见 [`playground-mobile`](playground-mobile/README.md)（`npm run dev:mobile`）。
+完整协议与接入指南见 [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) 与 [`packages/bridge/README.md`](packages/bridge/README.md)。各平台（[iOS](examples/ios/README.md) / [Android](examples/android/README.md) / [Flutter](examples/flutter/README.md) / [React Native](examples/react-native/README.md) / [UniApp](examples/uniapp/README.md) / [Capacitor](examples/capacitor/README.md)）完整示例工程见 [`examples/`](examples/README.md)；本地交互演示与离线 WebView 宿主入口（`npm run build:mobile` 产物 `dist/embed.html`）见 [`playground-mobile`](playground-mobile/README.md)（`npm run dev:mobile`）。
 
 ## 插件
 

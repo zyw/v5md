@@ -1,0 +1,23 @@
+{
+  "name": "v5md-react-native-example",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "react-native start",
+    "ios": "react-native run-ios",
+    "android": "react-native run-android"
+  },
+  "dependencies": {
+    "@react-native-clipboard/clipboard": "^1.15.0",
+    "react": "18.3.1",
+    "react-native": "0.76.5",
+    "react-native-fs": "^2.20.0",
+    "react-native-image-picker": "^7.1.2",
+    "react-native-share": "^11.0.3",
+    "react-native-webview": "^13.12.5"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "typescript": "^5.9.0"
+  }
+}

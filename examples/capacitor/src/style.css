@@ -1,0 +1,94 @@
+:root {
+  --cap-keyboard-height: 0px;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cap-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  box-sizing: border-box;
+  background: var(--v5-bg, #ffffff);
+}
+
+.cap-header {
+  height: 46px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  flex-shrink: 0;
+}
+
+.cap-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cap-header button {
+  min-width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 16px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cap-header button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cap-editor {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.cap-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+  margin-bottom: var(--cap-keyboard-height);
+  overflow-x: auto;
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+  background: var(--v5-surface, #fafafa);
+  flex-shrink: 0;
+}
+
+.cap-toolbar[hidden] {
+  display: none;
+}
+
+.cap-tool {
+  flex-shrink: 0;
+  min-width: 36px;
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cap-tool.active {
+  color: #4f46e5;
+  background: rgba(79, 70, 229, 0.14);
+}

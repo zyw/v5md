@@ -147,18 +147,20 @@ function formatBlocks(state: EditorState, command: BlockCommand): EditorState {
   }
   const lines = blocks.flatMap((node) => lineRanges(state.doc, node.start, node.end))
   const before = lines.map((line) => state.doc.slice(line.from, line.to))
-  const after = before.map((text) => transformLine(text, command))
+  const after = before.map((text) => (before.length > 1 && text.trim() === '' ? text : transformLine(text, command)))
   if (after.every((text, index) => text === before[index])) return state
-  // Un-leading a list instead re-leads it; the lines are cleared from the bottom
-  // up once so removing a middle line cannot pull the lower ones into the list
-  // above it before they are cleared themselves.
-  const removing = before.every((text, index) => !hasPrefix(text, command) && linePrefixLength(after[index]) === 0)
   const edits = lines.map((line, index) => ({
     from: line.from,
-    to: removing ? line.from + linePrefixLength(before[index]) : line.to,
-    insert: removing ? '' : after[index],
+    to: line.to,
+    insert: after[index],
   }))
-  const insert = edits.map((edit) => edit.insert).join('\n')
+  let insert = ''
+  let cursor = edits[0].from
+  for (const edit of edits) {
+    insert += state.doc.slice(cursor, edit.from)
+    insert += edit.insert
+    cursor = edit.to
+  }
   return applyEdit(state, { from: edits[0].from, to: edits.at(-1)!.to, insert }, mapSelection(state.selection, edits))
 }
 
@@ -166,9 +168,12 @@ function mapSelection(selection: TextSelection, edits: Change[]): TextSelection 
   const map = (offset: number) => {
     let next = offset
     for (const edit of edits) {
-      const removed = edit.to - edit.from
-      if (offset >= edit.to) next += edit.insert.length - removed
-      else if (offset > edit.from) next += Math.max(0, edit.insert.length - (edit.to - offset))
+      const delta = edit.insert.length - (edit.to - edit.from)
+      if (offset >= edit.to) next += delta
+      else if (offset > edit.from) {
+        const clamped = clamp(offset + delta, edit.from, edit.from + edit.insert.length)
+        next += clamped - offset
+      }
     }
     return next
   }
@@ -227,14 +232,6 @@ function transformLine(text: string, command: FormatCommand): string {
     return `1. ${body}`
   }
   return text
-}
-
-function hasPrefix(text: string, command: BlockCommand): boolean {
-  const bare = text.replace(/^[ \t]+/, '')
-  if (command === 'quote') return /^>/.test(bare)
-  if (command === 'taskList') return /^[-*+]\s+\[[ xX]\]/.test(bare)
-  if (command === 'bulletList') return /^[-*+]\s+/.test(bare) && !/^[-*+]\s+\[[ xX]\]/.test(bare)
-  return /^\d+[.)]\s+/.test(bare)
 }
 
 function linePrefixLength(text: string): number {

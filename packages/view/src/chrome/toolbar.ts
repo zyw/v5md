@@ -34,6 +34,7 @@ export interface ToolbarControllerOptions {
   onCommand: (command: string) => void
   onImage: (file: File) => void
   onPickImage?: () => boolean
+  onMenuOpen?: () => void
   messages?: LocaleMessages
 }
 
@@ -181,11 +182,46 @@ export function createToolbarController(options: ToolbarControllerOptions): Tool
     if (event.key === 'Escape') closeMenu()
   }
 
+  const visibleToolbarButtons = (): HTMLButtonElement[] => [
+    ...bar.querySelectorAll<HTMLButtonElement>(':scope > .v5-toolbar-group > button:not([hidden])'),
+  ]
+
+  const syncRovingTabIndex = (activeButton?: HTMLButtonElement): void => {
+    const visible = visibleToolbarButtons()
+    const current =
+      activeButton && visible.includes(activeButton)
+        ? activeButton
+        : (visible.find((button) => button.tabIndex === 0) ?? visible[0])
+    for (const button of buttons.values()) button.tabIndex = -1
+    if (moreButton) moreButton.tabIndex = -1
+    if (current) current.tabIndex = 0
+  }
+
+  bar.addEventListener('keydown', (event) => {
+    if (menu && !menu.hidden && menu.contains(event.target as Node)) return
+    const visible = visibleToolbarButtons()
+    if (visible.length === 0) return
+    const target = event.target instanceof HTMLButtonElement ? event.target : null
+    const index = target ? visible.indexOf(target) : -1
+    if (index < 0) return
+    let nextIndex = -1
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % visible.length
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + visible.length) % visible.length
+    else if (event.key === 'Home') nextIndex = 0
+    else if (event.key === 'End') nextIndex = visible.length - 1
+    if (nextIndex < 0) return
+    event.preventDefault()
+    const nextButton = visible[nextIndex]!
+    syncRovingTabIndex(nextButton)
+    nextButton.focus()
+  })
+
   const openMenu = (): void => {
     if (!menu || !moreButton) return
     const hiddenItems = items.filter((item) => buttons.get(item.id)?.hidden)
     if (hiddenItems.length === 0) return
     buildMenu(hiddenItems)
+    options.onMenuOpen?.()
     menu.hidden = false
     moreButton.setAttribute('aria-expanded', 'true')
     document.addEventListener('pointerdown', onDocumentPointerDown, true)
@@ -222,6 +258,7 @@ export function createToolbarController(options: ToolbarControllerOptions): Tool
     }
     if (overflow) ensureOverflow()
     else removeOverflow()
+    syncRovingTabIndex()
   }
 
   const scheduleLayout = (): void => {

@@ -216,7 +216,7 @@ export function indent(state: EditorState): EditorState {
   if (from !== to) return insertText(state, '  ')
   const path = pathAt(parse(state.doc), from, state.doc.length)
   if (path.some((node) => node.type === 'code')) return insertText(state, '  ')
-  const lineStart = state.doc.lastIndexOf('\n', Math.max(0, from - 1)) + 1
+  const lineStart = from === 0 ? 0 : state.doc.lastIndexOf('\n', from - 1) + 1
   const selection = shift(state.selection, lineStart, 2)
   return applyEdit(state, { from: lineStart, to: lineStart, insert: '  ' }, selection)
 }
@@ -224,7 +224,7 @@ export function indent(state: EditorState): EditorState {
 export function outdent(state: EditorState): EditorState {
   const { from, to } = sortedRange(state.selection)
   if (from !== to) return state
-  const lineStart = state.doc.lastIndexOf('\n', Math.max(0, from - 1)) + 1
+  const lineStart = from === 0 ? 0 : state.doc.lastIndexOf('\n', from - 1) + 1
   if (state.doc.slice(lineStart, lineStart + 2) !== '  ') return state
   const selection = shift(state.selection, lineStart, -2)
   return applyEdit(state, { from: lineStart, to: lineStart + 2, insert: '' }, selection)

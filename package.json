@@ -17,7 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "publish:npm": "npm run publish:packages -- --@v5md:registry=https://registry.npmjs.org",
-    "publish:packages": "npm run test && npm run build -w @v5md/core && npm run build -w @v5md/view && npm run build -w @v5md/plugin-video && npm publish --workspaces --access public",
+    "publish:packages": "npm run test && npm run build && npm publish --workspaces --access public",
     "dev:vue": "npm run dev -w playground-vue",
     "dev:react": "npm run dev -w playground-react",
     "build:vue": "npm run build -w playground-vue",

@@ -32,13 +32,21 @@ export function createOutline(
       for (const item of entries) {
         const button = document.createElement('button')
         button.type = 'button'
-        button.tabIndex = -1
         button.dataset.start = String(item.start)
         button.textContent = item.text
         button.style.paddingLeft = `${(item.depth - 1) * 12 + 8}px`
+        let skipClick = false
         button.addEventListener('mousedown', (event) => {
           event.preventDefault()
           event.stopPropagation()
+          skipClick = true
+          onJump(item.start)
+        })
+        button.addEventListener('click', () => {
+          if (skipClick) {
+            skipClick = false
+            return
+          }
           onJump(item.start)
         })
         list.append(button)

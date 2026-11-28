@@ -159,6 +159,9 @@ export class BlockHost {
   unregisterPlugin(pluginName: string): void {
     const removedIds = new Set(this.registry.unregisterPlugin(pluginName))
     if (removedIds.size === 0) return
+    this.generation += 1
+    this.hydrateController?.abort()
+    this.hydrateController = null
     for (const [key, instance] of [...this.instances.entries()]) {
       if (!removedIds.has(instance.rendererId)) continue
       this.destroyInstance(instance)
@@ -232,11 +235,12 @@ export class BlockHost {
           ...pending.ctx,
           element: pending.element,
           previous: liveSlot,
-          isCurrent: () => generation === this.generation,
+          isCurrent: () => generation === this.generation && !controller.signal.aborted,
           signal: controller.signal,
         }
         try {
           void Promise.resolve(pending.renderer.update(updateCtx)).catch((error) => {
+            if (controller.signal.aborted || generation !== this.generation) return
             console.error(`[v5md] block "${pending.renderer.id}" update failed`, error)
           })
         } catch (error) {
@@ -282,18 +286,22 @@ export class BlockHost {
           signal: controller.signal,
         }
         const live = next.get(key)
-        const result = pending.renderer.hydrate(hydrateCtx)
-        if (live) live.widget = previewSlot(pending.element) ?? live.widget
-        void Promise.resolve(result)
-          .then(() => {
-            if (live && generation === this.generation) {
-              live.widget = previewSlot(pending.element) ?? live.widget
-            }
-          })
-          .catch((error) => {
-            if (controller.signal.aborted || generation !== this.generation) return
-            console.error(`[v5md] block "${pending.renderer.id}" hydrate failed`, error)
-          })
+        try {
+          const result = pending.renderer.hydrate(hydrateCtx)
+          if (live) live.widget = previewSlot(pending.element) ?? live.widget
+          void Promise.resolve(result)
+            .then(() => {
+              if (live && generation === this.generation && !controller.signal.aborted) {
+                live.widget = previewSlot(pending.element) ?? live.widget
+              }
+            })
+            .catch((error) => {
+              if (controller.signal.aborted || generation !== this.generation) return
+              console.error(`[v5md] block "${pending.renderer.id}" hydrate failed`, error)
+            })
+        } catch (error) {
+          console.error(`[v5md] block "${pending.renderer.id}" hydrate failed`, error)
+        }
       }
     }
 
@@ -303,6 +311,7 @@ export class BlockHost {
   }
 
   destroyAll(): void {
+    this.generation += 1
     this.hydrateController?.abort()
     this.hydrateController = null
     for (const instance of this.instances.values()) this.destroyInstance(instance)

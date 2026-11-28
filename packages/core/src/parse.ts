@@ -353,7 +353,7 @@ function convertInlineCode(node: InlineCode, doc: string): MdNode {
 function convertCode(node: Code, doc: string): MdNode {
   const { start, end } = offsets(node)
   const raw = doc.slice(start, end)
-  const open = /^([`~]{3,})([^\n]*)(?:\n|$)/.exec(raw)
+  const open = /^[ ]{0,3}([`~]{3,})([^\n]*)(?:\n|$)/.exec(raw)
   if (!open) {
     return {
       type: 'code',
@@ -364,7 +364,11 @@ function convertCode(node: Code, doc: string): MdNode {
     }
   }
   const openLength = open[0].length
-  const close = /\n?([`~]{3,})[ \t]*$/.exec(raw)
+  const fenceChar = open[1][0]
+  const fenceLen = open[1].length
+  const afterOpen = raw.slice(openLength)
+  const closePattern = new RegExp(`(?:^|\\n)[ ]{0,3}${fenceChar}{${fenceLen},}[ \\t]*$`)
+  const close = closePattern.exec(afterOpen)
   const closeLength = close ? close[0].length : 0
   const contentStart = start + openLength
   const contentEnd = Math.max(contentStart, end - closeLength)

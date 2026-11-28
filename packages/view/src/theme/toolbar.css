@@ -1,6 +1,5 @@
 .v5md .v5-toolbar {
-  flex: 1 0 100%;
-  align-self: stretch;
+  position: relative;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -81,6 +80,12 @@
   color: var(--v5-fg-strong);
 }
 
+.v5md .v5-toolbar button:focus-visible,
+.v5md .v5-toolbar-menu button:focus-visible {
+  outline: 2px solid var(--v5-accent);
+  outline-offset: -2px;
+}
+
 .v5md .v5-toolbar button[aria-pressed='true'] {
   background: var(--v5-surface-active);
   color: var(--v5-fg-strong);
@@ -130,10 +135,6 @@
 
 .v5md .v5-toolbar button:hover::after {
   opacity: 1;
-}
-
-.v5md .v5-toolbar {
-  position: relative;
 }
 
 .v5md .v5-toolbar button[hidden],

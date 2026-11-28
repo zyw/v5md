@@ -86,17 +86,17 @@ export interface V5mdCommand<T = unknown> {
 }
 
 export interface V5mdToolbarItem {
-  /** 按钮唯一 id，默认等于 command。 */
+  /** Unique button id; defaults to `command`. */
   id?: string
   command: string
   label: string
-  /** 可信的 SVG/HTML 字符串，和内置按钮一样插入。 */
+  /** Trusted SVG/HTML markup, inserted like built-in toolbar icons. */
   icon: string
-  /** 分组名。使用内置分组可插入内置区域，否则追加新分组。 */
+  /** Group name. Built-in names merge into built-in groups; unknown names append a new group. */
   group?: string
-  /** 同组内排序，数字越小越靠前。 */
+  /** Sort order within the group; smaller values appear first. */
   order?: number
-  /** action 只执行命令；toggle 会读取 isActive 写 aria-pressed。 */
+  /** `action` runs the command; `toggle` reads `isActive` to set `aria-pressed`. */
   type?: 'action' | 'toggle'
   shortcut?: string
   isActive?(state: V5mdPluginState): boolean
@@ -118,13 +118,13 @@ export interface V5mdSlashItem {
 }
 
 export interface V5mdPlugin<TApi = undefined> {
-  /** 插件唯一名，建议使用 npm 包名或短横线命名。 */
+  /** Unique plugin name (npm package name or kebab-case recommended). */
   name: string
   version?: string
   apiVersion?: number
-  /** 必装依赖的插件名，未安装时 use 直接报错。 */
+  /** Required plugin names; `use()` throws if any are missing. */
   requires?: string[]
-  /** 可选依赖，不校验，插件内部自行 getPlugin。 */
+  /** Optional plugin names; not checked at install time, fetched via `getPlugin`. */
   optional?: string[]
 
   toolbar?: V5mdToolbarItem[]

@@ -66,4 +66,22 @@ describe('toolbar controller', () => {
 
     view.destroy()
   })
+
+  it('supports roving tabindex and ArrowRight/ArrowLeft navigation across visible buttons', () => {
+    const { view } = controller()
+    view.setItems(BUILTIN_TOOLBAR_ITEMS)
+    const buttons = [...view.element.querySelectorAll<HTMLButtonElement>('.v5-toolbar button[data-item-id]')]
+    expect(buttons[0]?.tabIndex).toBe(0)
+    expect(buttons.slice(1).every((button) => button.tabIndex === -1)).toBe(true)
+
+    buttons[0]?.focus()
+    buttons[0]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    expect(document.activeElement).toBe(buttons[1])
+    expect(buttons[1]?.tabIndex).toBe(0)
+    expect(buttons[0]?.tabIndex).toBe(-1)
+
+    buttons[1]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    expect(document.activeElement).toBe(buttons[0])
+    view.destroy()
+  })
 })

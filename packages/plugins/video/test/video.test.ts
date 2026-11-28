@@ -128,6 +128,34 @@ describe('@v5md/plugin-video', () => {
     editor.destroy()
   })
 
+  it('inserts an audio fence from the audio toolbar button and command', async () => {
+    const { element, editor } = mount('')
+    const button = element.querySelector<HTMLButtonElement>('button[data-item-id="video.insert.audio"]')
+    expect(button).not.toBeNull()
+    button?.click()
+    await Promise.resolve()
+    expect(editor.getMarkdown()).toContain(F + 'audio\n')
+    editor.setMarkdown('')
+    await editor.runCommand('video.insert.audio', 'song.mp3')
+    expect(editor.getMarkdown()).toContain(F + 'audio\nsrc=song.mp3\n' + F)
+    editor.destroy()
+  })
+
+  it('rejects unsafe URL schemes in src and poster', () => {
+    expect(parseVideoBlock('javascript:alert(1).avi')).toMatchObject({ reason: 'unsupported' })
+    expect(parseVideoBlock('javascript:alert(1)')).toMatchObject({ reason: 'unsupported' })
+    expect(parseVideoBlock('src=clip.mp4 poster="javascript:alert(1)"')).toMatchObject({
+      src: 'clip.mp4',
+      poster: undefined,
+    })
+
+    const { element, editor } = mount(fence('video', 'javascript:alert(1).avi'))
+    expect(element.querySelector('video')).toBeNull()
+    expect(element.querySelector('.v5-video-cover a')).toBeNull()
+    expect(element.querySelector('.v5-video-cover')).not.toBeNull()
+    editor.destroy()
+  })
+
   it('leaves the default code block alone when the lang is not matched', () => {
     const { element, editor } = mount(fence('json', '{"a":1}'))
     expect(element.querySelector('.v5-video')).toBeNull()

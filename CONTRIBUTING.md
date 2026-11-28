@@ -5,7 +5,7 @@
 提交前跑一遍，CI 会做同样的事：
 
 ```bash
-npm run typecheck     # tsc -b，按 tsconfig.json 的项目引用编译 6 个包
+npm run typecheck     # tsc -b，按 tsconfig.json 的项目引用编译 10 个包
 npm run lint          # eslint
 npm run format:check  # prettier
 npm run build         # 逐包构建 dist（发布用，含主题内联）
@@ -49,7 +49,7 @@ src/
 src/
 ├── index.ts              公共出口
 ├── plugin.ts             插件契约与注册表
-├── theme/                主题，按组件拆成 11 个文件，构建时内联为 dist/theme.css
+├── theme/                主题，按组件与内置主题拆分，构建时内联为 dist/theme.css
 ├── editor/               文档引擎
 │   ├── editor.ts           Editor：状态、渲染循环、输入分发、公共 API
 │   ├── keymap.ts           快捷键表与派发

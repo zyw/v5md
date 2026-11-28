@@ -44,13 +44,14 @@ const HIGHLIGHT_COLORS: Record<string, string> = {
 }
 
 /**
- * 把 Markdown 转成公众号编辑器能保留的 HTML。
+ * Converts Markdown into HTML preserved by the WeChat Official Account editor.
  *
- * 公众号会丢掉 class、id 和外部样式，所以这里只输出内联样式，并且不依赖主题 CSS。
- * 公式和 Mermaid 暂时以代码块形式保留源码，避免粘贴后变成不可读的空白。
+ * WeChat strips `class`, `id`, and external stylesheets, so only inline styles
+ * are emitted with no theme CSS dependency. Math and Mermaid blocks stay as
+ * source code blocks so pasting does not leave blank output.
  */
 export interface WechatHtmlOptions {
-  /** 用于把相对图片地址转成绝对地址，默认使用 document.baseURI。 */
+  /** Base URL used to resolve relative image URLs; defaults to `document.baseURI`. */
   baseUrl?: string
 }
 
@@ -273,17 +274,43 @@ function renderMath(node: MdNode, display: boolean): string {
   return `<code style="${INLINE_CODE}">${escapeHtml(`$${value}$`)}</code>`
 }
 
+function stripControlAndSpace(url: string): string {
+  let clean = ''
+  for (let index = 0; index < url.length; index += 1) {
+    if (url.charCodeAt(index) > 32) clean += url[index]
+  }
+  return clean
+}
+
+function hasUrlScheme(url: string): boolean {
+  return /^[a-z][a-z0-9+.-]*:/i.test(stripControlAndSpace(url))
+}
+
+function isSafeLinkUrl(url: string): boolean {
+  const clean = stripControlAndSpace(url)
+  if (!clean) return false
+  if (!hasUrlScheme(clean)) return true
+  return /^(?:https?|mailto):/i.test(clean)
+}
+
+function isSafeImageUrl(url: string): boolean {
+  const clean = stripControlAndSpace(url)
+  if (!clean) return false
+  if (!hasUrlScheme(clean)) return true
+  return /^(?:https?|blob):/i.test(clean) || /^data:image\/(?:png|jpeg|jpg|gif|webp|avif);/i.test(clean)
+}
+
 function renderLink(node: MdNode): string {
   const url = (node.url ?? '').trim()
   const inner = renderChildren(node)
-  if (!url) return inner
+  if (!url || !isSafeLinkUrl(url)) return inner
   return `<a href="${escapeHtml(url)}" style="${LINK}">${inner}</a>`
 }
 
 function renderImage(node: MdNode): string {
   const url = (node.url ?? '').trim()
   const alt = node.alt ?? ''
-  if (!url) return escapeHtml(alt)
+  if (!url || !isSafeImageUrl(url)) return escapeHtml(alt)
   const width = node.width ? `width:${node.width}px;` : ''
   const caption = alt.trim()
     ? `<span style="display:block;margin-top:6px;color:#6b7280;font-size:14px;line-height:1.5;">${escapeHtml(alt)}</span>`

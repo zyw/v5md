@@ -188,4 +188,14 @@ describe('parse', () => {
     expect(collect(parse('![说明](pic.png)\n'), 'image')[0]?.width).toBeUndefined()
     expect(parse('```\n![说明](pic.png =10x)\n```\n').children[0]?.type).toBe('code')
   })
+
+  it('does not misclassify mismatched or inline fences as closing markers', () => {
+    for (const doc of ['```\n~~~', '````\n```', '```\nfoo```']) {
+      const code = parse(doc).children[0]
+      expect(code?.type).toBe('code')
+      const fences = code?.children.filter((node) => node.type === 'marker' && node.marker === 'fence') ?? []
+      expect(fences[1]?.text).toBe('')
+      expect(code?.children.find((node) => node.type === 'text')?.text).toBe(doc.slice(doc.indexOf('\n') + 1))
+    }
+  })
 })

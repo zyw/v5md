@@ -70,10 +70,7 @@ export function V5Editor({
       onChange(markdown) {
         onChangeRef.current?.(markdown)
       },
-      onUploadImage(file) {
-        const upload = uploadRef.current
-        return upload ? upload(file) : ''
-      },
+      onUploadImage: onUploadImage ? (file) => uploadRef.current?.(file) ?? '' : undefined,
       onPickImage() {
         const pick = pickRef.current
         if (!pick) return false

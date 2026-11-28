@@ -47,12 +47,18 @@ function splitTightFence(
 ): EditorState | null {
   if (insert === '' || insert.includes('\n')) return null
   const at = next.selection.head
+  const nextChar = next.doc[at]
+  if (nextChar !== '`' && nextChar !== '~') return null
   const code = pathAt(parse(next.doc), at, next.doc.length).find((node) => node.type === 'code')
   if (!code) return null
-  const close = code.children.find(
-    (node) => node.type === 'marker' && node.marker === 'fence' && node.start === at && node.end > node.start,
-  )
-  if (!close || next.doc.slice(close.start, close.end).startsWith('\n')) return null
+  const open = code.children.find((node) => node.type === 'marker' && node.marker === 'fence')
+  const openMatch = /^[ ]{0,3}([`~]{3,})/.exec(open?.text ?? '')
+  if (!openMatch) return null
+  const fenceChar = openMatch[1][0]
+  const fenceLen = openMatch[1].length
+  const line = lineAt(next.doc, at)
+  if (line.to !== code.end || at <= line.from) return null
+  if (!new RegExp(`^${fenceChar}{${fenceLen},}[ \\t]*$`).test(next.doc.slice(at, line.to))) return null
   // A closing fence typed on the content line is not a real fenced block.
   // Keep what was just typed in the body and push the fence to its own line.
   return applyEdit(before, { from, to, insert: `${insert}\n` }, caret(at))
@@ -140,7 +146,7 @@ export function nextBoundary(text: string, index: number): number {
 }
 export function lineAt(doc: string, offset: number): { from: number; to: number; text: string } {
   const safe = clamp(offset, 0, doc.length)
-  const from = doc.lastIndexOf('\n', Math.max(0, safe - 1)) + 1
+  const from = safe === 0 ? 0 : doc.lastIndexOf('\n', safe - 1) + 1
   const newline = doc.indexOf('\n', safe)
   const to = newline < 0 ? doc.length : newline
   return { from, to, text: doc.slice(from, to) }

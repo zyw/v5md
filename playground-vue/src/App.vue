@@ -36,7 +36,9 @@ const fontSize = ref(15)
 const theme = ref<PlaygroundThemeId>('paper')
 const themeMenuOpen = ref(false)
 const themeMenuEl = ref<HTMLElement | null>(null)
-const exportStatus = ref('')
+type ExportKind = 'markdown' | 'html' | 'image' | 'pdf'
+const exportFeedback = ref<{ kind: ExportKind; phase: 'exporting' | 'done' | 'error' } | null>(null)
+let exportTimer: ReturnType<typeof setTimeout> | null = null
 const showScrollTop = ref(false)
 const themeGroups = PLAYGROUND_THEME_GROUPS
 
@@ -52,9 +54,16 @@ const plugins = computed(() => {
   ]
 })
 
+function clearExportTimer() {
+  if (exportTimer === null) return
+  clearTimeout(exportTimer)
+  exportTimer = null
+}
+
 watch(locale, (next) => {
   markdown.value = playgroundCopy(next).sample
-  exportStatus.value = ''
+  clearExportTimer()
+  exportFeedback.value = null
 })
 
 function setLocale(next: PlaygroundLocale) {
@@ -92,18 +101,30 @@ function onThemeMenuKeyDown(event: KeyboardEvent) {
   if (event.key === 'Escape') themeMenuOpen.value = false
 }
 
-async function exportFile(kind: 'markdown' | 'html' | 'image' | 'pdf') {
+async function exportFile(kind: ExportKind) {
   if (!exporter.value) return
-  exportStatus.value = copy.value.exporting
+  clearExportTimer()
+  exportFeedback.value = { kind, phase: 'exporting' }
   try {
     if (kind === 'markdown') exporter.value.downloadMarkdown(copy.value.exportFile('md'))
     else if (kind === 'html') await exporter.value.downloadHtml(copy.value.exportFile('html'))
     else if (kind === 'image') await exporter.value.downloadImage(copy.value.exportFile('png'))
     else await exporter.value.downloadPdf(copy.value.exportFile('pdf'))
-    exportStatus.value = copy.value.exported
-  } catch (error) {
-    exportStatus.value = error instanceof Error ? error.message : copy.value.exportFailed
+    exportFeedback.value = { kind, phase: 'done' }
+  } catch {
+    exportFeedback.value = { kind, phase: 'error' }
   }
+  exportTimer = setTimeout(() => {
+    exportTimer = null
+    exportFeedback.value = null
+  }, 1800)
+}
+
+function exportButtonLabel(kind: ExportKind, fallback: string) {
+  if (exportFeedback.value?.kind !== kind) return fallback
+  if (exportFeedback.value.phase === 'exporting') return copy.value.exporting
+  if (exportFeedback.value.phase === 'done') return copy.value.exported
+  return copy.value.exportFailed
 }
 
 function toggleSource() {
@@ -169,6 +190,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  clearExportTimer()
   window.removeEventListener('scroll', onWindowScroll)
   window.removeEventListener('mousedown', onThemeMenuPointerDown)
   window.removeEventListener('keydown', onThemeMenuKeyDown)
@@ -182,30 +204,16 @@ onUnmounted(() => {
       <div class="masthead">
         <div class="brand">
           <img class="brand-lockup" src="/brand/v5md-horizontal-color.svg" alt="v5md" height="44" />
-          <p class="tagline">{{ copy.tagline }}</p>
         </div>
         <div class="masthead-side">
-          <div class="masthead-meta">
-            <span class="playground-badge">{{ copy.badge('Vue') }}</span>
-            <div class="lang-switch" role="group" :aria-label="copy.langGroup">
-              <button
-                type="button"
-                class="chip chip-lang"
-                :aria-pressed="locale === 'zh-CN'"
-                @click="setLocale('zh-CN')"
-              >
-                {{ copy.langZh }}
-              </button>
-              <button type="button" class="chip chip-lang" :aria-pressed="locale === 'en'" @click="setLocale('en')">
-                {{ copy.langEn }}
-              </button>
-            </div>
+          <div class="lang-switch" role="group" :aria-label="copy.langGroup">
+            <button type="button" class="chip chip-lang" :aria-pressed="locale === 'zh-CN'" @click="setLocale('zh-CN')">
+              {{ copy.langZh }}
+            </button>
+            <button type="button" class="chip chip-lang" :aria-pressed="locale === 'en'" @click="setLocale('en')">
+              {{ copy.langEn }}
+            </button>
           </div>
-          <p class="status">
-            {{ preview ? copy.modePreview : sourceMode ? copy.modeSource : copy.modeWysiwyg }}
-            · {{ copy.fontSize(fontSize) }} · {{ copy.themeLabel(theme) }}
-            <span v-if="exportStatus"> · {{ exportStatus }}</span>
-          </p>
         </div>
       </div>
       <div class="controls">
@@ -269,12 +277,14 @@ onUnmounted(() => {
         <div ref="themeMenuEl" class="control-group theme-menu" role="group" :aria-label="copy.themeGroup">
           <button
             type="button"
-            class="chip"
+            class="chip chip-theme"
+            :aria-label="copy.themeGroup"
             aria-haspopup="menu"
             :aria-expanded="themeMenuOpen"
             @click="themeMenuOpen = !themeMenuOpen"
           >
-            {{ copy.themeGroup }}
+            <span class="theme-swatch" :data-scheme="copy.themeScheme(theme)" aria-hidden="true"></span>
+            <span>{{ copy.themeLabel(theme) }}</span>
           </button>
           <div v-if="themeMenuOpen" class="theme-popover" role="menu">
             <div
@@ -305,10 +315,42 @@ onUnmounted(() => {
           </div>
         </div>
         <div class="control-group control-group-export" role="group" :aria-label="copy.exportGroup">
-          <button type="button" class="chip" @click="exportFile('markdown')">MD</button>
-          <button type="button" class="chip" @click="exportFile('html')">HTML</button>
-          <button type="button" class="chip" @click="exportFile('pdf')">PDF</button>
-          <button type="button" class="chip" @click="exportFile('image')">{{ copy.image }}</button>
+          <button
+            type="button"
+            class="chip"
+            :data-state="exportFeedback?.kind === 'markdown' ? exportFeedback.phase : undefined"
+            :aria-busy="exportFeedback?.kind === 'markdown' && exportFeedback.phase === 'exporting'"
+            @click="exportFile('markdown')"
+          >
+            {{ exportButtonLabel('markdown', 'MD') }}
+          </button>
+          <button
+            type="button"
+            class="chip"
+            :data-state="exportFeedback?.kind === 'html' ? exportFeedback.phase : undefined"
+            :aria-busy="exportFeedback?.kind === 'html' && exportFeedback.phase === 'exporting'"
+            @click="exportFile('html')"
+          >
+            {{ exportButtonLabel('html', 'HTML') }}
+          </button>
+          <button
+            type="button"
+            class="chip"
+            :data-state="exportFeedback?.kind === 'pdf' ? exportFeedback.phase : undefined"
+            :aria-busy="exportFeedback?.kind === 'pdf' && exportFeedback.phase === 'exporting'"
+            @click="exportFile('pdf')"
+          >
+            {{ exportButtonLabel('pdf', 'PDF') }}
+          </button>
+          <button
+            type="button"
+            class="chip"
+            :data-state="exportFeedback?.kind === 'image' ? exportFeedback.phase : undefined"
+            :aria-busy="exportFeedback?.kind === 'image' && exportFeedback.phase === 'exporting'"
+            @click="exportFile('image')"
+          >
+            {{ exportButtonLabel('image', copy.image) }}
+          </button>
         </div>
       </div>
     </header>
@@ -329,7 +371,7 @@ onUnmounted(() => {
       type="button"
       class="scroll-top"
       :class="{ 'is-visible': showScrollTop }"
-      :aria-label="locale === 'en' ? 'Back to top' : '回到顶部'"
+      :aria-label="copy.backToTop"
       :tabindex="showScrollTop ? 0 : -1"
       @click="scrollToTop"
     >
@@ -413,7 +455,7 @@ body {
 
 .masthead {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px 24px;
   flex-wrap: wrap;
@@ -432,41 +474,10 @@ body {
   max-width: min(280px, 72vw);
 }
 
-.tagline {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-
 .masthead-side {
-  display: grid;
-  gap: 8px;
-  justify-items: end;
-  text-align: right;
-}
-
-.masthead-meta {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
   justify-content: flex-end;
-}
-
-.playground-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 10px;
-  border: 1px solid rgb(15 118 110 / 22%);
-  border-radius: 999px;
-  background: rgb(15 118 110 / 8%);
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .lang-switch {
@@ -477,13 +488,6 @@ body {
   border: 1px solid rgb(20 32 28 / 8%);
   border-radius: 999px;
   background: linear-gradient(180deg, rgb(255 255 255 / 92%), rgb(255 255 255 / 72%));
-}
-
-.status {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
 }
 
 .controls {
@@ -580,6 +584,12 @@ body {
   font-size: 11px;
 }
 
+.chip-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .chip-label {
   min-width: 2.4ch;
   margin: 0 2px;
@@ -641,6 +651,11 @@ body {
   background: rgb(15 118 110 / 8%);
 }
 
+.theme-option:focus-visible {
+  outline: 2px solid rgb(15 118 110 / 45%);
+  outline-offset: -2px;
+}
+
 .theme-group + .theme-group {
   margin-top: 4px;
   padding-top: 4px;
@@ -690,6 +705,16 @@ body {
   color: #9a3412;
 }
 
+.control-group-export .chip[data-state='done'] {
+  background: rgb(15 118 110 / 12%);
+  color: var(--accent);
+}
+
+.control-group-export .chip[data-state='error'] {
+  background: rgb(185 28 28 / 12%);
+  color: #b91c1c;
+}
+
 .workspace {
   position: relative;
   z-index: 0;
@@ -708,10 +733,6 @@ body {
   /* Follow the active theme so dark themes do not paint pale text on a light host panel. */
   background: var(--v5-bg, var(--panel-solid));
   box-shadow: var(--shadow);
-}
-
-.v5md-host > .v5md {
-  border-radius: 18px;
 }
 
 .scroll-top {
@@ -775,13 +796,8 @@ body {
   }
 
   .masthead-side {
-    justify-items: start;
-    text-align: left;
-    width: 100%;
-  }
-
-  .masthead-meta {
     justify-content: flex-start;
+    width: 100%;
   }
 
   .brand-lockup {
@@ -789,7 +805,8 @@ body {
   }
 
   .controls {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    justify-content: flex-start;
   }
 
   .control-group {

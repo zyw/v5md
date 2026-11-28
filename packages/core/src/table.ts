@@ -209,7 +209,7 @@ function joinDelimiter(cells: string[]): string {
 }
 
 function isDelimiterCell(cell: string): boolean {
-  return /^\s*:?-{3,}:?\s*$/.test(cell)
+  return /^\s*:?-+:?\s*$/.test(cell)
 }
 
 function caretInTable(doc: string, tableStart: number, rowIndex: number, column: number): number {

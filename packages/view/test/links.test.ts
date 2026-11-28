@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { Editor } from '../src/index.ts'
-import { DESKTOP_OPEN_COMMAND, externalLinkUrl, linkActivationHint, openExternalLink } from '../src/editor/links.ts'
+import { DESKTOP_OPEN_COMMAND, externalLinkUrl, linkActivationHint, openExternalLink } from './internals.ts'
 
 describe('external links', () => {
   it('keeps only absolute web and mail addresses', () => {

@@ -49,13 +49,8 @@ export const PLAYGROUND_THEME_GROUPS: PlaygroundThemeGroup[] = [
 ]
 
 export interface PlaygroundCopy {
-  tagline: string
-  badge: (framework: 'Vue' | 'React') => string
-  modeWysiwyg: string
-  modeSource: string
-  modePreview: string
-  fontSize: (size: number) => string
   themeLabel: (id: PlaygroundThemeId) => string
+  themeScheme: (id: PlaygroundThemeId) => 'light' | 'dark'
   view: string
   outline: string
   toolbar: string
@@ -85,17 +80,13 @@ export interface PlaygroundCopy {
   langGroup: string
   langZh: string
   langEn: string
+  backToTop: string
   sample: string
 }
 
 const zh: PlaygroundCopy = {
-  tagline: 'Markdown 即数据 · 所见即所得',
-  badge: (framework) => `Playground · ${framework}`,
-  modeWysiwyg: '所见即所得',
-  modeSource: '源码模式',
-  modePreview: '只读预览',
-  fontSize: (size) => `字号 ${size}px`,
   themeLabel: (id) => PLAYGROUND_THEMES.find((theme) => theme.id === id)?.labelZh ?? id,
+  themeScheme: (id) => PLAYGROUND_THEMES.find((theme) => theme.id === id)?.scheme ?? 'light',
   view: '视图',
   outline: '大纲',
   toolbar: '工具条',
@@ -125,17 +116,13 @@ const zh: PlaygroundCopy = {
   langGroup: '语言',
   langZh: '中文',
   langEn: 'EN',
+  backToTop: '回到顶部',
   sample: sampleZh,
 }
 
 const en: PlaygroundCopy = {
-  tagline: 'Markdown as data · WYSIWYG',
-  badge: (framework) => `Playground · ${framework}`,
-  modeWysiwyg: 'WYSIWYG',
-  modeSource: 'Source mode',
-  modePreview: 'Read-only',
-  fontSize: (size) => `Font ${size}px`,
   themeLabel: (id) => PLAYGROUND_THEMES.find((theme) => theme.id === id)?.labelEn ?? id,
+  themeScheme: (id) => PLAYGROUND_THEMES.find((theme) => theme.id === id)?.scheme ?? 'light',
   view: 'View',
   outline: 'Outline',
   toolbar: 'Toolbar',
@@ -165,6 +152,7 @@ const en: PlaygroundCopy = {
   langGroup: 'Language',
   langZh: '中文',
   langEn: 'EN',
+  backToTop: 'Back to top',
   sample: sampleEn,
 }
 

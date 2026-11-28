@@ -27,19 +27,19 @@ export interface MindmapToolkit {
 }
 
 export interface MindmapPluginOptions {
-  /** 插件名，默认 mindmap。 */
+  /** Plugin name; defaults to `'mindmap'`. */
   name?: string
-  /** 匹配的 fenced lang，默认 mindmap；也可传 ['mindmap','markmap']。 */
+  /** Matched fenced lang(s); defaults to `'mindmap'` (e.g. `['mindmap', 'markmap']`). */
   lang?: string | string[]
-  /** 预览区高度，默认 360。 */
+  /** Preview height; defaults to `360`. */
   height?: number | string
-  /** 是否在工具条显示「思维导图」按钮，默认 true。 */
+  /** Whether to show the mindmap insert button in the toolbar; defaults to `true`. */
   toolbar?: boolean
-  /** 插入模板，默认 Markdown 大纲。 */
+  /** Default template inserted by the command/toolbar button. */
   template?: string
-  /** 传给 Markmap.create / setTree 的选项。 */
+  /** Options forwarded to `Markmap.create` / `setTree`. */
   markmapOptions?: object
-  /** 替换动态 import，便于测试。 */
+  /** Override dynamic import for testing. */
   loadMarkmap?: () => Promise<MindmapToolkit>
   /** UI language for toolbar / slash / status text. Defaults to zh-CN. */
   locale?: LocaleCode | string

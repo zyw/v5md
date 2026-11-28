@@ -6,9 +6,11 @@ import {
   editTable,
   findMatch,
   formatBlock,
+  indent,
   insertSoftBreak,
   insertText,
   moveTableCaret,
+  outdent,
   parse,
   redo,
   replaceAllText,
@@ -417,6 +419,25 @@ describe('edit', () => {
     }
     const partial = { ...createState('aa\nbb'), selection: { anchor: 1, head: 4 } }
     expect(formatBlock(partial, 'bulletList').doc).toBe('- aa\n- bb')
+    const multiBlock = { ...createState('alpha\n\nbeta'), selection: { anchor: 2, head: 9 } }
+    const listed = formatBlock(multiBlock, 'bulletList')
+    expect(listed.doc).toBe('- alpha\n\n- beta')
+    expect(listed.selection).toEqual({ anchor: 4, head: 13 })
+    const unlisted = formatBlock(listed, 'bulletList')
+    expect(unlisted.doc).toBe('alpha\n\nbeta')
+    expect(unlisted.selection).toEqual({ anchor: 2, head: 9 })
+  })
+
+  it('handles offset 0 on a doc starting with a newline and 1-dash GFM tables', () => {
+    const leadingNewline = { ...createState('\nabc'), selection: { anchor: 0, head: 0 } }
+    const indented = indent(leadingNewline)
+    expect(indented.doc).toBe('  \nabc')
+    expect(outdent(indented).doc).toBe('\nabc')
+    expect(formatBlock(leadingNewline, 'heading1').doc).toBe('# \nabc')
+
+    const shortTable = '| a | b |\n| - | - |\n| 1 | 2 |'
+    const at = { ...createState(shortTable), selection: { anchor: 2, head: 2 } }
+    expect(editTable(at, 'insertRowBelow').doc).toBe('| a | b |\n| - | - |\n|  |  |\n| 1 | 2 |')
   })
 
   it('restores a coalesced word with redo', () => {

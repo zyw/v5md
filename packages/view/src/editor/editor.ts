@@ -607,6 +607,7 @@ export class Editor {
   setToolbarVisible(visible: boolean): void {
     this.toolbarVisible = visible
     this.toolbarHost.setHidden(!visible)
+    this.syncStickyChrome()
   }
 
   isOutlineVisible(): boolean {
@@ -685,9 +686,10 @@ export class Editor {
     this.element.lang = this.locale
     this.applyTheme()
     this.element.classList.toggle('v5-preview', !this.editable)
-    // The shell is a row flexbox (toolbar, document, outline). A contenteditable
-    // flex container turns IME composition into sibling flex items, so the
-    // uncommitted text sits beside the placeholder. Edit the document itself.
+    // The shell stacks chrome above `.v5-body` (a row flexbox holding outline
+    // and document). A contenteditable flex container turns IME composition
+    // into sibling flex items, so uncommitted text sits beside the placeholder.
+    // Edit the document itself.
     this.element.contentEditable = 'false'
     this.element.translate = false
     this.syncStickyChrome()
@@ -706,8 +708,12 @@ export class Editor {
     const findHeight = findOpen && this.findBar ? this.findBar.element.offsetHeight || 46 : 0
     this.element.style.setProperty('--v5-sticky-find-height', `${findHeight}px`)
     const toolbar = this.toolbarHost.element
-    if (this.toolbarSticky && toolbar.isConnected) {
-      this.element.style.setProperty('--v5-sticky-toolbar-height', `${toolbar.offsetHeight || 43}px`)
+    if (this.toolbarSticky) {
+      if (!this.toolbarVisible || toolbar.hidden) {
+        this.element.style.setProperty('--v5-sticky-toolbar-height', '0px')
+      } else if (toolbar.isConnected) {
+        this.element.style.setProperty('--v5-sticky-toolbar-height', `${toolbar.offsetHeight || 43}px`)
+      }
     } else {
       this.element.style.removeProperty('--v5-sticky-toolbar-height')
     }
@@ -750,7 +756,10 @@ export class Editor {
     this.outlinePanel.element.hidden = !this.outlineVisible
     const doc = document.createElement('div')
     doc.className = 'v5-doc'
-    this.element.append(this.toolbarHost.element, this.outlinePanel.element, doc)
+    const body = document.createElement('div')
+    body.className = 'v5-body'
+    body.append(this.outlinePanel.element, doc)
+    this.element.append(this.toolbarHost.element, body)
     this.toolbarHost.mount(this.toolbarVisible)
   }
 
@@ -867,10 +876,13 @@ export class Editor {
       this.findBar?.attach(this.element)
       this.syncStickyChrome()
       this.outlinePanel?.update(this.getOutline())
-      this.toolbarHost.sync()
-      this.updateSlash()
-      this.blockChrome.position()
-      if (this.focused || active) this.syncChrome()
+      if (this.focused || active) {
+        this.syncChrome()
+      } else {
+        this.toolbarHost.sync()
+        this.updateSlash()
+        this.blockChrome.position()
+      }
       if (active) this.focusSurface()
       // Restoring the model selection into the surface steals focus from the find bar / toolbar.
       if (!chromeFocused) this.restoreSelection()
@@ -953,14 +965,14 @@ export class Editor {
   }
 
   private onKeyDown = (event: KeyboardEvent) => {
-    if (this.isChromeTarget(event.target)) return
-    if (this.composing || event.isComposing) return
-    if (this.handleSlashKeys(event)) return
     if (this.blockChrome.isMenuOpen() && event.key === 'Escape') {
       event.preventDefault()
       this.blockChrome.hideMenu()
       return
     }
+    if (this.isChromeTarget(event.target)) return
+    if (this.composing || event.isComposing) return
+    if (this.handleSlashKeys(event)) return
     runShortcut(event, this.keymap)
   }
 

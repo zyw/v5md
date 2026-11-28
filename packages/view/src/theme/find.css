@@ -3,7 +3,6 @@
   top: 0;
   z-index: 6;
   display: flex;
-  flex: 1 0 100%;
   flex-wrap: wrap;
   gap: 0;
   width: 100%;
@@ -217,6 +216,13 @@
 .v5md .v5md-find-close:hover {
   background: var(--v5-surface-hover);
   color: var(--v5-fg-strong);
+}
+
+.v5md .v5md-find-toggle:focus-visible,
+.v5md .v5md-find-action:focus-visible,
+.v5md .v5md-find-close:focus-visible {
+  outline: 2px solid var(--v5-accent);
+  outline-offset: 1px;
 }
 
 .v5md .v5md-find-close svg {

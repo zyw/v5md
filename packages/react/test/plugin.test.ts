@@ -62,4 +62,45 @@ describe('@v5md/react plugins', () => {
     })
     host.remove()
   })
+
+  it('falls back to text paste when clipboard has an image and onUploadImage is omitted', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const changes: string[] = []
+
+    function Harness() {
+      const [value, setValue] = useState('')
+      return createElement(V5Editor, {
+        value,
+        onChange(next: string) {
+          changes.push(next)
+          setValue(next)
+        },
+      })
+    }
+
+    const root = createRoot(host)
+    await act(async () => {
+      root.render(createElement(Harness))
+    })
+
+    const surface = host.querySelector('.v5md')
+    const event = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(event, 'clipboardData', {
+      value: {
+        files: [new File(['png'], 'shot.png', { type: 'image/png' })],
+        getData: (type: string) => (type === 'text/plain' ? 'pasted text' : ''),
+      },
+    })
+    await act(async () => {
+      surface?.dispatchEvent(event)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(changes).toEqual(['pasted text'])
+
+    await act(async () => {
+      root.unmount()
+    })
+    host.remove()
+  })
 })

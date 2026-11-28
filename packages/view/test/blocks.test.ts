@@ -210,4 +210,64 @@ describe('BlockHost unit', () => {
     host.destroyAll()
     root.remove()
   })
+
+  it('cleans up stale instances if hydrate throws synchronously and invalidates on unregisterPlugin', async () => {
+    const host = new BlockHost()
+    const destroys: string[] = []
+    let lateCurrent: boolean | null = null
+    let lateAborted: boolean | null = null
+
+    host.registerPlugin(
+      demoPlugin([
+        demoRenderer({
+          id: 'ok',
+          lang: 'ok',
+          destroy: () => destroys.push('ok'),
+        }),
+        demoRenderer({
+          id: 'boom',
+          lang: 'boom',
+          hydrate() {
+            throw new Error('sync boom')
+          },
+        }),
+        demoRenderer({
+          id: 'slow',
+          lang: 'slow',
+          async hydrate(ctx) {
+            await new Promise((resolve) => setTimeout(resolve, 15))
+            lateCurrent = ctx.isCurrent()
+            lateAborted = ctx.signal.aborted
+          },
+        }),
+      ]),
+    )
+
+    const root = document.createElement('div')
+    document.body.append(root)
+    const { parse } = await import('@v5md/core')
+    const { renderDocument } = await import('./internals.ts')
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const doc1 = '```ok\na\n```\n'
+    renderDocument(root, { doc: doc1, head: 0, anchor: 0, blocks: host, editable: true }, parse(doc1))
+    host.afterRender()
+
+    const doc2 = '```boom\nb\n```\n'
+    renderDocument(root, { doc: doc2, head: 0, anchor: 0, blocks: host, editable: true }, parse(doc2))
+    expect(() => host.afterRender()).not.toThrow()
+    expect(destroys).toEqual(['ok'])
+
+    const doc3 = '```slow\nc\n```\n'
+    renderDocument(root, { doc: doc3, head: 0, anchor: 0, blocks: host, editable: true }, parse(doc3))
+    host.afterRender()
+    host.unregisterPlugin('demo-block')
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(lateCurrent).toBe(false)
+    expect(lateAborted).toBe(true)
+
+    errorSpy.mockRestore()
+    host.destroyAll()
+    root.remove()
+  })
 })

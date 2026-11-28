@@ -43,10 +43,7 @@ export const V5Editor = defineComponent({
         placeholder: props.placeholder,
         locale: props.locale,
         theme: props.theme,
-        onUploadImage: (file) => {
-          const upload = props.onUploadImage
-          return upload ? upload(file) : ''
-        },
+        onUploadImage: props.onUploadImage ? (file) => props.onUploadImage!(file) : undefined,
         onPickImage: () => {
           const pick = props.onPickImage
           return pick ? pick() : false

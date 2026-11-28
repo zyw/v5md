@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_THEME, THEME_IDS, isThemeId, normalizeTheme, resolveTheme } from '../src/theme/theme.js'
+import { DEFAULT_THEME, THEME_IDS, isThemeId, normalizeTheme, resolveTheme } from '../src/index.ts'
 
 describe('theme ids', () => {
   it('lists the built-in themes', () => {

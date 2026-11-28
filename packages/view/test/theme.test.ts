@@ -91,6 +91,33 @@ describe('theme isolation', () => {
     expect(shell).toContain('border-radius: 0')
   })
 
+  it('uses block root and .v5-body flex row so sticky toolbars survive WebKit flex-wrap', () => {
+    const clean = CSS.replace(/\/\*[\s\S]*?\*\//g, '')
+    const rules = [...clean.matchAll(/(?<=^|\})([^{}]+)\{([^}]*)\}/g)].map((match) => ({
+      selector: (match[1] ?? '').trim(),
+      body: match[2] ?? '',
+    }))
+    const rootRules = rules.filter((rule) => rule.selector === '.v5md').map((rule) => rule.body)
+    const bodyRule = rules.find((rule) => rule.selector === '.v5md .v5-body')?.body ?? ''
+    const toolbarRules = rules.filter((rule) => rule.selector === '.v5md .v5-toolbar').map((rule) => rule.body)
+    const findRule = rules.find((rule) => rule.selector === '.v5md .v5md-find')?.body ?? ''
+
+    expect(rootRules.some((rule) => rule.includes('display: block'))).toBe(true)
+    for (const rule of rootRules) {
+      expect(rule).not.toMatch(/\bflex-flow\b|\bflex-wrap\b/)
+    }
+
+    expect(bodyRule).toContain('display: flex')
+    expect(bodyRule).toContain('flex-direction: row')
+    expect(bodyRule).toContain('align-items: flex-start')
+
+    expect(toolbarRules).toHaveLength(1)
+    expect(toolbarRules[0]).not.toMatch(/flex:\s*1\s+0\s+100%/)
+    expect(toolbarRules[0]).not.toContain('align-self: stretch')
+
+    expect(findRule).not.toMatch(/flex:\s*1\s+0\s+100%/)
+  })
+
   it('keeps content rules under the document element', () => {
     const heads = selectors(CSS)
     const panels = ['.v5-outline', '.v5-toolbar', '.v5md-find', '.v5-tablebar', '.v5-slash-menu', '.v5-block-menu']

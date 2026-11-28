@@ -143,7 +143,6 @@ export function createFindBar(options: FindBarOptions): FindBar {
   }
 
   const labelAction = (button: HTMLButtonElement, label: string): void => {
-    button.title = label
     button.setAttribute('aria-label', label)
   }
 
@@ -158,11 +157,8 @@ export function createFindBar(options: FindBarOptions): FindBar {
     labelAction(replace, messages.find.replace)
     labelAction(replaceAll, messages.find.replaceAll)
     labelAction(close, messages.find.close)
-    caseToggle.title = messages.find.matchCase
     caseToggle.setAttribute('aria-label', messages.find.matchCase)
-    wordToggle.title = messages.find.wholeWord
     wordToggle.setAttribute('aria-label', messages.find.wholeWord)
-    regexpToggle.title = messages.find.regexp
     regexpToggle.setAttribute('aria-label', messages.find.regexp)
   }
   applyMessages()
@@ -180,7 +176,7 @@ export function createFindBar(options: FindBarOptions): FindBar {
     options.onNext()
   })
   form.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && (event.target === query || event.target === replacement)) {
       event.preventDefault()
       if (event.target === replacement) {
         options.onReplace()

@@ -1,13 +1,13 @@
 import type { Editor, V5mdPlugin } from '@v5md/view'
 
 export interface TypographyPluginOptions {
-  /** 插件名，默认 typography。 */
+  /** Plugin name; defaults to `'typography'`. */
   name?: string
-  /** 安装后立即应用的字号，单位 px。 */
+  /** Font size in px applied immediately on install. */
   defaultSize?: number
-  /** 允许的最小字号，默认 10。 */
+  /** Minimum allowed font size in px; defaults to `10`. */
   minSize?: number
-  /** 允许的最大字号，默认 40。 */
+  /** Maximum allowed font size in px; defaults to `40`. */
   maxSize?: number
 }
 

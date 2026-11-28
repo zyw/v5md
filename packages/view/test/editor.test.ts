@@ -204,6 +204,12 @@ describe('block chrome', () => {
     element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     expect(element.querySelector('.v5-block-menu')).toBeNull()
     expect(editor.getMarkdown()).toBe('## Title\n\nTail')
+
+    open()
+    const menuButton = element.querySelector<HTMLButtonElement>('[data-block-action="paragraph"]')!
+    menuButton.focus()
+    menuButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(element.querySelector('.v5-block-menu')).toBeNull()
     editor.destroy()
   })
 
@@ -857,18 +863,53 @@ describe('Editor', () => {
     editor.destroy()
   })
 
-  it('toggles sticky chrome classes for toolbar and outline', () => {
+  it('toggles sticky chrome classes and preserves body wrapper structure', () => {
     const element = document.createElement('div')
     document.body.append(element)
     const editor = new Editor({ element, value: '# 标题\n', toolbarSticky: true })
+    const toolbar = element.querySelector<HTMLElement>('.v5-toolbar')!
+    const body = element.querySelector<HTMLElement>('.v5-body')!
+    const outline = element.querySelector<HTMLElement>('.v5-outline')!
+    const doc = element.querySelector<HTMLElement>('.v5-doc')!
+
+    expect(toolbar.parentElement).toBe(element)
+    expect(body.parentElement).toBe(element)
+    expect(outline.parentElement).toBe(body)
+    expect(doc.parentElement).toBe(body)
     expect(element.classList.contains('v5-toolbar-sticky')).toBe(true)
     expect(element.classList.contains('v5-outline-sticky')).toBe(true)
     expect(editor.isToolbarSticky()).toBe(true)
     expect(editor.isOutlineSticky()).toBe(true)
+    expect(element.style.getPropertyValue('--v5-sticky-toolbar-height')).not.toBe('')
+
+    editor.openFind()
+    const find = element.querySelector<HTMLElement>('.v5md-find')!
+    expect(find.parentElement).toBe(element)
+    expect(element.firstElementChild).toBe(find)
+    expect(find.nextElementSibling).toBe(toolbar)
+
+    editor.setToolbarVisible(false)
+    expect(element.style.getPropertyValue('--v5-sticky-toolbar-height')).toBe('0px')
+    editor.setToolbarVisible(true)
+    expect(element.style.getPropertyValue('--v5-sticky-toolbar-height')).not.toBe('0px')
+
+    editor.setSourceMode(true)
+    expect(body.parentElement).toBe(element)
+    expect(doc.parentElement).toBe(body)
+    expect(element.classList.contains('v5-source-mode')).toBe(true)
+    expect(element.classList.contains('v5-toolbar-sticky')).toBe(true)
+
+    editor.setEditable(false)
+    expect(body.parentElement).toBe(element)
+    expect(doc.parentElement).toBe(body)
+    expect(element.classList.contains('v5-preview')).toBe(true)
+    expect(element.classList.contains('v5-toolbar-sticky')).toBe(true)
+
     editor.setToolbarSticky(false)
     editor.setOutlineSticky(false)
     expect(element.classList.contains('v5-toolbar-sticky')).toBe(false)
     expect(element.classList.contains('v5-outline-sticky')).toBe(false)
+    expect(element.style.getPropertyValue('--v5-sticky-toolbar-height')).toBe('')
     editor.setOutlineSticky(true)
     expect(element.classList.contains('v5-outline-sticky')).toBe(true)
     editor.destroy()
@@ -884,6 +925,13 @@ describe('Editor', () => {
     button?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
     expect(element.querySelector('h2')?.classList.contains('v5-active')).toBe(true)
     expect(element.querySelector('h1')?.classList.contains('v5-active')).toBe(false)
+
+    const h1Button = [...element.querySelectorAll<HTMLButtonElement>('.v5-outline button')].find(
+      (item) => item.textContent === '甲',
+    )
+    expect(h1Button?.tabIndex).toBe(0)
+    h1Button?.click()
+    expect(element.querySelector('h1')?.classList.contains('v5-active')).toBe(true)
     editor.destroy()
   })
 })

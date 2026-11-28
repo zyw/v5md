@@ -58,20 +58,20 @@ export interface VideoBlockOptions {
 }
 
 export interface VideoPluginOptions {
-  /** 插件名，默认 video。 */
+  /** Plugin name; defaults to `'video'`. */
   name?: string
-  /** 匹配的 fenced lang，默认 ['video','audio']。 */
+  /** Matched fenced lang(s); defaults to `['video', 'audio']`. */
   lang?: string | string[]
-  /** 是否在工具条显示插入按钮，默认 true。 */
+  /** Whether to show insert buttons in the toolbar; defaults to `true`. */
   toolbar?: boolean
-  /** `<video>` / `<audio>` 附加属性，如 crossOrigin、muted。 */
+  /** Extra attributes set on `<video>` / `<audio>`, such as `crossOrigin` or `muted`. */
   mediaAttributes?: Record<string, string>
   /** UI language for toolbar icon labels. Defaults to zh-CN. */
   locale?: LocaleCode | string
 }
 
 export interface VideoApi {
-  /** 在光标处插入视频块；返回是否已写入。 */
+  /** Inserts a video/audio block at the caret; returns whether text was inserted. */
   insert(src: string, options?: VideoBlockOptions): boolean
 }
 
@@ -182,6 +182,32 @@ function secondsOf(value: unknown): number {
   return Number.isFinite(number) && number > 0 ? number : 0
 }
 
+function stripControlAndSpace(url: string): string {
+  let clean = ''
+  for (let index = 0; index < url.length; index += 1) {
+    if (url.charCodeAt(index) > 32) clean += url[index]
+  }
+  return clean
+}
+
+function hasUrlScheme(url: string): boolean {
+  return /^[a-z][a-z0-9+.-]*:/i.test(stripControlAndSpace(url))
+}
+
+function isSafeMediaUrl(url: string): boolean {
+  const clean = stripControlAndSpace(url)
+  if (!clean) return false
+  if (!hasUrlScheme(clean)) return true
+  return /^(?:https?|blob):/i.test(clean)
+}
+
+function isSafePosterUrl(url: string): boolean {
+  const clean = stripControlAndSpace(url)
+  if (!clean) return false
+  if (isSafeMediaUrl(clean)) return true
+  return /^data:image\/(?:png|jpeg|jpg|gif|webp|avif);/i.test(clean)
+}
+
 /**
  * Fence body → block model. Accepts, in this order:
  *
@@ -195,15 +221,17 @@ function secondsOf(value: unknown): number {
 export function parseVideoBlock(source: string, kind: VideoKind = 'video'): VideoBlock {
   const body = source.trim()
   const settle = (src: string, extra: { poster?: string; title?: string; start?: number } = {}): VideoBlock => {
+    const rawPoster = extra.poster?.trim()
     const block: VideoBlock = {
       kind,
       src: src.trim(),
-      poster: extra.poster?.trim() || undefined,
+      poster: rawPoster && isSafePosterUrl(rawPoster) ? rawPoster : undefined,
       title: extra.title?.trim() || undefined,
       start: extra.start && extra.start > 0 ? extra.start : 0,
       hasSource: Boolean(src.trim()),
     }
     if (!block.hasSource) return { ...block, reason: 'missing-src' }
+    if (!isSafeMediaUrl(block.src)) return { ...block, reason: 'unsupported' }
     if (/^(https?:)?\/\//i.test(block.src) && isPlatformPageUrl(block.src)) return { ...block, reason: 'platform-url' }
     if (extensionOf(block.src) && !videoTypeFor(block.src)) return { ...block, reason: 'unsupported' }
     return block
@@ -277,7 +305,7 @@ function coverElement(block: VideoBlock, copy: VideoCopy): HTMLElement {
   const cover = document.createElement('div')
   cover.className = 'v5-video-cover'
   cover.dataset.kind = block.kind
-  if (block.poster) {
+  if (block.poster && isSafePosterUrl(block.poster)) {
     const poster = document.createElement('img')
     poster.className = 'v5-video-poster'
     poster.alt = ''
@@ -286,10 +314,11 @@ function coverElement(block: VideoBlock, copy: VideoCopy): HTMLElement {
   }
   const body = document.createElement('div')
   body.className = 'v5-video-cover-body'
-  const glyph = document.createElement(block.hasSource ? 'a' : 'span')
+  const canOpen = block.hasSource && isSafeMediaUrl(block.src)
+  const glyph = document.createElement(canOpen ? 'a' : 'span')
   glyph.className = 'v5-video-glyph'
   glyph.innerHTML = PLAY_ICON
-  if (block.hasSource && glyph instanceof HTMLAnchorElement) {
+  if (canOpen && glyph instanceof HTMLAnchorElement) {
     glyph.href = block.src
     glyph.target = '_blank'
     glyph.rel = 'noopener noreferrer'
@@ -367,11 +396,13 @@ function createPlayer(block: VideoBlock, copy: VideoCopy, attributes?: Record<st
   element.append(source)
   applyMediaAttributes(element, block, copy, attributes)
   if (block.start > 0) seekTo(element, block.start)
-  // A block that fails to decode falls back to its cover instead of an empty player.
-  element.addEventListener('error', () => {
+  // A block that fails to decode (or whose <source> fails to load) falls back to its cover instead of an empty player.
+  const fallback = () => {
     const preview = element.parentElement
     if (preview) preview.replaceChildren(coverElement({ ...block, reason: 'decode-failed' }, copy))
-  })
+  }
+  source.addEventListener('error', fallback)
+  element.addEventListener('error', fallback)
   return element
 }
 
@@ -382,7 +413,7 @@ function applyMediaAttributes(
   attributes?: Record<string, string>,
 ): void {
   element.setAttribute('aria-label', block.title ?? (block.kind === 'audio' ? copy.audioTitle : copy.caption))
-  if (block.poster) element.setAttribute('poster', block.poster)
+  if (block.poster && isSafePosterUrl(block.poster)) element.setAttribute('poster', block.poster)
   else element.removeAttribute('poster')
   for (const [name, value] of Object.entries(attributes ?? {})) element.setAttribute(name, value)
 }
@@ -498,10 +529,19 @@ export function createVideoPlugin(options: VideoPluginOptions = {}): V5mdPlugin<
             : false
         },
       },
+      'video.insert.audio': {
+        isEnabled: (state) => state.editable && !state.sourceMode,
+        run: ({ insertText }, src?: unknown, blockOptions?: unknown) => {
+          const block = picked(blockOptions)
+          return src === undefined || src === null || typeof src === 'string'
+            ? insertText(fenceFor(true, typeof src === 'string' ? src : '', block))
+            : false
+        },
+      },
     },
     slash: langs.map((item, index) => ({
       id: `video.insert.${item}`,
-      command: 'video.insert',
+      command: item === 'audio' ? 'video.insert.audio' : 'video.insert',
       title: item === 'audio' ? copy.audioTitle : copy.title,
       keywords: item === 'audio' ? ['audio', '音频', '音乐', 'mp3', item] : ['video', '视频', 'mp4', '影片', item],
       order: 65 + index,
@@ -520,7 +560,7 @@ export function createVideoPlugin(options: VideoPluginOptions = {}): V5mdPlugin<
             ? [
                 {
                   id: 'video.insert.audio',
-                  command: 'video.insert',
+                  command: 'video.insert.audio',
                   label: copy.audioTitle,
                   icon: AUDIO_ICON,
                   group: 'insert',

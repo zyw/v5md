@@ -21,24 +21,24 @@ export interface EchartsInstance {
 }
 
 export interface EchartsPluginOptions {
-  /** 插件名，默认 echarts。 */
+  /** Plugin name; defaults to `'echarts'`. */
   name?: string
-  /** 匹配的 fenced lang，默认 echarts。 */
+  /** Matched fenced lang(s); defaults to `'echarts'`. */
   lang?: string | string[]
-  /** 预览区高度，默认 280。 */
+  /** Preview height; defaults to `280`. */
   height?: number | string
-  /** 是否在工具条显示「图表」插入按钮，默认 true。 */
+  /** Whether to show the chart insert button in the toolbar; defaults to `true`. */
   toolbar?: boolean
-  /** 插入模板时使用的默认 option；默认给一组柱状图。 */
+  /** Default option used when inserting a template; defaults to a bar chart. */
   template?: object
-  /** 替换动态 import，便于测试。 */
+  /** Override dynamic import for testing. */
   loadEcharts?: () => Promise<EchartsLike>
   /** UI language for toolbar / slash / status text. Defaults to zh-CN. */
   locale?: LocaleCode | string
 }
 
 export interface EchartsApi {
-  /** 在光标处插入一个 echarts 围栏块。 */
+  /** Inserts an `echarts` fenced code block at the caret. */
   insertTemplate(option?: object): boolean
 }
 

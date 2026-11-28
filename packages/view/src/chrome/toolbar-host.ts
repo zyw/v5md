@@ -47,6 +47,7 @@ export class ToolbarHost {
   private readonly controller: ToolbarController
   private items: ToolbarItemView[] = []
   private messages: LocaleMessages
+  private flashTimer: ReturnType<typeof setTimeout> | null = null
 
   constructor(private readonly options: ToolbarHostOptions) {
     this.messages = options.messages ?? getMessages(DEFAULT_LOCALE)
@@ -54,6 +55,7 @@ export class ToolbarHost {
       onCommand: (command) => options.onCommand(command),
       onImage: (file) => options.onImage(file),
       onPickImage: () => options.onPickImage(),
+      onMenuOpen: () => this.sync(),
       messages: this.messages,
     })
     this.element = this.controller.element
@@ -104,11 +106,16 @@ export class ToolbarHost {
   flash(copied: boolean): void {
     const button = this.element.querySelector<HTMLButtonElement>('button[data-command="wechat"]')
     if (!button) return
+    if (this.flashTimer !== null) {
+      clearTimeout(this.flashTimer)
+      this.flashTimer = null
+    }
     const label = copied ? this.messages.toolbar.wechatCopied : this.messages.toolbar.wechatFailed
     button.dataset.state = copied ? 'done' : 'error'
     button.dataset.label = label
     button.setAttribute('aria-label', label)
-    setTimeout(() => {
+    this.flashTimer = setTimeout(() => {
+      this.flashTimer = null
       if (!button.isConnected) return
       delete button.dataset.state
       button.dataset.label = this.messages.toolbar.wechat
@@ -117,6 +124,10 @@ export class ToolbarHost {
   }
 
   destroy(): void {
+    if (this.flashTimer !== null) {
+      clearTimeout(this.flashTimer)
+      this.flashTimer = null
+    }
     this.controller.destroy()
   }
 }

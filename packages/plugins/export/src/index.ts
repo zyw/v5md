@@ -8,10 +8,10 @@ export interface ExportImageOptions {
 }
 
 export interface ExportPdfOptions {
-  /** PDF 页边距，单位 pt，默认 24。 */
+  /** PDF page margin in pt; defaults to `24`. */
   margin?: number
   format?: 'a4' | 'letter'
-  /** 截图倍率，默认 2。 */
+  /** Capture scale multiplier; defaults to `2`. */
   scale?: number
 }
 
@@ -22,15 +22,15 @@ export interface ExportRenderer {
 
 export interface ExportPluginOptions {
   name?: string
-  /** 导出 HTML 时使用的标题。 */
+  /** Document title used when exporting HTML. */
   title?: string
-  /** 默认文件名前缀，不含扩展名。 */
+  /** Default file name prefix without extension. */
   fileName?: string
-  /** 图片/PDF 截图倍率，默认 2。 */
+  /** Image/PDF capture scale multiplier; defaults to `2`. */
   imageScale?: number
-  /** PDF 页边距，单位 pt，默认 24。 */
+  /** PDF page margin in pt; defaults to `24`. */
   pdfMargin?: number
-  /** 替换默认的 html2canvas / jsPDF 实现，便于测试或接入其他渲染器。 */
+  /** Override the default html2canvas / jsPDF implementation for testing or custom renderers. */
   renderer?: Partial<ExportRenderer>
   /** Affects default title / file name when those options are omitted. Defaults to zh-CN. */
   locale?: LocaleCode | string
@@ -38,13 +38,13 @@ export interface ExportPluginOptions {
 
 export interface ExportApi {
   exportMarkdown(): string
-  /** 完整 HTML 文档，可直接下载或打开；图片会尽量内联为 data URL。 */
+  /** Full HTML document ready to download or open; images are inlined as data URLs when possible. */
   exportHtml(): Promise<string>
-  /** 可粘贴的 HTML 片段。 */
+  /** Pasteable HTML fragment. */
   exportHtmlFragment(): string
   exportImage(options?: ExportImageOptions): Promise<Blob>
   exportPdf(options?: ExportPdfOptions): Promise<Blob>
-  /** 打开浏览器打印对话框，可选择“另存为 PDF”。 */
+  /** Opens the browser print dialog (supports "Save as PDF"). */
   print(): Promise<void>
   downloadMarkdown(fileName?: string): void
   downloadHtml(fileName?: string): Promise<void>
@@ -175,8 +175,8 @@ ${PRINT_CSS}
 }
 
 /**
- * `cloneNode` 不会复制 canvas 像素（ECharts 等会变成空白）。
- * 按 DOM 顺序把 live canvas 转成 `<img data URL>` 写进克隆树。
+ * `cloneNode` does not copy canvas pixels (e.g., ECharts become blank).
+ * Replace each cloned canvas with a data URL `<img>` from the live canvas in DOM order.
  */
 function snapshotCanvases(liveRoot: HTMLElement, cloneRoot: HTMLElement): void {
   const liveCanvases = [...liveRoot.querySelectorAll('canvas')]
@@ -346,9 +346,9 @@ async function renderImageWithHtml2Canvas(
 }
 
 /**
- * 图片式 PDF：用 html2canvas 保留中文与图表，再按块边界切片进页，
- * 尽量避免从列表项 / 表格行 / 图表中间切开。
- * 需要可选中矢量文字时，请走 `print()` 用浏览器「另存为 PDF」。
+ * Rasterized PDF: uses html2canvas to preserve CJK text and charts, then slices
+ * pages along block boundaries to avoid cutting through list items, table rows,
+ * or charts. Use `print()` ("Save as PDF") when selectable vector text is needed.
  */
 async function renderPdfWithJsPdf(element: HTMLElement, options: Required<ExportPdfOptions>): Promise<Blob> {
   const canvas = await renderCanvas(element, options.scale)
@@ -412,7 +412,7 @@ const PDF_BREAK_SELECTOR = [
   'svg',
 ].join(',')
 
-/** 收集适合作为分页切线的 canvas Y（元素顶/底），单位与截图像素一致。 */
+/** Collects element top/bottom Y coordinates in capture pixels as candidate page-break lines. */
 function collectPdfBreakPoints(element: HTMLElement, canvasHeight: number): number[] {
   const sourceHeight = Math.max(element.scrollHeight, element.offsetHeight, 1)
   const ratio = canvasHeight / sourceHeight
@@ -430,8 +430,8 @@ function collectPdfBreakPoints(element: HTMLElement, canvasHeight: number): numb
 }
 
 /**
- * 在不超过一页高度的前提下，尽量切在块边界上；
- * 找不到合适边界时退回固定页高，避免死循环。
+ * Slices at a block boundary within one page height when possible; falls back
+ * to a fixed page height if no boundary fits to guarantee forward progress.
  */
 function choosePdfSliceHeight(
   offset: number,

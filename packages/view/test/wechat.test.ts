@@ -47,6 +47,18 @@ describe('toWechatHtml', () => {
     const html = toWechatHtml('![图](sample.svg)', { baseUrl: 'https://example.com/post/' })
     expect(html).toContain('src="https://example.com/post/sample.svg"')
   })
+
+  it('strips unsafe link and image URL schemes', () => {
+    const html = toWechatHtml(
+      '[点击](javascript:alert(1)) ![坏图](javascript:alert(2)) ![svg](data:image/svg+xml;base64,PHN2Zz4=)',
+    )
+    expect(html).toContain('点击')
+    expect(html).toContain('坏图')
+    expect(html).toContain('svg')
+    expect(html).not.toContain('javascript:')
+    expect(html).not.toContain('<a ')
+    expect(html).not.toContain('<img ')
+  })
 })
 
 describe('WeChat copy', () => {

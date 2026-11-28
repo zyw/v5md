@@ -35,7 +35,12 @@ export function App() {
   const [fontSize, setFontSize] = useState(15)
   const [theme, setTheme] = useState<PlaygroundThemeId>('paper')
   const [themeMenuOpen, setThemeMenuOpen] = useState(false)
-  const [exportStatus, setExportStatus] = useState('')
+  type ExportKind = 'markdown' | 'html' | 'image' | 'pdf'
+  const [exportFeedback, setExportFeedback] = useState<{
+    kind: ExportKind
+    phase: 'exporting' | 'done' | 'error'
+  } | null>(null)
+  const exportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [showScrollTop, setShowScrollTop] = useState(false)
   const themeMenuRef = useRef<HTMLDivElement | null>(null)
 
@@ -55,7 +60,13 @@ export function App() {
     const onScroll = () => setShowScrollTop(window.scrollY > SCROLL_TOP_THRESHOLD)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (exportTimerRef.current !== null) {
+        clearTimeout(exportTimerRef.current)
+        exportTimerRef.current = null
+      }
+    }
   }, [])
 
   useEffect(() => {
@@ -78,7 +89,11 @@ export function App() {
     if (next === locale) return
     setLocale(next)
     setMarkdown(playgroundCopy(next).sample)
-    setExportStatus('')
+    if (exportTimerRef.current !== null) {
+      clearTimeout(exportTimerRef.current)
+      exportTimerRef.current = null
+    }
+    setExportFeedback(null)
   }
 
   function changeFontSize(next: number) {
@@ -95,19 +110,32 @@ export function App() {
 
   async function exportFile(kind: 'markdown' | 'html' | 'image' | 'pdf') {
     if (!exporter) return
-    setExportStatus(copy.exporting)
+    if (exportTimerRef.current !== null) {
+      clearTimeout(exportTimerRef.current)
+      exportTimerRef.current = null
+    }
+    setExportFeedback({ kind, phase: 'exporting' })
     try {
       if (kind === 'markdown') exporter.downloadMarkdown(copy.exportFile('md'))
       else if (kind === 'html') await exporter.downloadHtml(copy.exportFile('html'))
       else if (kind === 'image') await exporter.downloadImage(copy.exportFile('png'))
       else await exporter.downloadPdf(copy.exportFile('pdf'))
-      setExportStatus(copy.exported)
-    } catch (error) {
-      setExportStatus(error instanceof Error ? error.message : copy.exportFailed)
+      setExportFeedback({ kind, phase: 'done' })
+    } catch {
+      setExportFeedback({ kind, phase: 'error' })
     }
+    exportTimerRef.current = setTimeout(() => {
+      exportTimerRef.current = null
+      setExportFeedback(null)
+    }, 1800)
   }
 
-  const modeLabel = preview ? copy.modePreview : sourceMode ? copy.modeSource : copy.modeWysiwyg
+  function exportButtonLabel(kind: 'markdown' | 'html' | 'image' | 'pdf', fallback: string) {
+    if (exportFeedback?.kind !== kind) return fallback
+    if (exportFeedback.phase === 'exporting') return copy.exporting
+    if (exportFeedback.phase === 'done') return copy.exported
+    return copy.exportFailed
+  }
 
   return (
     <main className="page">
@@ -116,34 +144,26 @@ export function App() {
         <div className="masthead">
           <div className="brand">
             <img className="brand-lockup" src="/brand/v5md-horizontal-color.svg" alt="v5md" height={44} />
-            <p className="tagline">{copy.tagline}</p>
           </div>
           <div className="masthead-side">
-            <div className="masthead-meta">
-              <span className="playground-badge">{copy.badge('React')}</span>
-              <div className="lang-switch" role="group" aria-label={copy.langGroup}>
-                <button
-                  type="button"
-                  className="chip chip-lang"
-                  aria-pressed={locale === 'zh-CN'}
-                  onClick={() => changeLocale('zh-CN')}
-                >
-                  {copy.langZh}
-                </button>
-                <button
-                  type="button"
-                  className="chip chip-lang"
-                  aria-pressed={locale === 'en'}
-                  onClick={() => changeLocale('en')}
-                >
-                  {copy.langEn}
-                </button>
-              </div>
+            <div className="lang-switch" role="group" aria-label={copy.langGroup}>
+              <button
+                type="button"
+                className="chip chip-lang"
+                aria-pressed={locale === 'zh-CN'}
+                onClick={() => changeLocale('zh-CN')}
+              >
+                {copy.langZh}
+              </button>
+              <button
+                type="button"
+                className="chip chip-lang"
+                aria-pressed={locale === 'en'}
+                onClick={() => changeLocale('en')}
+              >
+                {copy.langEn}
+              </button>
             </div>
-            <p className="status">
-              {modeLabel} · {copy.fontSize(fontSize)} · {copy.themeLabel(theme)}
-              {exportStatus ? ` · ${exportStatus}` : ''}
-            </p>
           </div>
         </div>
         <div className="controls">
@@ -275,12 +295,14 @@ export function App() {
           <div className="control-group theme-menu" ref={themeMenuRef} role="group" aria-label={copy.themeGroup}>
             <button
               type="button"
-              className="chip"
+              className="chip chip-theme"
+              aria-label={copy.themeGroup}
               aria-haspopup="menu"
               aria-expanded={themeMenuOpen}
               onClick={() => setThemeMenuOpen((open) => !open)}
             >
-              {copy.themeGroup}
+              <span className="theme-swatch" data-scheme={copy.themeScheme(theme)} aria-hidden="true" />
+              <span>{copy.themeLabel(theme)}</span>
             </button>
             {themeMenuOpen ? (
               <div className="theme-popover" role="menu">
@@ -316,17 +338,41 @@ export function App() {
             ) : null}
           </div>
           <div className="control-group control-group-export" role="group" aria-label={copy.exportGroup}>
-            <button type="button" className="chip" onClick={() => exportFile('markdown')}>
-              MD
+            <button
+              type="button"
+              className="chip"
+              data-state={exportFeedback?.kind === 'markdown' ? exportFeedback.phase : undefined}
+              aria-busy={exportFeedback?.kind === 'markdown' && exportFeedback.phase === 'exporting'}
+              onClick={() => exportFile('markdown')}
+            >
+              {exportButtonLabel('markdown', 'MD')}
             </button>
-            <button type="button" className="chip" onClick={() => exportFile('html')}>
-              HTML
+            <button
+              type="button"
+              className="chip"
+              data-state={exportFeedback?.kind === 'html' ? exportFeedback.phase : undefined}
+              aria-busy={exportFeedback?.kind === 'html' && exportFeedback.phase === 'exporting'}
+              onClick={() => exportFile('html')}
+            >
+              {exportButtonLabel('html', 'HTML')}
             </button>
-            <button type="button" className="chip" onClick={() => exportFile('pdf')}>
-              PDF
+            <button
+              type="button"
+              className="chip"
+              data-state={exportFeedback?.kind === 'pdf' ? exportFeedback.phase : undefined}
+              aria-busy={exportFeedback?.kind === 'pdf' && exportFeedback.phase === 'exporting'}
+              onClick={() => exportFile('pdf')}
+            >
+              {exportButtonLabel('pdf', 'PDF')}
             </button>
-            <button type="button" className="chip" onClick={() => exportFile('image')}>
-              {copy.image}
+            <button
+              type="button"
+              className="chip"
+              data-state={exportFeedback?.kind === 'image' ? exportFeedback.phase : undefined}
+              aria-busy={exportFeedback?.kind === 'image' && exportFeedback.phase === 'exporting'}
+              onClick={() => exportFile('image')}
+            >
+              {exportButtonLabel('image', copy.image)}
             </button>
           </div>
         </div>
@@ -361,7 +407,7 @@ export function App() {
       <button
         type="button"
         className={`scroll-top${showScrollTop ? ' is-visible' : ''}`}
-        aria-label={locale === 'en' ? 'Back to top' : '回到顶部'}
+        aria-label={copy.backToTop}
         tabIndex={showScrollTop ? 0 : -1}
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       >

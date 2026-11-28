@@ -16,15 +16,15 @@ export interface MermaidLike {
 }
 
 export interface MermaidPluginOptions {
-  /** 插件名，默认 mermaid。 */
+  /** Plugin name; defaults to `'mermaid'`. */
   name?: string
-  /** 匹配的 fenced lang，默认 mermaid。 */
+  /** Matched fenced lang(s); defaults to `'mermaid'`. */
   lang?: string | string[]
-  /** 是否在工具条显示「流程图」按钮，默认 true。 */
+  /** Whether to show the flowchart insert button in the toolbar; defaults to `true`. */
   toolbar?: boolean
-  /** 插入模板，默认简单 flowchart。 */
+  /** Default template inserted by the command/toolbar button. */
   template?: string
-  /** 替换动态 import，便于测试。 */
+  /** Override dynamic import for testing. */
   loadMermaid?: () => Promise<MermaidLike>
   /** UI language for toolbar / slash / status text. Defaults to zh-CN. */
   locale?: LocaleCode | string

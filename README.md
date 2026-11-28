@@ -398,8 +398,9 @@ npm install @v5md/plugin-typography @v5md/plugin-export @v5md/plugin-mermaid @v5
 | [`@v5md/plugin-mermaid`](packages/plugins/mermaid/README.md) | 渲染 ` ```mermaid ` 流程图 | 可选「流程图」/ 斜杠「流程图」 |
 | [`@v5md/plugin-mindmap`](packages/plugins/mindmap/README.md) | 渲染 ` ```mindmap ` Markdown 大纲导图 | 可选「思维导图」/ 斜杠「思维导图」 |
 | [`@v5md/plugin-echarts`](packages/plugins/echarts/README.md) | 渲染 ` ```echarts ` JSON 图表 | 可选「图表」/ 斜杠「图表」 |
+| [`@v5md/plugin-video`](packages/plugins/video/README.md) | 渲染 ` ```video ` / ` ```audio ` 原生音视频播放器 | 可选「视频」「音频」/ 斜杠项 |
 
-字号和导出只提供 API；Mermaid / Mindmap / ECharts 默认带插入按钮与斜杠项，可 `toolbar: false` 关掉工具条按钮。各插件均支持 `locale`，与编辑器语言对齐。playground（Vue / React）已接入图表插件与中英切换，见 [`playground-vue/src/App.vue`](playground-vue/src/App.vue)。
+字号和导出只提供 API；Mermaid / Mindmap / ECharts / Video 默认带插入按钮与斜杠项，可 `toolbar: false` 关掉工具条按钮。各插件均支持 `locale`，与编辑器语言对齐。playground（Vue / React）已接入图表、视频插件与中英切换，见 [`playground-vue/src/App.vue`](playground-vue/src/App.vue)。
 
 ### 字号插件
 
@@ -472,6 +473,21 @@ await editor.runCommand('echarts.insert')
 ```
 
 围栏正文必须是 JSON option（不执行 JS）。`locale` 影响按钮文案、校验错误提示与默认 option 模板。完整说明见 [`packages/plugins/echarts/README.md`](packages/plugins/echarts/README.md) 与 [`docs/plugin-block-render.md`](docs/plugin-block-render.md)。
+
+### 视频插件
+
+```ts
+import { createVideoPlugin } from '@v5md/plugin-video'
+
+const editor = new Editor({
+  element,
+  plugins: [createVideoPlugin({ locale: 'zh-CN' })],
+})
+
+await editor.runCommand('video.insert', 'https://example.com/clip.mp4', { start: 12 })
+```
+
+用浏览器原生 `<video>` / `<audio>` 播放 ` ```video ` / ` ```audio ` 围栏块，支持直链、Markdown 链接、`src=... poster=... title=... start=12s` 参数行与 JSON。不可内嵌的平台分享页或不支持格式会回退为带来源链接的封面。完整说明见 [`packages/plugins/video/README.md`](packages/plugins/video/README.md)。
 
 ### 导出插件
 

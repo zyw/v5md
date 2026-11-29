@@ -7,14 +7,14 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@v5md/bridge": "0.1.0",
-    "@v5md/plugin-echarts": "0.1.0",
-    "@v5md/plugin-export": "0.1.0",
-    "@v5md/plugin-mermaid": "0.1.0",
-    "@v5md/plugin-mindmap": "0.1.0",
-    "@v5md/plugin-typography": "0.1.0",
-    "@v5md/plugin-video": "0.1.0",
-    "@v5md/view": "0.1.0",
+    "@v5md/bridge": "0.1.1",
+    "@v5md/plugin-echarts": "0.1.1",
+    "@v5md/plugin-export": "0.1.1",
+    "@v5md/plugin-mermaid": "0.1.1",
+    "@v5md/plugin-mindmap": "0.1.1",
+    "@v5md/plugin-typography": "0.1.1",
+    "@v5md/plugin-video": "0.1.1",
+    "@v5md/view": "0.1.1",
     "vue": "^3.5.0"
   },
   "devDependencies": {

@@ -1,5 +1,35 @@
 # 更新日志
 
+## 0.1.1 — 2026-11-29
+
+### 中文
+
+十一个包统一升至 `0.1.1`，均为向下兼容的增量更新。本次聚焦三个问题：宿主自定义存储里图片、音视频的相对路径如何解析；视频块如何控制水平对齐；编辑器整体重渲染时外层页面如何不跳。
+
+**新增**
+
+- **资源地址解析 `resolveAssetUrl`（`@v5md/view`）**：新增同步解析回调 `(url, kind) => string | undefined`，`kind` 为 `'image' | 'video' | 'audio'`。图片、视频、音频与封面在渲染前经过该回调，`undefined` 或空串保留原地址，因此读取 Markdown 的瞬间就能把 Vault 相对路径、`asset://` 等宿主私有地址映射成可访问 URL，不会出现先加载失败再替换的闪烁。`@v5md/vue` 与 `@v5md/react` 同名 prop 已透传，回调更新即时生效。
+- **视频块水平对齐 `align`（`@v5md/plugin-video`）**：` ```video ` 围栏新增 `align=left|center|right`，默认 `center`；`key=value` 参数行、JSON 与 `api.insert` 的 `options.align` 三种写法都支持。默认值写回时不会污染围栏源码，只在非居中时输出 `align=...`。
+- **全量重渲染下的滚动位置保持（`@v5md/view`）**：新增 `ScrollGuard`，在 `.v5-doc` 整体替换前后锁定文档高度、恢复最近外层滚动容器（含 `window`）的 `scrollTop` / `scrollLeft`，并等待待加载的 `<img>` 布局稳定后（最长 1.5s）释放高度锁，编辑长文档时页面不再因图片回流而跳动。`findScrollContainer`、`readScroll`、`writeScroll` 一并导出，便于宿主复用。
+
+**文档**
+
+- 中英文 README 与视频插件 README 同步补充 `resolveAssetUrl` 选项表、`align` 参数说明与示例。
+
+### English
+
+All eleven packages are now on `0.1.1`, a backwards-compatible incremental release. It addresses three things: resolving custom-storage relative paths for images and media, horizontal alignment for video blocks, and keeping the outer page from jumping during full editor re-renders.
+
+**Features**
+
+- **Asset URL resolution via `resolveAssetUrl` (`@v5md/view`)**: New synchronous resolver `(url, kind) => string | undefined`, where `kind` is `'image' | 'video' | 'audio'`. Images, videos, audio, and posters pass through it before rendering; returning `undefined` or an empty string keeps the original URL. Relative vault paths and host-private schemes such as `asset://` can therefore be mapped at read time instead of flickering through a failed load. The matching prop on `@v5md/vue` and `@v5md/react` forwards straight through, and updates take effect immediately.
+- **Video block alignment (`@v5md/plugin-video`)**: ` ```video ` fences accept `align=left|center|right` (default `center`) in `key=value` parameter lines, JSON, and the `options.align` argument of `api.insert`. `align` is only written back to the fence source when it is not the default, so existing blocks stay untouched.
+- **Scroll position preserved across full re-renders (`@v5md/view`)**: New `ScrollGuard` locks the document height around `.v5-doc` replacement, restores `scrollTop` / `scrollLeft` on the nearest outer scroller (including `window`), and releases the lock once pending `<img>` elements have settled (1.5s max). Editing long documents no longer jumps as images reflow. `findScrollContainer`, `readScroll`, and `writeScroll` are exported for host reuse.
+
+**Docs**
+
+- The Chinese and English READMEs and the video plugin READMEs document the `resolveAssetUrl` option, the `align` parameter, and updated examples.
+
 ## 0.1.0 — 2026-11-28
 
 ### 中文

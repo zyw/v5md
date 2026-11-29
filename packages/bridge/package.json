@@ -1,6 +1,6 @@
 {
   "name": "@v5md/bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "v5md 移动端 App WebView 双向通信桥接包（iOS / Android / Flutter / React Native / UniApp / Capacitor）",
   "license": "MIT",
   "type": "module",
@@ -32,8 +32,8 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@v5md/core": "0.1.0",
-    "@v5md/view": "0.1.0"
+    "@v5md/core": "0.1.1",
+    "@v5md/view": "0.1.1"
   },
   "devDependencies": {
     "typescript": "^5.9.0"

@@ -4,6 +4,7 @@ import type {
   BlockHydrateContext,
   BlockRenderContext,
   BlockUpdateContext,
+  ResolveAssetUrl,
   V5mdBlockRenderer,
   V5mdPlugin,
 } from '../plugin.js'
@@ -14,6 +15,7 @@ export interface BlockRenderPass {
   editable: boolean
   sourceMode: boolean
   host: HTMLElement
+  resolveAssetUrl?: ResolveAssetUrl
 }
 
 interface BlockInstance {
@@ -196,6 +198,7 @@ export class BlockHost {
       sourceMode: pass.sourceMode,
       active: caretInNode(node, pass.head),
       host: pass.host,
+      resolveAssetUrl: pass.resolveAssetUrl,
     }
     const element = renderer.render(ctx)
     element.classList.add('v5-widget')

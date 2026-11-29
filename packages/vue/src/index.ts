@@ -24,6 +24,10 @@ export const V5Editor = defineComponent({
       type: Function as PropType<(request: FindRequest) => void>,
       default: undefined,
     },
+    resolveAssetUrl: {
+      type: Function as PropType<EditorOptions['resolveAssetUrl']>,
+      default: undefined,
+    },
     editable: { type: Boolean, default: true },
     plugins: {
       type: Array as PropType<EditorOptions['plugins']>,
@@ -53,6 +57,7 @@ export const V5Editor = defineComponent({
           if (find) find(request)
           else editor?.openFind()
         },
+        resolveAssetUrl: props.resolveAssetUrl ? (url, kind) => props.resolveAssetUrl?.(url, kind) : undefined,
         editable: props.editable,
         plugins: props.plugins,
         onChange(markdown) {

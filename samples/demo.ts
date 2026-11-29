@@ -223,10 +223,11 @@ sequenceDiagram
 | \`title\` | 标题，显示在播放器下方，同时作为 \`aria-label\` |
 | \`width\` | 播放器宽度，支持纯数字像素（如 \`640\`）或带单位（\`px\` / \`%\` / \`rem\` / \`em\` / \`vw\` 等，如 \`80%\`） |
 | \`height\` | 播放器高度，支持纯数字像素（如 \`360\`）或带单位（\`px\` / \`%\` / \`rem\` / \`em\` / \`vh\` 等） |
+| \`align\` | 播放器水平对齐：\`left\` / \`center\` / \`right\`，默认 \`center\`；配合 \`width\` 生效 |
 | \`start\` | 起始秒数，写 \`42s\` 或 \`42\`；播放器上会出现 \`0:42\` 角标，点一下从该处播放 |
 
 \`\`\`video
-src=/samples/v5md-simple.mp4 poster=/samples/v5md-simple.poster.jpg title="v5md 使用手册 · 功能演示" width=640 height=360
+src=/samples/v5md-simple.mp4 poster=/samples/v5md-simple.poster.jpg title="v5md 使用手册 · 功能演示" width=640 height=360 align=center
 \`\`\`
 
 > \`poster\` 只决定播放前显示的那一帧；点播放就换成真实 mp4。地址写直链，围栏语法不用改。

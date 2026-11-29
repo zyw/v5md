@@ -3,6 +3,10 @@ import type { Editor } from './editor/editor.js'
 
 export const PLUGIN_API_VERSION = 1
 
+export type AssetKind = 'image' | 'video' | 'audio'
+
+export type ResolveAssetUrl = (url: string, kind: AssetKind) => string | undefined
+
 export interface V5mdPluginState {
   markdown: string
   selection: TextSelection
@@ -29,6 +33,8 @@ export interface BlockRenderContext {
   active: boolean
   /** Editor host root (`.v5md`). */
   host: HTMLElement
+  /** Optional synchronous asset URL resolver configured on the editor. */
+  resolveAssetUrl?: ResolveAssetUrl
 }
 
 export interface BlockHydrateContext extends BlockRenderContext {

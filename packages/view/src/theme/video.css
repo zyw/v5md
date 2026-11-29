@@ -217,3 +217,18 @@
 .v5md.v5-preview .v5-doc .v5-video-edit {
   display: none;
 }
+
+/* `align=` option: the preview keeps its own width and sits left, center (default) or right. */
+.v5md .v5-doc .v5-video-preview[data-align='center'] {
+  margin-inline: auto;
+}
+
+.v5md .v5-doc .v5-video-preview[data-align='right'] {
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
+.v5md .v5-doc .v5-video-preview[data-align='left'] {
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+}

@@ -5,6 +5,7 @@ import {
   type BlockRenderContext,
   type BlockUpdateContext,
   type LocaleCode,
+  type ResolveAssetUrl,
   type V5mdBlockRenderer,
   type V5mdPlugin,
 } from '@v5md/view'
@@ -33,6 +34,8 @@ const AUDIO_TYPES: Record<string, string> = {
   webm: 'audio/webm',
 }
 
+export type VideoAlign = 'left' | 'center' | 'right'
+
 export type VideoUnplayableReason = 'missing-src' | 'platform-url' | 'unsupported' | 'decode-failed'
 
 export interface VideoBlock {
@@ -44,6 +47,8 @@ export interface VideoBlock {
   width?: string
   /** Normalized CSS height (e.g. `360px`, `24rem`). */
   height?: string
+  /** Horizontal placement of the player; defaults to `center`. */
+  align: VideoAlign
   /** Playback starts around this second; survives render → edit → render. */
   start: number
   /** `false` when no URL was found and the block can only show a prompt. */
@@ -59,6 +64,8 @@ export interface VideoBlockOptions {
   width?: number | string
   /** Height in pixels or CSS length (`360`, `'360px'`, `'24rem'`). */
   height?: number | string
+  /** `left` | `center` | `right`; defaults to `center`. */
+  align?: VideoAlign
   /** Seconds. */
   start?: number
   /** Render inside an ` ```audio ` fence. */
@@ -211,6 +218,11 @@ function dimensionOf(value: unknown): string | undefined {
   return `${match[1]}${unit}`
 }
 
+function alignOf(value: unknown): VideoAlign {
+  const text = typeof value === 'string' ? value.trim().toLowerCase() : ''
+  return text === 'left' || text === 'right' ? text : 'center'
+}
+
 function stripControlAndSpace(url: string): string {
   let clean = ''
   for (let index = 0; index < url.length; index += 1) {
@@ -251,7 +263,14 @@ export function parseVideoBlock(source: string, kind: VideoKind = 'video'): Vide
   const body = source.trim()
   const settle = (
     src: string,
-    extra: { poster?: string; title?: string; width?: unknown; height?: unknown; start?: number } = {},
+    extra: {
+      poster?: string
+      title?: string
+      width?: unknown
+      height?: unknown
+      align?: unknown
+      start?: number
+    } = {},
   ): VideoBlock => {
     const rawPoster = extra.poster?.trim()
     const block: VideoBlock = {
@@ -261,6 +280,7 @@ export function parseVideoBlock(source: string, kind: VideoKind = 'video'): Vide
       title: extra.title?.trim() || undefined,
       width: dimensionOf(extra.width),
       height: dimensionOf(extra.height),
+      align: alignOf(extra.align),
       start: extra.start && extra.start > 0 ? extra.start : 0,
       hasSource: Boolean(src.trim()),
     }
@@ -289,6 +309,7 @@ export function parseVideoBlock(source: string, kind: VideoKind = 'video'): Vide
       title: text('title'),
       width: record.width,
       height: record.height,
+      align: record.align,
       start: secondsOf(record.start),
     })
   }
@@ -307,6 +328,7 @@ export function parseVideoBlock(source: string, kind: VideoKind = 'video'): Vide
       title: attribute(body, 'title'),
       width: attribute(body, 'width'),
       height: attribute(body, 'height'),
+      align: attribute(body, 'align'),
       start: secondsOf(attribute(body, 'start')),
     })
   }
@@ -324,6 +346,8 @@ export function serializeVideoBlock(src: string, options: VideoBlockOptions = {}
   const height = dimensionOf(options.height)
   if (width) parts.push(`width=${width}`)
   if (height) parts.push(`height=${height}`)
+  const align = options.align ? alignOf(options.align) : undefined
+  if (align && align !== 'center') parts.push(`align=${align}`)
   if (options.start && options.start > 0) parts.push(`start=${Math.round(options.start)}s`)
   return parts.join(' ')
 }
@@ -342,12 +366,26 @@ function reasonText(copy: VideoCopy, reason: VideoUnplayableReason | undefined):
   return copy.missingSrc
 }
 
+interface ResolvedVideoAssets {
+  src: string
+  poster?: string
+  mediaType: string | null
+}
+
+function resolveVideoAssets(block: VideoBlock, resolve?: ResolveAssetUrl): ResolvedVideoAssets {
+  const resolvedSrc =
+    block.hasSource && !block.reason && resolve ? resolve(block.src, block.kind) || block.src : block.src
+  const resolvedPoster = block.poster && resolve ? resolve(block.poster, 'image') || block.poster : block.poster
+  const mediaType = videoTypeFor(block.src) ?? videoTypeFor(resolvedSrc)
+  return { src: resolvedSrc, poster: resolvedPoster, mediaType }
+}
+
 /**
  * Cover for blocks that cannot play inline: poster, play glyph, why it is not
  * playing, and a way through to the source. The glyph links straight to the
  * URL so a platform page still opens in a new tab instead of sitting dead.
  */
-function coverElement(block: VideoBlock, copy: VideoCopy): HTMLElement {
+function coverElement(block: VideoBlock, copy: VideoCopy, assets: ResolvedVideoAssets): HTMLElement {
   const cover = document.createElement('div')
   cover.className = 'v5-video-cover'
   cover.dataset.kind = block.kind
@@ -355,11 +393,11 @@ function coverElement(block: VideoBlock, copy: VideoCopy): HTMLElement {
     cover.style.height = block.height
     cover.style.minHeight = '0'
   }
-  if (block.poster && isSafePosterUrl(block.poster)) {
+  if (assets.poster) {
     const poster = document.createElement('img')
     poster.className = 'v5-video-poster'
     poster.alt = ''
-    poster.src = block.poster
+    poster.src = assets.poster
     cover.append(poster)
   }
   const body = document.createElement('div')
@@ -369,7 +407,7 @@ function coverElement(block: VideoBlock, copy: VideoCopy): HTMLElement {
   glyph.className = 'v5-video-glyph'
   glyph.innerHTML = PLAY_ICON
   if (canOpen && glyph instanceof HTMLAnchorElement) {
-    glyph.href = block.src
+    glyph.href = assets.src || block.src
     glyph.target = '_blank'
     glyph.rel = 'noopener noreferrer'
     glyph.setAttribute('aria-label', copy.openSource)
@@ -393,10 +431,10 @@ function playerOf(preview: HTMLElement): HTMLMediaElement | null {
   return preview.querySelector<HTMLMediaElement>(':scope > .v5-video-media')
 }
 
-function sameMedia(element: HTMLMediaElement, block: VideoBlock): boolean {
+function sameMedia(element: HTMLMediaElement, block: VideoBlock, assets: ResolvedVideoAssets): boolean {
   if (element.tagName.toLowerCase() !== block.kind) return false
   const source = element.querySelector('source')
-  return source?.getAttribute('src') === block.src && source?.getAttribute('type') === (videoTypeFor(block.src) ?? null)
+  return source?.getAttribute('src') === assets.src && source?.getAttribute('type') === (assets.mediaType ?? null)
 }
 
 /**
@@ -407,21 +445,29 @@ function sameMedia(element: HTMLMediaElement, block: VideoBlock): boolean {
 function applyPreviewSize(preview: HTMLElement, block: VideoBlock): void {
   if (block.width) preview.style.width = block.width
   else preview.style.removeProperty('width')
+  preview.dataset.align = block.align
 }
 
-function paint(preview: HTMLElement, block: VideoBlock, copy: VideoCopy, attributes?: Record<string, string>): void {
+function paint(
+  preview: HTMLElement,
+  block: VideoBlock,
+  copy: VideoCopy,
+  attributes?: Record<string, string>,
+  resolveAssetUrl?: ResolveAssetUrl,
+): void {
+  const assets = resolveVideoAssets(block, resolveAssetUrl)
   preview.dataset.videoSrc = block.src
   preview.dataset.videoKind = block.kind
   applyPreviewSize(preview, block)
   const current = playerOf(preview)
-  if (block.reason || (current && !sameMedia(current, block))) {
+  if (block.reason || (current && !sameMedia(current, block, assets))) {
     if (current && !current.paused) current.pause()
     if (block.reason) {
-      preview.replaceChildren(coverElement(block, copy))
+      preview.replaceChildren(coverElement(block, copy, assets))
       syncEditButton(preview, copy)
       return
     }
-    const next = createPlayer(block, copy, attributes)
+    const next = createPlayer(block, copy, assets, attributes)
     preview.replaceChildren(next)
     syncCaption(preview, block)
     refreshStartChip(preview, block, copy, next)
@@ -430,39 +476,43 @@ function paint(preview: HTMLElement, block: VideoBlock, copy: VideoCopy, attribu
   }
 
   if (current) {
-    applyMediaAttributes(current, block, copy, attributes)
+    applyMediaAttributes(current, block, copy, assets, attributes)
     syncCaption(preview, block)
     refreshStartChip(preview, block, copy, current)
     syncEditButton(preview, copy)
     return
   }
 
-  const next = createPlayer(block, copy, attributes)
+  const next = createPlayer(block, copy, assets, attributes)
   preview.replaceChildren(next)
   syncCaption(preview, block)
   refreshStartChip(preview, block, copy, next)
   syncEditButton(preview, copy)
 }
 
-function createPlayer(block: VideoBlock, copy: VideoCopy, attributes?: Record<string, string>): HTMLMediaElement {
+function createPlayer(
+  block: VideoBlock,
+  copy: VideoCopy,
+  assets: ResolvedVideoAssets,
+  attributes?: Record<string, string>,
+): HTMLMediaElement {
   const element = document.createElement(block.kind)
   element.className = 'v5-video-media'
   element.setAttribute('controls', '')
   element.setAttribute('preload', 'metadata')
   element.setAttribute('playsinline', '')
   const source = document.createElement('source')
-  source.src = block.src
-  const type = videoTypeFor(block.src)
-  if (type) source.setAttribute('type', type)
+  source.src = assets.src
+  if (assets.mediaType) source.setAttribute('type', assets.mediaType)
   element.append(source)
-  applyMediaAttributes(element, block, copy, attributes)
+  applyMediaAttributes(element, block, copy, assets, attributes)
   if (block.start > 0) seekTo(element, block.start)
   element.addEventListener('mousedown', (event) => event.stopPropagation())
   // A block that fails to decode (or whose <source> fails to load) falls back to its cover instead of an empty player.
   const fallback = () => {
     const preview = element.parentElement
     if (preview) {
-      preview.replaceChildren(coverElement({ ...block, reason: 'decode-failed' }, copy))
+      preview.replaceChildren(coverElement({ ...block, reason: 'decode-failed' }, copy, assets))
       syncEditButton(preview, copy)
     }
   }
@@ -475,10 +525,11 @@ function applyMediaAttributes(
   element: HTMLMediaElement,
   block: VideoBlock,
   copy: VideoCopy,
+  assets: ResolvedVideoAssets,
   attributes?: Record<string, string>,
 ): void {
   element.setAttribute('aria-label', block.title ?? (block.kind === 'audio' ? copy.audioTitle : copy.caption))
-  if (block.poster && isSafePosterUrl(block.poster)) element.setAttribute('poster', block.poster)
+  if (assets.poster) element.setAttribute('poster', assets.poster)
   else element.removeAttribute('poster')
   if (block.height) element.style.height = block.height
   else element.style.removeProperty('height')
@@ -576,11 +627,11 @@ function createRenderer(options: {
         blockClass: `v5-video v5-video-${block.kind}`,
         previewClass: `v5-video-preview v5-video-preview-${block.kind}`,
       })
-      paint(preview, block, copy, options.attributes)
+      paint(preview, block, copy, options.attributes, ctx.resolveAssetUrl)
       return root
     },
     update(ctx: BlockUpdateContext) {
-      paint(ctx.previous, parseVideoBlock(ctx.source, kindOf(ctx.lang)), copy, options.attributes)
+      paint(ctx.previous, parseVideoBlock(ctx.source, kindOf(ctx.lang)), copy, options.attributes, ctx.resolveAssetUrl)
     },
     destroy(ctx: BlockDestroyContext) {
       const preview = previewOf(ctx.element)
@@ -679,6 +730,7 @@ function picked(value: unknown): VideoBlockOptions {
     title: typeof record.title === 'string' ? record.title : undefined,
     width: dimension('width'),
     height: dimension('height'),
+    align: record.align === 'left' || record.align === 'center' || record.align === 'right' ? record.align : undefined,
     start: typeof record.start === 'number' ? record.start : undefined,
     audio: record.audio === true,
   }

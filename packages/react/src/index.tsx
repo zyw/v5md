@@ -13,6 +13,7 @@ export interface V5EditorProps {
   onUploadImage?: EditorOptions['onUploadImage']
   onPickImage?: EditorOptions['onPickImage']
   onFindRequest?: EditorOptions['onFindRequest']
+  resolveAssetUrl?: EditorOptions['resolveAssetUrl']
   onReady?: (editor: Editor) => void
 }
 
@@ -35,6 +36,7 @@ export function V5Editor({
   onUploadImage,
   onPickImage,
   onFindRequest,
+  resolveAssetUrl,
   onReady,
   editable = true,
   plugins,
@@ -46,11 +48,13 @@ export function V5Editor({
   const uploadRef = useRef(onUploadImage)
   const pickRef = useRef(onPickImage)
   const findRef = useRef(onFindRequest)
+  const resolveAssetRef = useRef(resolveAssetUrl)
   const readyRef = useRef(onReady)
   onChangeRef.current = onChange
   uploadRef.current = onUploadImage
   pickRef.current = onPickImage
   findRef.current = onFindRequest
+  resolveAssetRef.current = resolveAssetUrl
   readyRef.current = onReady
   const setHost = useCallback((element: HTMLDivElement | null) => {
     hostRef.current = element
@@ -81,6 +85,7 @@ export function V5Editor({
         if (find) find(request)
         else editorRef.current?.openFind()
       },
+      resolveAssetUrl: resolveAssetUrl ? (url, kind) => resolveAssetRef.current?.(url, kind) : undefined,
     })
     editorRef.current = editor
     readyRef.current?.(editor)

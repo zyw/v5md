@@ -23,11 +23,13 @@ export { copyRichText, toWechatHtml } from './convert/wechat.js'
 export type { WechatHtmlOptions } from './convert/wechat.js'
 export { BUILTIN_SLASH_COMMAND_IDS, PLUGIN_API_VERSION, PluginRegistry } from './plugin.js'
 export type {
+  AssetKind,
   BlockDestroyContext,
   BlockHydrateContext,
   BlockRenderContext,
   BlockUpdateContext,
   PluginRegistration,
+  ResolveAssetUrl,
   SlashItemView,
   ToolbarItemView,
   V5mdBlockRenderer,

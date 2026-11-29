@@ -1,6 +1,7 @@
 import type { MdNode } from '@v5md/core'
 import katex from 'katex'
 import { DEFAULT_LOCALE, getMessages, type LocaleMessages } from '../i18n/index.js'
+import type { ResolveAssetUrl } from '../plugin.js'
 import type { BlockHost } from './blocks.js'
 import { highlightSpans } from './highlight.js'
 import { externalLinkUrl, linkActivationHint } from './links.js'
@@ -21,12 +22,14 @@ export interface RenderOptions {
   /** Whether the editor is editable (affects block render context). */
   editable?: boolean
   messages?: LocaleMessages
+  resolveAssetUrl?: ResolveAssetUrl
 }
 
 /** Rendering is synchronous, so this stays stable for the whole renderDocument call. */
 let activeLinkHint = ''
 let activeBlocks: BlockHost | null = null
 let activeMessages: LocaleMessages = getMessages(DEFAULT_LOCALE)
+let activeResolveAssetUrl: ResolveAssetUrl | undefined
 
 export function renderDocument(container: HTMLElement, options: RenderOptions, tree: MdNode): void {
   activeMessages = options.messages ?? getMessages(DEFAULT_LOCALE)
@@ -34,6 +37,7 @@ export function renderDocument(container: HTMLElement, options: RenderOptions, t
     options.linkHint ??
     linkActivationHint(container.classList.contains('v5-preview'), undefined, undefined, activeMessages)
   activeBlocks = options.blocks && !options.sourceMode ? options.blocks : null
+  activeResolveAssetUrl = options.resolveAssetUrl
   if (activeBlocks) {
     activeBlocks.beginRender({
       doc: options.doc,
@@ -41,6 +45,7 @@ export function renderDocument(container: HTMLElement, options: RenderOptions, t
       editable: options.editable ?? !container.classList.contains('v5-preview'),
       sourceMode: false,
       host: container,
+      resolveAssetUrl: options.resolveAssetUrl,
     })
   }
   try {
@@ -58,6 +63,7 @@ export function renderDocument(container: HTMLElement, options: RenderOptions, t
     }
   } finally {
     activeBlocks = null
+    activeResolveAssetUrl = undefined
   }
 }
 
@@ -360,7 +366,9 @@ function renderImage(node: MdNode): HTMLElement {
   const image = document.createElement('img')
   image.className = 'v5-image-preview'
   image.alt = node.alt ?? ''
-  image.src = node.url ?? ''
+  const rawUrl = node.url ?? ''
+  const resolvedUrl = rawUrl ? activeResolveAssetUrl?.(rawUrl, 'image') : undefined
+  image.src = resolvedUrl || rawUrl
   image.setAttribute('data-void', 'image')
   if (node.width) {
     image.dataset.width = String(node.width)

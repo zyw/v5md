@@ -14,7 +14,7 @@ A WYSIWYG Markdown editor. **The Markdown string is the single source of truth**
 
 The same editor embeds in Vue 3 and React, or mounts on any DOM element. No framework lock-in, no takeover of your data layer, no proprietary format—what you save is standard Markdown. Built-in UI supports Simplified Chinese and English; Mermaid, mind maps, and ECharts charts come from official plugins on demand.
 
-Current version `0.1.0` (eleven packages: `core` / `view` / `bridge` / `vue` / `react` plus six official plugins). See [@v5md/view](https://www.npmjs.com/package/@v5md/view) on npm; the latest capabilities in this repo (localization, mobile & App WebView bridge, chart plugins, export improvements, and more) are documented here and in [`CHANGELOG.md`](CHANGELOG.md). All packages are ESM (`"type": "module"`).
+Current version `0.1.1` (eleven packages: `core` / `view` / `bridge` / `vue` / `react` plus six official plugins). See [@v5md/view](https://www.npmjs.com/package/@v5md/view) on npm; the latest capabilities in this repo (localization, mobile & App WebView bridge, chart plugins, export improvements, and more) are documented here and in [`CHANGELOG.md`](CHANGELOG.md). All packages are ESM (`"type": "module"`).
 
 ## Table of contents
 
@@ -266,6 +266,7 @@ editor.destroy()
 | `onCopy` | `(payload: { html: string; text: string }) => boolean \| Promise<boolean>` | — | Intercept rich-text clipboard writes (e.g. `copyForWechat`) |
 | `onSelectionStateChange` | `(state: SelectionToolbarState) => void` | — | Caret, active format, and undo/redo state updates for external/native toolbars |
 | `onViewportChange` | `(metrics: ViewportMetrics) => void` | — | `visualViewport` and soft-keyboard metrics updates |
+| `resolveAssetUrl` | `(url: string, kind: 'image' \| 'video' \| 'audio') => string \| undefined` | — | Synchronously resolves image / video / audio URLs (e.g. vault-relative paths to `asset://`); return `undefined` to keep the original |
 
 ### Localization
 
@@ -543,7 +544,7 @@ const editor = new Editor({
 await editor.runCommand('video.insert', 'https://example.com/clip.mp4', { width: 640, height: 360, start: 12 })
 ```
 
-Plays ` ```video ` / ` ```audio ` fenced blocks with native browser `<video>` / `<audio>`, supporting bare URLs, Markdown links, `src=... poster=... title=... width=640px height=360px start=12s` parameter lines, and JSON (`width` / `height` accept pixel numbers or CSS units such as `px`, `%`, `rem`). Unplayable platform share pages or unsupported formats fall back to a cover linking to the source. See [`packages/plugins/video/README.en.md`](packages/plugins/video/README.en.md).
+Plays ` ```video ` / ` ```audio ` fenced blocks with native browser `<video>` / `<audio>`, supporting bare URLs, Markdown links, `src=... poster=... title=... width=640px height=360px align=center start=12s` parameter lines, and JSON (`width` / `height` accept pixel numbers or CSS units such as `px`, `%`, `rem`; `align` is `left`, `center` or `right`, defaulting to `center`). Unplayable platform share pages or unsupported formats fall back to a cover linking to the source. See [`packages/plugins/video/README.en.md`](packages/plugins/video/README.en.md).
 
 ### Export plugin
 
@@ -1078,7 +1079,7 @@ Edit helpers are pure: state in, new state out (document, selection, history). F
 
 **Charts?** Install `@v5md/plugin-mermaid` / `mindmap` / `echarts` and put them in `plugins`. Fence langs are `mermaid`, `mindmap`, and `echarts`; you can also insert via slash menu or toolbar.
 
-**Video?** Install `@v5md/plugin-video` and put a direct video URL in a ` ``video ` fence to play it in place; title, poster, width, height, and start time go on the same line (`src=a.mp4 poster=cover.jpg title="Replay" width=640 height=360 start=42s`) or as JSON. Bilibili / YouTube share pages cannot be embedded, so they render as a cover that links out; use a direct mp4 URL to actually play.
+**Video?** Install `@v5md/plugin-video` and put a direct video URL in a ` ``video ` fence to play it in place; title, poster, width, height, and start time go on the same line (`src=a.mp4 poster=cover.jpg title="Replay" width=640 height=360 align=center start=42s`; `align` is `left` / `center` / `right`, centered by default) or as JSON. Bilibili / YouTube share pages cannot be embedded, so they render as a cover that links out; use a direct mp4 URL to actually play.
 
 **Will the editor corrupt content?** Only edited regions are rewritten; untouched spans stay as-is. You can `parse()` before write if you want a sanity check.
 

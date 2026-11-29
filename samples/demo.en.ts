@@ -222,10 +222,11 @@ The fence language is \`video\` / \`audio\`; the body is the source address, and
 | \`title\` | Caption displayed below the player and used as \`aria-label\` |
 | \`width\` | Player width as pixel number (e.g. \`640\`) or CSS length (\`px\`, \`%\`, \`rem\`, \`em\`, \`vw\`, etc.) |
 | \`height\` | Player height as pixel number (e.g. \`360\`) or CSS length (\`px\`, \`%\`, \`rem\`, \`em\`, \`vh\`, etc.) |
+| \`align\` | Horizontal alignment: \`left\`, \`center\` or \`right\`; defaults to \`center\` and takes effect with \`width\` |
 | \`start\` | Start offset in seconds (\`42s\` or \`42\`); renders a \`0:42\` chip that seeks and plays on click |
 
 \`\`\`video
-src=/samples/v5md-simple.mp4 poster=/samples/v5md-simple.poster.jpg title="v5md handbook · feature demo" width=640 height=360
+src=/samples/v5md-simple.mp4 poster=/samples/v5md-simple.poster.jpg title="v5md handbook · feature demo" width=640 height=360 align=center
 \`\`\`
 
 > \`poster\` only decides the frame shown before playback; pressing play switches to the real mp4. The address is a direct link and the fence syntax stays the same.

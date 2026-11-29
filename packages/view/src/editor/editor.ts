@@ -55,12 +55,14 @@ import { runShortcut, type KeymapHost } from './keymap.js'
 import { PluginHost } from './plugins.js'
 import {
   PluginRegistry,
+  type ResolveAssetUrl,
   type V5mdCommandContext,
   type V5mdPlugin,
   type V5mdPluginHandle,
   type V5mdPluginState,
 } from '../plugin.js'
 import { renderDocument } from './render.js'
+import { ScrollGuard } from './scroll.js'
 import { applyChrome, clearFindHighlight, domPointToOffset, offsetToDomPoint, paintFindHighlight } from './selection.js'
 import { ViewportManager, type ViewportMetrics } from './viewport.js'
 import { copyRichText, toWechatHtml, type WechatHtmlOptions } from '../convert/wechat.js'
@@ -128,6 +130,8 @@ export interface EditorOptions {
   onSelectionStateChange?: (state: SelectionToolbarState) => void
   /** Fires when visualViewport / soft-keyboard metrics change. */
   onViewportChange?: (metrics: ViewportMetrics) => void
+  /** Synchronously resolves relative or host-managed media/image URLs before rendering DOM elements. */
+  resolveAssetUrl?: ResolveAssetUrl
   plugins?: V5mdPlugin[]
 }
 
@@ -173,6 +177,7 @@ export class Editor {
   private mobileContextBar: HTMLElement | null = null
   private mobileContextDismissed = false
   private readonly viewport: ViewportManager
+  private readonly scrollGuard: ScrollGuard
   private lastSelectionStateJson = ''
 
   constructor(options: EditorOptions) {
@@ -199,6 +204,7 @@ export class Editor {
         if (this.slash?.isOpen()) this.updateSlash()
       },
     })
+    this.scrollGuard = new ScrollGuard(() => this.surface())
     this.pluginRegistry = new PluginRegistry(BUILTIN_COMMAND_IDS, BUILTIN_TOOLBAR_IDS)
     this.plugins = new PluginHost(this.pluginRegistry, {
       context: () => this.createCommandContext(),
@@ -281,7 +287,7 @@ export class Editor {
     this.mountChrome()
     this.syncStickyChrome()
     for (const registration of this.pluginRegistry.list()) this.plugins.activate(registration)
-    this.render()
+    this.render({ preserveScroll: false })
     this.listen()
   }
 
@@ -384,7 +390,7 @@ export class Editor {
     this.state = { doc: next.doc, selection: { anchor: offset, head: offset }, history: next.history }
     this.hideSlash()
     this.blockChrome.hide()
-    this.render()
+    this.render({ preserveScroll: false })
   }
 
   focus(): void {
@@ -400,7 +406,7 @@ export class Editor {
     this.focused = true
     this.rendering = true
     this.focusSurface()
-    this.render()
+    this.render({ preserveScroll: false })
     this.scrollSelectionIntoView()
   }
 
@@ -588,6 +594,7 @@ export class Editor {
     this.blockHost.destroyAll()
     this.toolbarHost.destroy()
     this.viewport.destroy()
+    this.scrollGuard.destroy()
     this.abort.abort()
     this.hideSlash()
     this.hideLinkPopover()
@@ -949,7 +956,7 @@ export class Editor {
   }
 
   private focusSurface(): void {
-    this.surface().focus()
+    this.surface().focus({ preventScroll: true })
   }
 
   private syncSurface(): void {
@@ -1054,7 +1061,7 @@ export class Editor {
     const changed = next.doc !== this.state.doc
     this.state = next
     this.focused = true
-    this.render()
+    this.render({ preserveScroll: false })
     this.scrollSelectionIntoView()
     this.paintFindHit()
     if (changed) this.options.onChange?.(this.state.doc)
@@ -1077,10 +1084,13 @@ export class Editor {
     clearFindHighlight()
   }
 
-  private render(): void {
+  private render(options: { preserveScroll?: boolean } = {}): void {
     this.rendering = true
+    let scrollSnapshot: ReturnType<ScrollGuard['capture']> = null
+    let restored = false
     try {
       this.prepare()
+      scrollSnapshot = this.scrollGuard.capture(options.preserveScroll !== false)
       const active = document.activeElement === this.surface()
       const chromeFocused = this.isChromeTarget(document.activeElement)
       renderDocument(
@@ -1096,6 +1106,7 @@ export class Editor {
           editable: this.editable,
           blocks: this.blockHost,
           messages: this.messages,
+          resolveAssetUrl: this.options.resolveAssetUrl,
         },
         parse(this.state.doc),
       )
@@ -1113,7 +1124,10 @@ export class Editor {
       if (active) this.focusSurface()
       // Restoring the model selection into the surface steals focus from the find bar / toolbar.
       if (!chromeFocused) this.restoreSelection()
+      this.scrollGuard.restore(scrollSnapshot)
+      restored = true
     } finally {
+      if (!restored && scrollSnapshot) this.scrollGuard.release()
       this.rendering = false
     }
   }
@@ -1148,6 +1162,7 @@ export class Editor {
   }
 
   private scrollSelectionIntoView(): void {
+    this.scrollGuard.release()
     const scroll = () => {
       const point = offsetToDomPoint(this.element, this.state.selection.head)
       const node = point?.node

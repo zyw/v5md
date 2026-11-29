@@ -65,6 +65,21 @@ describe('@v5md/plugin-video', () => {
     expect(parseVideoBlock('{bad json')).toMatchObject({ reason: 'missing-src' })
   })
 
+  it('parses align with center as default and applies it to the preview', () => {
+    expect(parseVideoBlock('clip.mp4').align).toBe('center')
+    expect(parseVideoBlock('src=clip.mp4 align=left').align).toBe('left')
+    expect(parseVideoBlock('src=clip.mp4 align=RIGHT').align).toBe('right')
+    expect(parseVideoBlock('src=clip.mp4 align=bogus').align).toBe('center')
+    expect(parseVideoBlock('{"src":"clip.mp4","align":"right"}').align).toBe('right')
+    expect(serializeVideoBlock('clip.mp4', { align: 'right' })).toBe('src=clip.mp4 align=right')
+    expect(serializeVideoBlock('clip.mp4', { align: 'center' })).toBe('src=clip.mp4')
+    const { element, editor } = mount(fence('video', 'src=clip.mp4 width=640 align=left'))
+    expect(element.querySelector<HTMLElement>('.v5-video-preview')?.dataset.align).toBe('left')
+    editor.setMarkdown(fence('video', 'src=clip.mp4 width=640'))
+    expect(element.querySelector<HTMLElement>('.v5-video-preview')?.dataset.align).toBe('center')
+    editor.destroy()
+  })
+
   it('round-trips through serializeVideoBlock', () => {
     const source = serializeVideoBlock('clip.mp4', { poster: 'cover one.png', title: '演示', start: 12.4 })
     expect(source).toBe('src=clip.mp4 poster="cover one.png" title=演示 start=12s')
@@ -98,6 +113,57 @@ describe('@v5md/plugin-video', () => {
     expect(cover).not.toBeNull()
     expect(cover?.querySelector('.v5-video-reason')?.textContent).toContain('mp4')
     expect(cover?.querySelector('.v5-video-url')?.textContent).toBe('https://www.bilibili.com/video/BV1xx411c7mD')
+    editor.destroy()
+  })
+
+  it('resolves video, audio, and poster URLs synchronously via Editor resolveAssetUrl', () => {
+    const element = document.createElement('div')
+    document.body.append(element)
+    const map: Record<string, string> = {
+      'media/clip.mp4': 'blob:https://app.local/clip-1',
+      'media/cover.jpg': 'blob:https://app.local/cover-1',
+      'media/voice.mp3': 'blob:https://app.local/voice-1',
+    }
+    const calls: Array<{ url: string; kind: string }> = []
+    const editor = new Editor({
+      element,
+      value:
+        fence('video', 'src=media/clip.mp4 poster=media/cover.jpg') +
+        '\n' +
+        fence('audio', 'media/voice.mp3') +
+        '\n' +
+        fence('video', 'src=https://www.bilibili.com/video/BV1xx411c7mD poster=media/cover.jpg'),
+      outline: false,
+      toolbar: false,
+      plugins: [createVideoPlugin()],
+      resolveAssetUrl: (url, kind) => {
+        calls.push({ url, kind })
+        return map[url]
+      },
+    })
+
+    const video = element.querySelector<HTMLVideoElement>('.v5-video-preview > video')
+    expect(video?.getAttribute('poster')).toBe('blob:https://app.local/cover-1')
+    expect(video?.querySelector('source')?.getAttribute('src')).toBe('blob:https://app.local/clip-1')
+    expect(video?.querySelector('source')?.getAttribute('type')).toBe('video/mp4')
+
+    const audio = element.querySelector<HTMLAudioElement>('.v5-video-preview > audio')
+    expect(audio?.querySelector('source')?.getAttribute('src')).toBe('blob:https://app.local/voice-1')
+    expect(audio?.querySelector('source')?.getAttribute('type')).toBe('audio/mpeg')
+
+    const coverPoster = element.querySelector<HTMLImageElement>('.v5-video-cover .v5-video-poster')
+    expect(coverPoster?.getAttribute('src')).toBe('blob:https://app.local/cover-1')
+
+    expect(calls).toContainEqual({ url: 'media/clip.mp4', kind: 'video' })
+    expect(calls).toContainEqual({ url: 'media/cover.jpg', kind: 'image' })
+    expect(calls).toContainEqual({ url: 'media/voice.mp3', kind: 'audio' })
+
+    // Updating metadata keeps the same player instance without recreating it.
+    editor.setMarkdown(fence('video', 'src=media/clip.mp4 poster=media/cover.jpg title=Updated'))
+    expect(element.querySelectorAll('video')).toHaveLength(1)
+    expect(element.querySelector('video source')?.getAttribute('src')).toBe('blob:https://app.local/clip-1')
+    expect(element.querySelector('video')?.getAttribute('aria-label')).toBe('Updated')
+
     editor.destroy()
   })
 

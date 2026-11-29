@@ -48,13 +48,13 @@ https://cdn.example.com/clip.mp4
 
 ````md
 ```video
-src=https://cdn.example.com/clip.mp4 poster=cover.jpg title="发布会回放" width=640px height=360px start=42s
+src=https://cdn.example.com/clip.mp4 poster=cover.jpg title="发布会回放" width=640px height=360px align=center start=42s
 ```
 ````
 
 ````md
 ```video
-{"src":"https://cdn.example.com/clip.mp4","poster":"cover.jpg","title":"发布会回放","width":640,"height":360,"start":42}
+{"src":"https://cdn.example.com/clip.mp4","poster":"cover.jpg","title":"发布会回放","width":640,"height":360,"align":"center","start":42}
 ```
 ````
 
@@ -65,6 +65,7 @@ src=https://cdn.example.com/clip.mp4 poster=cover.jpg title="发布会回放" wi
 | `title` | 标题，显示在播放器下方，同时作为 `aria-label` |
 | `width` | 播放器宽度，支持纯数字像素（如 `640`）或带单位（`px` / `%` / `rem` / `em` / `vw` 等，如 `80%`） |
 | `height` | 播放器高度，支持纯数字像素（如 `360`）或带单位（`px` / `%` / `rem` / `em` / `vh` 等） |
+| `align` | 播放器水平对齐：`left` / `center` / `right`，默认 `center`；配合 `width` 生效 |
 | `start` | 起始秒数，写 `42s` 或 `42`；播放器上会出现 `0:42` 角标，点一下从该处播放 |
 
 ` ```audio ` 围栏用同一套写法，渲染成 `<audio>`；`audio` 围栏里也可以放视频地址，播放器会按标签决定。

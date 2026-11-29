@@ -48,13 +48,13 @@ https://cdn.example.com/clip.mp4
 
 ````md
 ```video
-src=https://cdn.example.com/clip.mp4 poster=cover.jpg title="Keynote replay" width=640px height=360px start=42s
+src=https://cdn.example.com/clip.mp4 poster=cover.jpg title="Keynote replay" width=640px height=360px align=center start=42s
 ```
 ````
 
 ````md
 ```video
-{"src":"https://cdn.example.com/clip.mp4","poster":"cover.jpg","title":"Keynote replay","width":640,"height":360,"start":42}
+{"src":"https://cdn.example.com/clip.mp4","poster":"cover.jpg","title":"Keynote replay","width":640,"height":360,"align":"center","start":42}
 ```
 ````
 
@@ -65,6 +65,7 @@ src=https://cdn.example.com/clip.mp4 poster=cover.jpg title="Keynote replay" wid
 | `title` | Caption displayed below the player and used as `aria-label` |
 | `width` | Player width as pixel number (e.g. `640`) or CSS length (`px`, `%`, `rem`, `em`, `vw`, etc.) |
 | `height` | Player height as pixel number (e.g. `360`) or CSS length (`px`, `%`, `rem`, `em`, `vh`, etc.) |
+| `align` | Horizontal alignment: `left`, `center` or `right`; defaults to `center` and takes effect with `width` |
 | `start` | Start offset in seconds (`42s` or `42`); renders a `0:42` chip that seeks and plays on click |
 
 ` ```audio ` fences use the exact same syntax and render as `<audio>`.

@@ -43,6 +43,8 @@ export interface VideoBlock {
   src: string
   poster?: string
   title?: string
+  /** Horizontal alignment of the caption; defaults to `center`. */
+  titleAlign: VideoAlign
   /** Normalized CSS width (e.g. `640px`, `80%`). */
   width?: string
   /** Normalized CSS height (e.g. `360px`, `24rem`). */
@@ -60,6 +62,8 @@ export interface VideoBlock {
 export interface VideoBlockOptions {
   poster?: string
   title?: string
+  /** Caption alignment: `left` | `center` | `right`; defaults to `center`. */
+  titleAlign?: VideoAlign
   /** Width in pixels or CSS length (`640`, `'640px'`, `'80%'`). */
   width?: number | string
   /** Height in pixels or CSS length (`360`, `'360px'`, `'24rem'`). */
@@ -266,6 +270,7 @@ export function parseVideoBlock(source: string, kind: VideoKind = 'video'): Vide
     extra: {
       poster?: string
       title?: string
+      titleAlign?: unknown
       width?: unknown
       height?: unknown
       align?: unknown
@@ -278,6 +283,7 @@ export function parseVideoBlock(source: string, kind: VideoKind = 'video'): Vide
       src: src.trim(),
       poster: rawPoster && isSafePosterUrl(rawPoster) ? rawPoster : undefined,
       title: extra.title?.trim() || undefined,
+      titleAlign: alignOf(extra.titleAlign),
       width: dimensionOf(extra.width),
       height: dimensionOf(extra.height),
       align: alignOf(extra.align),
@@ -307,6 +313,7 @@ export function parseVideoBlock(source: string, kind: VideoKind = 'video'): Vide
     return settle(text('src') ?? '', {
       poster: text('poster'),
       title: text('title'),
+      titleAlign: record.titleAlign ?? record['title-align'],
       width: record.width,
       height: record.height,
       align: record.align,
@@ -326,6 +333,7 @@ export function parseVideoBlock(source: string, kind: VideoKind = 'video'): Vide
     return settle(attribute(body, 'src') ?? '', {
       poster: attribute(body, 'poster'),
       title: attribute(body, 'title'),
+      titleAlign: attribute(body, 'titleAlign') ?? attribute(body, 'title-align'),
       width: attribute(body, 'width'),
       height: attribute(body, 'height'),
       align: attribute(body, 'align'),
@@ -342,6 +350,8 @@ export function serializeVideoBlock(src: string, options: VideoBlockOptions = {}
   const parts = [`src=${quote(src.trim())}`]
   if (options.poster?.trim()) parts.push(`poster=${quote(options.poster.trim())}`)
   if (options.title?.trim()) parts.push(`title=${quote(options.title.trim())}`)
+  const titleAlign = options.titleAlign ? alignOf(options.titleAlign) : undefined
+  if (titleAlign && titleAlign !== 'center') parts.push(`titleAlign=${titleAlign}`)
   const width = dimensionOf(options.width)
   const height = dimensionOf(options.height)
   if (width) parts.push(`width=${width}`)
@@ -559,10 +569,12 @@ function syncCaption(preview: HTMLElement, block: VideoBlock): void {
   }
   if (existing) {
     existing.textContent = block.title
+    existing.dataset.align = block.titleAlign
     return
   }
   const caption = document.createElement('p')
   caption.className = 'v5-video-caption'
+  caption.dataset.align = block.titleAlign
   caption.textContent = block.title
   playerOf(preview)?.after(caption)
 }
@@ -725,12 +737,15 @@ function picked(value: unknown): VideoBlockOptions {
     const val = record[key]
     return typeof val === 'number' || typeof val === 'string' ? val : undefined
   }
+  const alignValue = (val: unknown): VideoAlign | undefined =>
+    val === 'left' || val === 'center' || val === 'right' ? val : undefined
   return {
     poster: typeof record.poster === 'string' ? record.poster : undefined,
     title: typeof record.title === 'string' ? record.title : undefined,
+    titleAlign: alignValue(record.titleAlign ?? record['title-align']),
     width: dimension('width'),
     height: dimension('height'),
-    align: record.align === 'left' || record.align === 'center' || record.align === 'right' ? record.align : undefined,
+    align: alignValue(record.align),
     start: typeof record.start === 'number' ? record.start : undefined,
     audio: record.audio === true,
   }

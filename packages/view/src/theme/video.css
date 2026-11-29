@@ -38,6 +38,19 @@
   color: var(--v5-fg-muted);
   font-size: 0.88em;
   line-height: 1.5;
+  text-align: center;
+}
+
+.v5md .v5-doc .v5-video-caption[data-align='left'] {
+  text-align: left;
+}
+
+.v5md .v5-doc .v5-video-caption[data-align='center'] {
+  text-align: center;
+}
+
+.v5md .v5-doc .v5-video-caption[data-align='right'] {
+  text-align: right;
 }
 
 /* Start-time chip mirrors the Markdown `start=` option; pressing it seeks and plays. */

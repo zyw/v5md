@@ -96,7 +96,7 @@ npm install @v5md/plugin-typography @v5md/plugin-export @v5md/plugin-mermaid @v5
 | [`@v5md/vue`](https://www.npmjs.com/package/@v5md/vue) | Vue 3 apps. Peer dependency: `vue@^3.4` |
 | [`@v5md/react`](https://www.npmjs.com/package/@v5md/react) | React apps. Peer dependencies: `react`, `react-dom` 18 or 19 |
 | [`@v5md/view`](https://www.npmjs.com/package/@v5md/view) | Direct `new Editor()`. Framework packages depend on it; you usually do not declare it again |
-| [`@v5md/bridge`](packages/bridge/README.en.md) | Embed inside mobile App WebViews (iOS / Android / Flutter / RN / UniApp / Capacitor) |
+| [`@v5md/bridge`](packages/bridge/README.en.md) | Embed inside mobile App WebViews (iOS / Android / HarmonyOS / Flutter / RN / UniApp / Capacitor) |
 | [`@v5md/core`](https://www.npmjs.com/package/@v5md/core) | `parse`, outline, or edit state only—no editor instance |
 | [`@v5md/plugin-typography`](https://www.npmjs.com/package/@v5md/plugin-typography) | Adjust body font size |
 | [`@v5md/plugin-export`](https://www.npmjs.com/package/@v5md/plugin-export) | Export Markdown, HTML, PDF, or images |
@@ -429,12 +429,12 @@ bridge.getEditor().use(
 )
 ```
 
-`mountBridge()` defaults to Mode B (`layout: 'mobile'`, `toolbar: false`, `toolbarPlacement: 'none'`, `outline: false`) and auto-detects **React Native**, **Flutter**, **UniApp**, **Capacitor**, **iOS `WKWebView`**, **Android `WebView`**, and **iframe** channels:
+`mountBridge()` defaults to Mode B (`layout: 'mobile'`, `toolbar: false`, `toolbarPlacement: 'none'`, `outline: false`) and auto-detects **React Native**, **Flutter**, **UniApp**, **Capacitor**, **HarmonyOS `ArkWeb`**, **iOS `WKWebView`**, **Android `WebView`**, and **iframe** channels:
 
 - **Native → Web commands**: `editor.init`, `editor.setMarkdown`, `editor.getMarkdown`, `editor.execCommand`, `editor.runTableCommand`, `editor.runBlockCommand`, `editor.resizeImage`, `editor.exportFile`, `editor.undo`, `editor.redo`, `editor.insertImage`, `editor.toggleOutline`, `editor.openFind`, `editor.setTheme`, `editor.setEditable`, `editor.focus`, `editor.blur`, etc.
 - **Web → Native events & requests**: `event.ready`, `event.change`, `event.selectionState`, `event.keyboardChange`, `event.haptic`; and native delegates `native.pickImage`, `native.openLink`, `native.copy`, `native.exportFile`.
 
-See [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) and [`packages/bridge/README.en.md`](packages/bridge/README.en.md) for the full protocol. Full platform integration examples ([iOS](examples/ios/README.en.md) / [Android](examples/android/README.en.md) / [Flutter](examples/flutter/README.en.md) / [React Native](examples/react-native/README.en.md) / [UniApp](examples/uniapp/README.en.md) / [Capacitor](examples/capacitor/README.en.md)) live in [`examples/`](examples/README.en.md); run the interactive mobile demo via [`playground-mobile`](playground-mobile/README.en.md) (`npm run dev:mobile`) or build the pure WebView offline host (`dist/embed.html`) via `npm run build:mobile`.
+See [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) and [`packages/bridge/README.en.md`](packages/bridge/README.en.md) for the full protocol. Full platform integration examples ([iOS](examples/ios/README.en.md) / [Android](examples/android/README.en.md) / [HarmonyOS](examples/harmonyos/README.en.md) / [Flutter](examples/flutter/README.en.md) / [React Native](examples/react-native/README.en.md) / [UniApp](examples/uniapp/README.en.md) / [Capacitor](examples/capacitor/README.en.md)) live in [`examples/`](examples/README.en.md); run the interactive mobile demo via [`playground-mobile`](playground-mobile/README.en.md) (`npm run dev:mobile`) or build the pure WebView offline host (`dist/embed.html`) via `npm run build:mobile`.
 
 ## Plugins
 

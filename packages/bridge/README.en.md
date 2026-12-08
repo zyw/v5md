@@ -25,4 +25,4 @@ const bridge = mountBridge({
 })
 ```
 
-See [`docs/mobile-app-embedding.md`](../../docs/mobile-app-embedding.md) and [`examples/README.en.md`](../../examples/README.en.md) for the full protocol and integration examples for iOS / Android / Flutter / React Native / UniApp / Capacitor.
+See [`docs/mobile-app-embedding.md`](../../docs/mobile-app-embedding.md) and [`examples/README.en.md`](../../examples/README.en.md) for the full protocol and integration examples for iOS / Android / HarmonyOS / Flutter / React Native / UniApp / Capacitor.

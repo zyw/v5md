@@ -5,6 +5,7 @@ dist
 .vite
 examples/ios/Resources/v5md
 examples/android/app/src/main/assets/v5md
+examples/harmonyos/entry/src/main/resources/rawfile/v5md
 examples/flutter/assets/v5md
 examples/react-native/assets/v5md
 examples/uniapp/hybrid/html/v5md

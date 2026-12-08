@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "v5md Markdown Editor HarmonyOS Example"
+    },
+    {
+      "name": "entry_ability_desc",
+      "value": "v5md Editor"
+    },
+    {
+      "name": "entry_ability_label",
+      "value": "v5md"
+    }
+  ]
+}

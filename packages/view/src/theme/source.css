@@ -35,11 +35,13 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(var(--v5-source-gutter) - 0.85em);
+  box-sizing: border-box;
+  width: var(--v5-source-gutter);
   padding-right: 0.85em;
   color: var(--v5-source-number);
   font-variant-numeric: tabular-nums;
   text-align: right;
+  white-space: nowrap;
   user-select: none;
   -webkit-user-select: none;
 }

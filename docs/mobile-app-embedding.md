@@ -19,7 +19,7 @@ const bridge = mountBridge({
 ```
 
 `mountBridge()` 会自动探测以下运行环境（按优先级）：
-`react-native` → `flutter` → `uniapp` → `capacitor` → `ios` (`WKWebView`) → `android` (`WebView`) → `iframe`。
+`react-native` → `flutter` → `uniapp` → `capacitor` → `harmonyos` (`ArkWeb`) → `ios` (`WKWebView`) → `android` (`WebView`) → `iframe`。
 
 ## 通信协议（`v: 1`）
 
@@ -134,6 +134,69 @@ webView.settings.domStorageEnabled = true
 webView.addJavascriptInterface(V5mdJsBridge(webView), "V5mdAndroid")
 ```
 
+### HarmonyOS（ArkTS + ArkUI + `ArkWeb`）
+
+```ts
+import { webview } from '@kit.ArkWeb'
+
+class V5mdHarmonyBridge {
+  private controller: webview.WebviewController
+
+  constructor(controller: webview.WebviewController) {
+    this.controller = controller
+  }
+
+  postMessage(raw: string): void {
+    const msg = JSON.parse(raw) as Record<string, unknown>
+    if (msg.kind === 'event' && msg.event === 'event.selectionState') {
+      // 更新 ArkUI 底部原生工具条的激活态、禁用态与上下文模式（正文 / 表格 / 图片）
+    } else if (msg.kind === 'request' && typeof msg.id === 'string') {
+      if (msg.method === 'native.pickImage') {
+        // 调用 @kit.MediaLibraryKit (photoAccessHelper.PhotoViewPicker) 选图后回传：
+        this.sendResponse(msg.id, { url: uploadedUrl, alt: 'photo' })
+      } else if (msg.method === 'native.openLink') {
+        // 通过 UIAbilityContext.openLink 打开外链
+        this.sendResponse(msg.id, { ok: true })
+      }
+    }
+  }
+
+  sendResponse(id: string, result: Record<string, unknown>): void {
+    const payload = JSON.stringify({ v: 1, kind: 'response', id, ok: true, result })
+    this.controller.runJavaScript(`window.__v5mdBridgeReceive(${payload})`)
+  }
+}
+
+// 在 ArkUI 组件中挂载 ArkWeb 并注入 V5mdHarmony
+Web({ src: 'https://v5md.local/embed.html', controller: this.controller })
+  .javaScriptAccess(true)
+  .domStorageAccess(true)
+  .javaScriptProxy({
+    object: this.bridge,
+    name: 'V5mdHarmony',
+    methodList: ['postMessage'],
+    controller: this.controller,
+  })
+  .onInterceptRequest((event) => {
+    // 拦截 https://v5md.local/*，从 rawfile/v5md/ 读取并返回对应 MIME Type，避免 ES Module 跨域限制
+    return this.handleLocalAsset(event.request.getRequestUrl())
+  })
+
+// 原生工具条点击 -> 调用 Web
+const execV5Command = (command: string) => {
+  const payload = JSON.stringify({
+    v: 1,
+    kind: 'request',
+    id: `oh-${Date.now()}`,
+    method: 'editor.execCommand',
+    params: { command },
+  })
+  this.controller.runJavaScript(`window.__v5mdBridgeReceive(${payload})`)
+}
+```
+
+> 建议：在 `EntryAbility` 或页面中通过 `window.setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE)` 开启软键盘避让，使 ArkUI 底部原生工具条紧贴软键盘上方；离线包 `embed.html` 置于 `entry/src/main/resources/rawfile/v5md/` 并通过 `onInterceptRequest` 映射到虚拟 HTTPS 源加载。
+
 ### Flutter（`webview_flutter`）
 
 ```dart
@@ -203,11 +266,12 @@ bridge.getEditor().use(
 
 2. **纯 WebView 离线宿主入口（`embed.html`）与各平台完整示例**：
 
-执行 `npm run build:mobile` 后，会在 `playground-mobile/dist/` 生成基于相对路径（`base: './'`）的纯 WebView 离线包 `embed.html`（无手机演示外框，自带 `@v5md/bridge` 与全套插件），可直接拷贝到 iOS Bundle、Android `assets/`、Flutter assets 或 UniApp `hybrid/html/` 中通过本地文件协议加载。可通过 URL 查询参数预置初始主题与语言，如 `embed.html?theme=nord&locale=zh-CN`。
+执行 `npm run build:mobile` 后，会在 `playground-mobile/dist/` 生成基于相对路径（`base: './'`）的纯 WebView 离线包 `embed.html`（无手机演示外框，自带 `@v5md/bridge` 与全套插件），可直接拷贝到 iOS Bundle、Android `assets/`、HarmonyOS `rawfile/`、Flutter assets 或 UniApp `hybrid/html/` 中通过本地文件协议或虚拟源加载。可通过 URL 查询参数预置初始主题与语言，如 `embed.html?theme=nord&locale=zh-CN`。
 
 完整可集成示例工程（含原生工具条、相册选图、外链打开、剪贴板、系统分享与资源同步脚本）见 [`examples/`](../examples/README.md)：
 - [iOS（Swift + SwiftUI + `WKWebView`）](../examples/ios/README.md)
 - [Android（Kotlin + Jetpack Compose + `WebView`）](../examples/android/README.md)
+- [HarmonyOS（ArkTS + ArkUI + `ArkWeb`）](../examples/harmonyos/README.md)
 - [Flutter（Dart + `webview_flutter`）](../examples/flutter/README.md)
 - [React Native（TypeScript + `react-native-webview`）](../examples/react-native/README.md)
 - [UniApp（Vue 3 + `<web-view>`）](../examples/uniapp/README.md)

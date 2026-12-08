@@ -11,6 +11,8 @@ export interface TransportOptions {
   iosHandler?: string
   /** Android `@JavascriptInterface` global name. Defaults to `'V5mdAndroid'`. */
   androidInterface?: string
+  /** HarmonyOS `ArkWeb` `javaScriptProxy` global name. Defaults to `'V5mdHarmony'`. */
+  harmonyInterface?: string
   /** Flutter JavaScriptChannel global name. Defaults to `'V5mdFlutter'`. */
   flutterChannel?: string
   /** `window.parent.postMessage` targetOrigin. Defaults to `'*'`. */
@@ -30,6 +32,7 @@ interface BridgeGlobals {
 
 const DEFAULT_IOS_HANDLER = 'v5md'
 const DEFAULT_ANDROID_INTERFACE = 'V5mdAndroid'
+const DEFAULT_HARMONY_INTERFACE = 'V5mdHarmony'
 const DEFAULT_FLUTTER_CHANNEL = 'V5mdFlutter'
 
 function globalsOf(win: Window): BridgeGlobals & Record<string, unknown> {
@@ -37,6 +40,13 @@ function globalsOf(win: Window): BridgeGlobals & Record<string, unknown> {
 }
 
 function getAndroidChannel(win: Window, interfaceName: string): { postMessage?: (data: string) => void } | undefined {
+  const candidate = globalsOf(win)[interfaceName]
+  if (!candidate || typeof candidate !== 'object') return undefined
+  const postMessage = (candidate as { postMessage?: unknown }).postMessage
+  return typeof postMessage === 'function' ? (candidate as { postMessage: (data: string) => void }) : undefined
+}
+
+function getHarmonyChannel(win: Window, interfaceName: string): { postMessage?: (data: string) => void } | undefined {
   const candidate = globalsOf(win)[interfaceName]
   if (!candidate || typeof candidate !== 'object') return undefined
   const postMessage = (candidate as { postMessage?: unknown }).postMessage
@@ -58,6 +68,7 @@ export function detectPlatform(
   const g = globalsOf(win)
   const iosHandler = options.iosHandler ?? DEFAULT_IOS_HANDLER
   const androidInterface = options.androidInterface ?? DEFAULT_ANDROID_INTERFACE
+  const harmonyInterface = options.harmonyInterface ?? DEFAULT_HARMONY_INTERFACE
   const flutterChannel = options.flutterChannel ?? DEFAULT_FLUTTER_CHANNEL
 
   if (typeof g.ReactNativeWebView?.postMessage === 'function') return 'react-native'
@@ -68,6 +79,7 @@ export function detectPlatform(
   if (typeof g.Capacitor?.isNativePlatform === 'function' && g.Capacitor.isNativePlatform()) {
     return 'capacitor'
   }
+  if (getHarmonyChannel(win, harmonyInterface)) return 'harmonyos'
   if (typeof g.webkit?.messageHandlers?.[iosHandler]?.postMessage === 'function') return 'ios'
   if (getAndroidChannel(win, androidInterface)) return 'android'
   return 'iframe'
@@ -77,6 +89,7 @@ export function createAutoTransport(options: TransportOptions = {}): BridgeTrans
   const win = options.win ?? (typeof window !== 'undefined' ? window : undefined)
   const iosHandler = options.iosHandler ?? DEFAULT_IOS_HANDLER
   const androidInterface = options.androidInterface ?? DEFAULT_ANDROID_INTERFACE
+  const harmonyInterface = options.harmonyInterface ?? DEFAULT_HARMONY_INTERFACE
   const flutterChannel = options.flutterChannel ?? DEFAULT_FLUTTER_CHANNEL
   const targetOrigin = options.targetOrigin ?? '*'
   const platform = detectPlatform(win, options)
@@ -101,6 +114,10 @@ export function createAutoTransport(options: TransportOptions = {}): BridgeTrans
     }
     if (platform === 'uniapp') {
       g.uni?.postMessage?.({ data: message })
+      return
+    }
+    if (platform === 'harmonyos') {
+      getHarmonyChannel(win, harmonyInterface)?.postMessage?.(serialized)
       return
     }
     if (platform === 'ios') {

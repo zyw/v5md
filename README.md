@@ -96,7 +96,7 @@ npm install @v5md/plugin-typography @v5md/plugin-export @v5md/plugin-mermaid @v5
 | [`@v5md/vue`](https://www.npmjs.com/package/@v5md/vue) | Vue 3 项目。peer dependency 是 `vue@^3.4` |
 | [`@v5md/react`](https://www.npmjs.com/package/@v5md/react) | React 项目。peer dependency 是 `react`、`react-dom` 18 或 19 |
 | [`@v5md/view`](https://www.npmjs.com/package/@v5md/view) | 直接 `new Editor()`。框架包依赖它，一般不用再单独声明 |
-| [`@v5md/bridge`](packages/bridge/README.md) | 嵌进移动端 App WebView（iOS / Android / Flutter / RN / UniApp / Capacitor） |
+| [`@v5md/bridge`](packages/bridge/README.md) | 嵌进移动端 App WebView（iOS / Android / HarmonyOS / Flutter / RN / UniApp / Capacitor） |
 | [`@v5md/core`](https://www.npmjs.com/package/@v5md/core) | 只要 `parse`、大纲或编辑状态，不创建编辑器 |
 | [`@v5md/plugin-typography`](https://www.npmjs.com/package/@v5md/plugin-typography) | 要改正文字号 |
 | [`@v5md/plugin-export`](https://www.npmjs.com/package/@v5md/plugin-export) | 要导出 Markdown、HTML、PDF 或图片 |
@@ -429,12 +429,12 @@ bridge.getEditor().use(
 )
 ```
 
-`mountBridge()` 默认以模式 B 挂载（`layout: 'mobile'`、`toolbar: false`、`toolbarPlacement: 'none'`、`outline: false`），并自动探测 **React Native**、**Flutter**、**UniApp**、**Capacitor**、**iOS `WKWebView`**、**Android `WebView`** 与 **iframe** 通信通道：
+`mountBridge()` 默认以模式 B 挂载（`layout: 'mobile'`、`toolbar: false`、`toolbarPlacement: 'none'`、`outline: false`），并自动探测 **React Native**、**Flutter**、**UniApp**、**Capacitor**、**HarmonyOS `ArkWeb`**、**iOS `WKWebView`**、**Android `WebView`** 与 **iframe** 通信通道：
 
 - **Native → Web 指令**：`editor.init`、`editor.setMarkdown`、`editor.getMarkdown`、`editor.execCommand`、`editor.runTableCommand`、`editor.runBlockCommand`、`editor.resizeImage`、`editor.exportFile`、`editor.undo`、`editor.redo`、`editor.insertImage`、`editor.toggleOutline`、`editor.openFind`、`editor.setTheme`、`editor.setEditable`、`editor.focus`、`editor.blur` 等。
 - **Web → Native 事件与请求**：`event.ready`、`event.change`、`event.selectionState`、`event.keyboardChange`、`event.haptic`；以及代理原生能力的 `native.pickImage`、`native.openLink`、`native.copy`、`native.exportFile`。
 
-完整协议与接入指南见 [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) 与 [`packages/bridge/README.md`](packages/bridge/README.md)。各平台（[iOS](examples/ios/README.md) / [Android](examples/android/README.md) / [Flutter](examples/flutter/README.md) / [React Native](examples/react-native/README.md) / [UniApp](examples/uniapp/README.md) / [Capacitor](examples/capacitor/README.md)）完整示例工程见 [`examples/`](examples/README.md)；本地交互演示与离线 WebView 宿主入口（`npm run build:mobile` 产物 `dist/embed.html`）见 [`playground-mobile`](playground-mobile/README.md)（`npm run dev:mobile`）。
+完整协议与接入指南见 [`docs/mobile-app-embedding.md`](docs/mobile-app-embedding.md) 与 [`packages/bridge/README.md`](packages/bridge/README.md)。各平台（[iOS](examples/ios/README.md) / [Android](examples/android/README.md) / [HarmonyOS](examples/harmonyos/README.md) / [Flutter](examples/flutter/README.md) / [React Native](examples/react-native/README.md) / [UniApp](examples/uniapp/README.md) / [Capacitor](examples/capacitor/README.md)）完整示例工程见 [`examples/`](examples/README.md)；本地交互演示与离线 WebView 宿主入口（`npm run build:mobile` 产物 `dist/embed.html`）见 [`playground-mobile`](playground-mobile/README.md)（`npm run dev:mobile`）。
 
 ## 插件
 

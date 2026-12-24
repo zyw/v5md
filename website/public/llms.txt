@@ -1,0 +1,38 @@
+# v5md
+
+> 所见即所得 Markdown 编辑器（WYSIWYG Markdown Editor）。Markdown 字符串是唯一数据源：光标落入块或行内格式时才显形对应源码标记（如 `#`、`**`、代码围栏），移开后只保留排版结果。原生支持 Vue 3、React 18/19 与纯 JS，内置中英双语、11 套主题、6 个官方插件与移动端 WebView 双向桥接。
+
+## 核心特点
+
+- **数据就是 Markdown**：无私有 JSON 或 HTML 模型，`getMarkdown()` 返回标准 Markdown 字符串，可直接入库、走 Git diff 或交给任意 Markdown 渲染器。
+- **标记按需显形**：平时呈现排版结果，光标进入标题、粗体、行内代码、公式或代码块时自动露出对应标记。
+- **中文输入法友好**：组合输入（IME）期间不重绘 DOM，杜绝候选框错位与拼音上屏丢字。
+- **粘贴即转换**：网页、Word、飞书等富文本粘贴时自动转为标准 Markdown；支持一键复制为微信公众号内联样式 HTML。
+- **框架无关**：核心为 `@v5md/view`（纯 TypeScript / ESM），`@v5md/vue` 与 `@v5md/react` 为薄封装。
+- **可插拔生态**：官方提供 6 个按需安装的插件（字号、导出、Mermaid 流程图、Mindmap 思维导图、ECharts 图表、音视频播放器）。
+- **移动端与 App 嵌入**：`@v5md/bridge` 支持 iOS WKWebView、Android WebView、HarmonyOS ArkWeb、Flutter、React Native、UniApp 与 Capacitor。
+
+## 在线示例（Samples）
+
+- [Vue 3 在线示例](/samples/vue/): 集成 `@v5md/vue`、全部 6 个官方插件、11 套主题切换、中英双语切换与导出功能。
+- [React 19 在线示例](/samples/react/): 集成 `@v5md/react`、全部 6 个官方插件、受控 `value`/`onChange` 与大纲/工具条控制。
+
+## 安装与包清单（v0.1.1，MIT 开源）
+
+- `@v5md/vue`: Vue 3 组件（`V5Editor`，支持 `v-model`）
+- `@v5md/react`: React 18/19 组件（`V5Editor`，受控 `value` / `onChange`）
+- `@v5md/view`: 核心编辑器 `Editor` 类与 `@v5md/view/theme.css`（含 11 套主题）
+- `@v5md/core`: 纯解析器与编辑状态机（基于 micromark / mdast，带精确偏移）
+- `@v5md/bridge`: 移动端 App WebView 双向通信桥接
+- `@v5md/plugin-typography`: 正文字号调节插件
+- `@v5md/plugin-export`: 导出 Markdown / HTML / PDF / PNG 图片插件
+- `@v5md/plugin-mermaid`: `mermaid` 流程图渲染插件
+- `@v5md/plugin-mindmap`: `mindmap` Markdown 大纲思维导图插件
+- `@v5md/plugin-echarts`: `echarts` JSON 图表渲染插件
+- `@v5md/plugin-video`: `video` / `audio` 原生音视频围栏块插件
+
+## 完整技术参考
+
+- [完整文档索引（llms-full.txt）](/llms-full.txt): 包含架构说明、完整 API、插件用法、主题列表与常见问题。
+- [GitHub 仓库](https://github.com/zyw/v5md): 源代码、Changelog、移动端示例工程与贡献指南。
+- [npm 主包 @v5md/view](https://www.npmjs.com/package/@v5md/view): npm 发布页。

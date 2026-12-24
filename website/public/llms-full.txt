@@ -1,0 +1,104 @@
+# v5md — Full Technical Reference for AI Search Engines
+
+- **Project Name**: v5md
+- **Version**: 0.1.1
+- **License**: MIT
+- **Module Format**: Pure ESM (`"type": "module"`)
+- **Repository**: https://github.com/zyw/v5md
+- **npm Package**: https://www.npmjs.com/package/@v5md/view
+- **Interactive Samples**:
+  - Vue 3 Playground: https://v5md.dev/samples/vue/
+  - React 19 Playground: https://v5md.dev/samples/react/
+
+## 1. What is v5md?
+
+v5md is a WYSIWYG (What You See Is What You Get) Markdown editor where the **plain Markdown string is the single source of truth**. Every keystroke, paste, toolbar click, or slash command mutates the Markdown string directly, re-parses it via micromark/mdast into an offset-tracked AST, and patches the document view while restoring the caret offset `{ anchor, head }`.
+
+Syntax markers (`#`, `**`, `*`, `` ` ``, code fences, math delimiters) stay hidden during reading and appear only when the caret enters the corresponding block or inline span ("reveal on caret").
+
+## 2. Core Capabilities
+
+- **Markdown Syntax**: Paragraphs, headings H1–H6, bold, italic, underline, strikethrough, `==highlight==`, inline code, links, ordered/unordered/task lists, blockquotes, fenced code blocks with lowlight syntax highlighting, tables with column alignment and row/column toolbar, horizontal rules, resizable images, inline & block math (KaTeX), YAML frontmatter.
+- **Editing Experience**: Undo/redo history, find & replace (case-sensitive, whole word, RegExp, CSS `::highlight()`), full-document source mode with syntax highlighting & line numbers, interactive outline navigation, sticky toolbar/outline, block drag-and-drop & block menu, slash commands (`/`), Chinese/CJK IME composition safety, rich-text paste to Markdown conversion, one-click copy as WeChat Official Account (公众号) inline-styled HTML.
+- **Internationalization**: Built-in `zh-CN` (Simplified Chinese) and `en` (English) locales across toolbar, slash menu, find bar, outline, table bar, block menu, and official plugins.
+
+## 3. Packages (11 ESM Packages)
+
+| Package | Purpose |
+| --- | --- |
+| `@v5md/core` | Pure Markdown parser, offset-mapped AST, outline extractor, edit state machine |
+| `@v5md/view` | Framework-agnostic `Editor` class, built-in chrome (toolbar, outline, find, slash menu), 11 CSS themes |
+| `@v5md/vue` | Thin Vue 3 wrapper (`V5Editor`, `v-model`, peer `vue@^3.4`) |
+| `@v5md/react` | Thin React 18/19 wrapper (`V5Editor`, controlled `value`/`onChange`) |
+| `@v5md/bridge` | Bidirectional WebView bridge for iOS, Android, HarmonyOS, Flutter, React Native, UniApp, Capacitor |
+| `@v5md/plugin-typography` | Dynamic body font size control API (`setFontSize`, `resetFontSize`) |
+| `@v5md/plugin-export` | Export to `.md`, standalone `.html` (with KaTeX/Mermaid SVG & ECharts canvas snapshots), `.png`, and `.pdf` |
+| `@v5md/plugin-mermaid` | Renders `mermaid` fenced code blocks as flowcharts/diagrams |
+| `@v5md/plugin-mindmap` | Renders `mindmap` fenced Markdown outlines as interactive mind maps |
+| `@v5md/plugin-echarts` | Renders `echarts` fenced JSON options as interactive ECharts visualizations |
+| `@v5md/plugin-video` | Native `<video>` / `<audio>` player for `video` / `audio` fenced blocks |
+
+## 4. Quick Start
+
+### Vue 3
+```bash
+npm install vue @v5md/vue
+```
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { V5Editor } from '@v5md/vue'
+import '@v5md/view/theme.css'
+
+const markdown = ref('# 你好，v5md\n')
+</script>
+<template>
+  <V5Editor v-model="markdown" locale="zh-CN" />
+</template>
+```
+
+### React 18 / 19
+```bash
+npm install react react-dom @v5md/react
+```
+```tsx
+import { useState } from 'react'
+import { V5Editor } from '@v5md/react'
+import '@v5md/view/theme.css'
+
+export function App() {
+  const [markdown, setMarkdown] = useState('# Hello v5md\n')
+  return <V5Editor value={markdown} onChange={setMarkdown} locale="zh-CN" />
+}
+```
+
+### Vanilla JS
+```bash
+npm install @v5md/view
+```
+```ts
+import { Editor } from '@v5md/view'
+import '@v5md/view/theme.css'
+
+const editor = new Editor({
+  element: document.querySelector('#editor')!,
+  value: '# Hello v5md\n',
+  locale: 'zh-CN',
+})
+```
+
+## 5. Built-in Themes (11 Themes via `data-theme`)
+
+- Light: `paper` (default serif paper), `github`, `solarized-light`, `catppuccin-latte`, `rose-pine-dawn`
+- Dark: `nord`, `tokyo-night`, `catppuccin`, `one-dark`, `dracula`, `solarized-dark`
+
+## 6. Frequently Asked Questions
+
+- **Q: Does v5md store proprietary JSON or HTML?**
+  A: No. The Markdown string is the sole source of truth. `editor.getMarkdown()` always returns standard Markdown.
+- **Q: Does v5md work well with Chinese IME (拼音/五笔输入法)?**
+  A: Yes. During IME composition, DOM re-rendering is deferred so candidate windows never jump and characters are never dropped.
+- **Q: Can v5md export to WeChat Official Account (微信公众号)?**
+  A: Yes. `editor.copyForWechat()` and `toWechatHtml(markdown)` output inline-styled HTML ready to paste directly into the WeChat editor.
+- **Q: Can v5md be embedded in mobile apps?**
+  A: Yes. `@v5md/view` has adaptive mobile layout with `visualViewport` keyboard avoidance, and `@v5md/bridge` provides a native-toolbar + web-content protocol for iOS, Android, HarmonyOS, Flutter, React Native, UniApp, and Capacitor.

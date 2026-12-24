@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>v5md · React 在线示例 — 所见即所得 Markdown 编辑器</title>
+    <meta
+      name="description"
+      content="v5md React 18/19 在线示例：体验 @v5md/react 受控组件、11 套主题切换、中英双语、Mermaid 流程图、Mindmap 思维导图、ECharts 图表、音视频与多格式导出。"
+    />
+    <meta name="keywords" content="v5md,React Markdown 编辑器,@v5md/react,所见即所得编辑器示例" />
+    <meta name="robots" content="index, follow" />
+    <meta name="applicable-device" content="pc,mobile" />
+    <meta http-equiv="Cache-Control" content="no-transform" />
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+    <link rel="canonical" href="https://v5md.dev/samples/react/" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="v5md LLMs Index" />
+    <meta name="theme-color" content="#0F766E" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <style>
+      .sample-nav {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 40px;
+        padding: 0 16px;
+        background: #f7f6f1;
+        border-bottom: 1px solid rgba(26, 26, 24, 0.12);
+        font: 400 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+        color: #1a1a18;
+      }
+      .sample-nav a {
+        color: inherit;
+        text-decoration: none;
+        padding: 5px 10px;
+        border-radius: 999px;
+      }
+      .sample-nav a:hover {
+        background: rgba(26, 26, 24, 0.06);
+      }
+      .sample-nav-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .sample-nav-tabs a.active {
+        background: #1a1a18;
+        color: #f7f6f1;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="sample-nav" aria-label="示例导航">
+      <a href="/">← v5md 官网</a>
+      <div class="sample-nav-tabs">
+        <a href="/samples/vue/">Vue 示例</a>
+        <a href="/samples/react/" class="active" aria-current="page">React 示例</a>
+      </div>
+    </nav>
+    <div id="root"></div>
+    <script type="module" src="/samples/react/main.tsx"></script>
+  </body>
+</html>

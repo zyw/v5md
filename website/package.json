@@ -1,0 +1,35 @@
+{
+  "name": "v5md-website",
+  "private": true,
+  "version": "0.1.1",
+  "type": "module",
+  "description": "v5md 官方网站 — 所见即所得 Markdown 编辑器（含 Vue 与 React 示例）",
+  "scripts": {
+    "dev": "vite --port 5176",
+    "build": "vite build",
+    "preview": "vite preview --port 4176"
+  },
+  "dependencies": {
+    "@v5md/core": "0.1.1",
+    "@v5md/plugin-echarts": "0.1.1",
+    "@v5md/plugin-export": "0.1.1",
+    "@v5md/plugin-mermaid": "0.1.1",
+    "@v5md/plugin-mindmap": "0.1.1",
+    "@v5md/plugin-typography": "0.1.1",
+    "@v5md/plugin-video": "0.1.1",
+    "@v5md/react": "0.1.1",
+    "@v5md/view": "0.1.1",
+    "@v5md/vue": "0.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

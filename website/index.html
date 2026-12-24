@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="zh-CN" data-reveal>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>v5md — 所见即所得 Markdown 编辑器，数据即源码（支持 Vue 3 / React）</title>
+    <meta
+      name="description"
+      content="v5md 是以标准 Markdown 为唯一数据源的所见即所得编辑器：光标落入时才按需显形 #、** 等源码标记，离开后只保留排版结果。支持 Vue 3、React 18/19 与原生 JS，中文输入法零错位，内置 11 套主题、6 个官方插件、公众号富文本复制与移动端 WebView 桥接。"
+    />
+    <meta
+      name="keywords"
+      content="v5md,Markdown 编辑器,所见即所得 Markdown,WYSIWYG Markdown Editor,Vue Markdown 编辑器,React Markdown 编辑器,Typora 风格编辑器,公众号 Markdown 排版,Mermaid,ECharts,KaTeX,前端富文本编辑器"
+    />
+    <meta name="author" content="v5md" />
+    <meta name="theme-color" content="#f7f6f1" />
+
+    <!-- Google & 通用搜索引擎 SEO -->
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="googlebot" content="index, follow" />
+    <link rel="canonical" href="https://v5md.dev/" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+
+    <!-- 百度搜索引擎 SEO -->
+    <meta name="Baiduspider" content="index, follow" />
+    <meta name="applicable-device" content="pc,mobile" />
+    <meta http-equiv="Cache-Control" content="no-transform" />
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+    <meta name="renderer" content="webkit" />
+    <meta name="force-rendering" content="webkit" />
+    <meta name="baidu-site-verification" content="" />
+
+    <!-- AI 搜索引擎 / LLM 发现（GEO / AIO） -->
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="v5md LLMs Index" />
+    <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="v5md Full Technical Reference" />
+    <meta name="ai-content-declaration" content="original-technical-documentation" />
+
+    <!-- Open Graph / 社交分享 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="v5md" />
+    <meta
+      property="og:title"
+      content="v5md — 所见即所得 Markdown 编辑器，数据即源码"
+    />
+    <meta
+      property="og:description"
+      content="Markdown 字符串是唯一数据源，光标落下标记才显形。原生支持 Vue 3、React 与纯 JS，中文输入法友好，内置 11 套主题与 6 个官方插件。"
+    />
+    <meta property="og:url" content="https://v5md.dev/" />
+    <meta property="og:image" content="https://v5md.dev/og-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="v5md 所见即所得 Markdown 编辑器" />
+    <meta property="og:locale" content="zh_CN" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="v5md — 所见即所得 Markdown 编辑器" />
+    <meta
+      name="twitter:description"
+      content="Markdown 字符串是唯一数据源，标记按需显形。支持 Vue 3、React 18/19、11 套主题、Mermaid / Mindmap / ECharts 插件与移动端桥接。"
+    />
+    <meta name="twitter:image" content="https://v5md.dev/og-social.png" />
+
+    <!-- 图标与 PWA -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- 关键首屏样式内联 + <head> 直连样式表，彻底消除刷新时无样式闪烁（FOUC） -->
+    <style>
+      html {
+        background: #f7f6f1;
+        color: #1a1a18;
+      }
+      html[data-theme="night"] {
+        background: #000;
+        color: #eeebe2;
+      }
+      .is-preparing [data-section] .wrap {
+        visibility: hidden;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/styles/site.css" />
+
+    <!-- 结构化数据（JSON-LD）：面向 Google、百度与 AI 搜索引擎 -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://v5md.dev/#website",
+            "url": "https://v5md.dev/",
+            "name": "v5md",
+            "description": "所见即所得 Markdown 编辑器官方网站，包含 Vue 3 与 React 19 在线示例。",
+            "inLanguage": "zh-CN"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://v5md.dev/#software",
+            "name": "v5md",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web, macOS, Windows, Linux, iOS, Android, HarmonyOS",
+            "softwareVersion": "0.1.1",
+            "license": "https://opensource.org/licenses/MIT",
+            "url": "https://v5md.dev/",
+            "downloadUrl": "https://www.npmjs.com/package/@v5md/view",
+            "codeRepository": "https://github.com/zyw/v5md",
+            "programmingLanguage": ["TypeScript", "JavaScript", "Vue", "React"],
+            "description": "所见即所得 Markdown 编辑器。Markdown 字符串是唯一数据源，光标进入时才按需显形标记，支持 Vue 3、React、原生 JS、中英双语、11 套主题与 6 个官方插件。",
+            "featureList": [
+              "标准 Markdown 单一数据源，无私有 JSON 或 HTML 模型",
+              "光标进入块或行内格式时按需显形源码标记",
+              "中文输入法（IME）组合输入零错位",
+              "支持 Vue 3、React 18/19 与原生 JavaScript",
+              "11 套内置明暗主题与独立 CSS 变量",
+              "官方插件：Mermaid 流程图、Mindmap 思维导图、ECharts 图表、KaTeX 公式、多格式导出、音视频播放",
+              "一键复制为微信公众号内联样式 HTML",
+              "移动端自适应与 App WebView 双向桥接 @v5md/bridge"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "CNY"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://v5md.dev/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "v5md 会生成私有 JSON 或 HTML 格式吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不会。Markdown 字符串是 v5md 的唯一数据源，调用 getMarkdown() 拿到的始终是标准 Markdown 文本，可直接入库、走 Git diff 或交给其他渲染器。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "v5md 支持哪些前端框架？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "v5md 核心 @v5md/view 不依赖框架，官方同时提供 @v5md/vue（Vue 3 v-model）与 @v5md/react（React 18/19 受控组件），以及移动端 App 桥接包 @v5md/bridge。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "v5md 是否支持中文输入法与微信公众号排版复制？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "支持。v5md 在中文输入法组合输入期间不重绘 DOM，避免候选框错位与丢字；并内置 copyForWechat() 与 toWechatHtml()，一键输出公众号可用的内联样式 HTML。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <!-- 首次绘制前同步日夜主题与协同搭建动画准备态 -->
+    <script>
+      (() => {
+        const root = document.documentElement;
+        let theme = null;
+        try {
+          theme = localStorage.getItem("v5md-site-theme");
+        } catch {}
+        root.dataset.theme =
+          theme ||
+          (matchMedia("(prefers-color-scheme: dark)").matches
+            ? "night"
+            : "day");
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.content =
+            root.dataset.theme === "night" ? "#000" : "#f7f6f1";
+        }
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          root.removeAttribute("data-reveal");
+        } else if (root.hasAttribute("data-reveal")) {
+          root.classList.add("is-preparing");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="hatch" aria-hidden="true"></div>
+
+    <!-- 顶部导航栏：包含 Vue / React 两个官方 Samples 入口 -->
+    <header class="bar" data-section>
+      <div class="wrap">
+        <a class="brand" href="#" aria-label="v5md 首页">
+          <img
+            class="brand-mark"
+            src="/v5md-icon.svg"
+            alt=""
+            width="22"
+            height="22"
+            aria-hidden="true"
+          />
+          <span>v5md</span>
+        </a>
+
+        <nav class="nav" aria-label="主导航">
+          <a class="nav-link" href="#architecture">架构</a>
+          <a class="nav-link" href="#features">能力</a>
+          <a class="nav-link" href="#themes">主题</a>
+          <a class="nav-link" href="#install">安装</a>
+          <div class="nav-samples" role="group" aria-label="Samples 示例">
+            <span class="nav-samples-label">Samples</span>
+            <a class="nav-sample-pill" href="/samples/vue/">
+              <i class="nav-sample-dot vue" aria-hidden="true"></i>
+              <span>Vue 示例</span>
+            </a>
+            <a class="nav-sample-pill" href="/samples/react/">
+              <i class="nav-sample-dot react" aria-hidden="true"></i>
+              <span>React 示例</span>
+            </a>
+          </div>
+        </nav>
+
+        <div class="tools">
+          <a
+            class="icon-link"
+            href="https://www.npmjs.com/package/@v5md/view"
+            target="_blank"
+            rel="noopener"
+            aria-label="npm"
+            title="npm: @v5md/view"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+              <path
+                d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323h13.837v13.629h-3.455V8.778h-3.455v10.174H5.13z"
+              ></path>
+            </svg>
+          </a>
+          <a
+            class="icon-link"
+            href="https://github.com/zyw/v5md"
+            target="_blank"
+            rel="noopener"
+            aria-label="GitHub"
+            title="GitHub: zyw/v5md"
+          >
+            <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+              ></path>
+            </svg>
+          </a>
+          <button
+            class="light"
+            type="button"
+            aria-label="切换到夜间"
+            title="切换到夜间"
+            data-night="切换到夜间"
+            data-day="切换到日间"
+          >
+            <svg class="moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
+            </svg>
+            <svg class="sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero 首屏：品牌主张 + 真实可交互的 v5md 编辑器窗口 -->
+      <section class="hero" data-section>
+        <div class="wrap">
+          <div class="hero-copy">
+            <p class="kicker">v5md 0.1.1 · MIT 开源 · ESM</p>
+            <h1>所见即所得，​数据即源码</h1>
+            <p class="lede">
+              v5md 是以标准 Markdown 为唯一数据源的编辑器：光标落下，# 与 ** 才按需显形；移开后只保留排版结果。原生支持 Vue 3、React 与纯 JS，中文输入法零错位，图表与导出按需插拔。
+            </p>
+            <div class="actions">
+              <a class="button button--ink" href="/samples/vue/" data-frame>
+                打开 Vue 示例
+              </a>
+              <a class="button button--line" href="/samples/react/" data-frame>
+                打开 React 示例
+              </a>
+              <a class="button button--line" href="#install" data-frame>
+                快速安装
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-window" data-nosnippet>
+            <img
+              class="splash"
+              src="/v5md-icon.svg"
+              alt=""
+              width="104"
+              height="104"
+              aria-hidden="true"
+            />
+            <div
+              class="app-stage winc-ui"
+              data-frame
+              data-reveal-delay="1300"
+              data-instant
+            >
+              <div class="app-shell">
+                <aside class="app-side" aria-label="示例文档列表">
+                  <div class="app-side-head">
+                    <span class="app-lights" aria-hidden="true">
+                      <i></i><i></i><i></i>
+                    </span>
+                    <span class="app-workspace-badge">
+                      <b>V5</b>
+                      <span>v5md</span>
+                    </span>
+                  </div>
+                  <div class="app-files">
+                    <span class="app-files-title">文档</span>
+                    <button
+                      type="button"
+                      class="app-file-btn active"
+                      data-sample-doc="welcome"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path
+                          d="M6.84 2.96L5.68 13.04M10.71 2.96L9.55 13.04M3.35 6.06h9.69M2.96 9.94h9.69"
+                        ></path>
+                      </svg>
+                      <span>README.md</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="app-file-btn"
+                      data-sample-doc="diagram"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path
+                          d="M6.84 2.96L5.68 13.04M10.71 2.96L9.55 13.04M3.35 6.06h9.69M2.96 9.94h9.69"
+                        ></path>
+                      </svg>
+                      <span>architecture.md</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="app-file-btn"
+                      data-sample-doc="quickstart"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path
+                          d="M6.84 2.96L5.68 13.04M10.71 2.96L9.55 13.04M3.35 6.06h9.69M2.96 9.94h9.69"
+                        ></path>
+                      </svg>
+                      <span>quickstart.md</span>
+                    </button>
+                  </div>
+                  <div class="app-side-foot">
+                    <a href="/samples/vue/">
+                      <span>完整 Vue 3 示例</span>
+                      <span>↗</span>
+                    </a>
+                    <a href="/samples/react/">
+                      <span>完整 React 19 示例</span>
+                      <span>↗</span>
+                    </a>
+                  </div>
+                </aside>
+
+                <div class="app-main">
+                  <div class="app-main-bar">
+                    <div class="app-tabs" role="tablist">
+                      <button
+                        type="button"
+                        class="app-tab active"
+                        data-sample-doc="welcome"
+                      >
+                        README.md
+                      </button>
+                      <button
+                        type="button"
+                        class="app-tab"
+                        data-sample-doc="diagram"
+                      >
+                        architecture.md
+                      </button>
+                      <button
+                        type="button"
+                        class="app-tab"
+                        data-sample-doc="quickstart"
+                      >
+                        quickstart.md
+                      </button>
+                    </div>
+                    <div class="app-mode-bar">
+                      <button
+                        id="hero-mode-wysiwyg"
+                        type="button"
+                        class="app-mode-btn on"
+                      >
+                        所见即所得
+                      </button>
+                      <button
+                        id="hero-mode-source"
+                        type="button"
+                        class="app-mode-btn"
+                      >
+                        源码模式
+                      </button>
+                    </div>
+                  </div>
+                  <div id="hero-v5md-mount" class="app-editor-mount"></div>
+                  <div class="app-status">
+                    <span class="app-status-group">
+                      <span id="hero-status-mode">所见即所得</span>
+                      <span>Markdown · 单一数据源</span>
+                    </span>
+                    <span class="app-status-group">
+                      <span id="hero-status-chars">0 字符</span>
+                      <span>UTF-8</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 核心指标：4 卡片动态可视化 -->
+      <section class="numbers" id="architecture" data-section>
+        <div class="wrap">
+          <div class="head">
+            <p class="kicker">架构</p>
+            <h2>克制，​但足够完整</h2>
+            <p class="aside">
+              不做私有文档协议，也不把重依赖塞进核心包。所有包均为纯 ESM，按需安装即可投入生产。
+            </p>
+          </div>
+          <dl class="figures">
+            <div class="figure figure-launch" data-frame>
+              <dt>
+                <span class="figure-tag">01 · 数据源</span>
+                <span class="figure-value">
+                  <span class="figure-n" data-count="1">1</span>
+                  <span class="figure-unit">份</span>
+                </span>
+              </dt>
+              <dd>
+                <p class="figure-label">
+                  Markdown 字符串是唯一数据源，​无私有 JSON 或 HTML 模型
+                </p>
+                <div class="viz" aria-hidden="true" data-instant>
+                  <div class="plot">
+                    <span class="pop" style="--at: 18%">
+                      <span class="win">
+                        <i class="dots"></i>
+                        <i class="bar" style="width: 72%"></i>
+                        <i class="bar" style="width: 48%"></i>
+                        <i class="bar" style="width: 62%"></i>
+                      </span>
+                      <span class="mark">单源 · 零转换</span>
+                      <i class="pin"></i>
+                    </span>
+                  </div>
+                  <span class="track" style="--to: 18%">
+                    <i class="tick" style="left: 0%"></i>
+                    <i class="tick" style="left: 20%"></i>
+                    <i class="tick" style="left: 40%"></i>
+                    <i class="tick" style="left: 60%"></i>
+                    <i class="tick" style="left: 80%"></i>
+                    <i class="tick" style="left: 100%"></i>
+                    <i class="fill"></i>
+                  </span>
+                  <span class="axis">
+                    <span>Markdown</span>
+                    <span>mdast</span>
+                    <span>DOM 视图</span>
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="figure figure-memory" data-frame>
+              <dt>
+                <span class="figure-tag">02 · 生态包</span>
+                <span class="figure-value">
+                  <span class="figure-n" data-count="11">11</span>
+                  <span class="figure-unit">个</span>
+                </span>
+              </dt>
+              <dd>
+                <p class="figure-label">
+                  core / view / bridge / vue / react 与 6 个官方插件
+                </p>
+                <div class="viz" aria-hidden="true" data-instant>
+                  <div class="plot">
+                    <svg
+                      class="chart"
+                      viewBox="0 0 400 120"
+                      preserveAspectRatio="none"
+                    >
+                      <path
+                        class="grid"
+                        d="M0 30H400M0 60H400M0 90H400"
+                      ></path>
+                      <path
+                        class="area"
+                        d="M0 120 L0 108 L40 84 L95 72 L155 60 L220 52 L290 47 L350 45 L400 44 L400 120 Z"
+                      ></path>
+                      <path
+                        class="line"
+                        d="M0 108 L40 84 L95 72 L155 60 L220 52 L290 47 L350 45 L400 44"
+                      ></path>
+                    </svg>
+                    <span class="chart-ref">按需加载</span>
+                    <span class="scan"><i class="dot"></i></span>
+                  </div>
+                  <span class="axis">
+                    <span>@v5md/core</span>
+                    <span>+ 6 官方插件</span>
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="figure figure-open" data-frame>
+              <dt>
+                <span class="figure-tag">03 · 主题</span>
+                <span class="figure-value">
+                  <span class="figure-n" data-count="11">11</span>
+                  <span class="figure-unit">套</span>
+                </span>
+              </dt>
+              <dd>
+                <p class="figure-label">
+                  独立 CSS 主题文件，​改一个 data-theme 即刻切换
+                </p>
+                <div class="viz" aria-hidden="true" data-instant>
+                  <div class="plot">
+                    <span class="doc">
+                      <span class="row" style="--k: 0">
+                        <i class="kw" style="width: 10%"></i>
+                        <i class="fn" style="width: 24%"></i>
+                        <i class="tx" style="width: 32%"></i>
+                      </span>
+                      <span class="row" style="--k: 1">
+                        <i class="tx" style="width: 6%"></i>
+                        <i class="kw" style="width: 12%"></i>
+                        <i class="str" style="width: 34%"></i>
+                      </span>
+                      <span class="row" style="--k: 2">
+                        <i class="tx" style="width: 6%"></i>
+                        <i class="fn" style="width: 18%"></i>
+                        <i class="tx" style="width: 36%"></i>
+                      </span>
+                      <span class="row" style="--k: 3">
+                        <i class="tx" style="width: 12%"></i>
+                        <i class="nu" style="width: 12%"></i>
+                        <i class="str" style="width: 24%"></i>
+                      </span>
+                      <span class="row" style="--k: 4">
+                        <i class="tx" style="width: 6%"></i>
+                        <i class="fn" style="width: 22%"></i>
+                        <i class="tx" style="width: 26%"></i>
+                      </span>
+                      <span class="mark chip">CSS 变量</span>
+                    </span>
+                  </div>
+                  <span class="track" style="--to: 32%">
+                    <i class="tick" style="left: 0%"></i>
+                    <i class="tick" style="left: 25%"></i>
+                    <i class="tick" style="left: 50%"></i>
+                    <i class="tick" style="left: 75%"></i>
+                    <i class="tick" style="left: 100%"></i>
+                    <i class="fill"></i>
+                  </span>
+                  <span class="axis">
+                    <span>5 套浅色</span>
+                    <span>6 套深色</span>
+                  </span>
+                </div>
+              </dd>
+            </div>
+
+            <div class="figure figure-binary" data-frame>
+              <dt>
+                <span class="figure-tag">04 · 移动端</span>
+                <span class="figure-value">
+                  <span class="figure-n" data-count="7">7</span>
+                  <span class="figure-unit">端</span>
+                </span>
+              </dt>
+              <dd>
+                <p class="figure-label">
+                  iOS / Android / 鸿蒙 / Flutter / RN / UniApp / Capacitor
+                </p>
+                <div class="viz" aria-hidden="true" data-instant>
+                  <div class="plot">
+                    <span class="blocks">
+                      <i class="block" style="--k: 0; --full: 1"><i></i></i>
+                      <i class="block" style="--k: 1; --full: 1"><i></i></i>
+                      <i class="block" style="--k: 2; --full: 1"><i></i></i>
+                      <i class="block" style="--k: 3; --full: 1"><i></i></i>
+                      <i class="block" style="--k: 4; --full: 1"><i></i></i>
+                      <i class="block" style="--k: 5; --full: 1"><i></i></i>
+                      <i class="block" style="--k: 6; --full: 1"><i></i></i>
+                    </span>
+                    <span class="mark chip">@v5md/bridge</span>
+                  </div>
+                  <span class="axis">
+                    <span>WebView 双向桥接</span>
+                    <span>7 平台示例</span>
+                  </span>
+                </div>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- 核心能力 Bento 网格 -->
+      <section class="features" id="features" data-section>
+        <div class="wrap">
+          <div class="head">
+            <p class="kicker">能力</p>
+            <h2>好用，​藏在细节里</h2>
+            <p class="aside">
+              从标记按需显形到中文输入法保护，从图表插件到公众号一键复制，每一项日常高频功能都以同一标准打磨：打开即写，落笔跟手。
+            </p>
+          </div>
+
+          <ol class="bento">
+            <!-- 1. 按需显形与查找替换 -->
+            <li class="work" style="--span: 4" data-frame>
+              <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
+                <div class="ill-editor">
+                  <div class="find">
+                    <span class="find-field">Markdown</span>
+                    <span class="find-count">2 / 4</span>
+                  </div>
+                  <p><span class="kw"># </span>所见即所得 <mark data-highlight="fade">Markdown</mark> 编辑器</p>
+                  <p></p>
+                  <p>平时只保留排版，光标进入才露出源码标记。</p>
+                  <p class="cur"><span class="kw">**</span><mark class="here" data-highlight="fade">Markdown</mark><span class="kw">**</span> 字符串是唯一数据源。</p>
+                  <p>支持 <span class="fn">==高亮==</span>、<span class="str">`行内代码`</span> 与 <span class="ty">$E = mc^2$</span>。</p>
+                  <p>查找替换支持正则、全词与 <span class="fn">::highlight()</span>。</p>
+                </div>
+              </div>
+              <div class="work-copy">
+                <h3>按需显形与查找替换</h3>
+                <p class="work-text">
+                  光标落入标题、粗体、公式或代码块时露出源码符号，移开自动收回；内置支持正则、全词与 CSS 高亮的查找替换栏。
+                </p>
+              </div>
+            </li>
+
+            <!-- 2. 中文输入法友好 -->
+            <li class="work" style="--span: 2" data-frame>
+              <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
+                <div class="ill-format">
+                  <p><span class="kw">compositionstart</span>()</p>
+                  <p class="chg" data-highlight="fade">  <span class="cm">// 暂缓 DOM 重绘</span></p>
+                  <p class="chg" data-highlight="fade">  pin_candidate_box()</p>
+                  <p class="chg" data-highlight="fade">  keep_caret_offset()</p>
+                  <p><span class="kw">compositionend</span>(<span class="str">"所见即所得"</span>)</p>
+                  <p>  sync_markdown_ast()</p>
+                  <span class="toast" data-highlight="sweep">组合输入期间不重绘 DOM</span>
+                </div>
+              </div>
+              <div class="work-copy">
+                <h3>中文输入法友好</h3>
+                <p class="work-text">
+                  拼音、五笔与移动端联想输入期间保持 DOM 稳定，彻底告别候选框跳动与上屏丢字。
+                </p>
+              </div>
+            </li>
+
+            <!-- 3. 图表与公式 -->
+            <li class="work" style="--span: 2" data-frame>
+              <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
+                <div class="ill-preview">
+                  <div class="md-source">
+                    <p><span class="kw"># 渲染管线</span></p>
+                    <p><span class="cm">```mermaid</span></p>
+                    <p>flowchart TD</p>
+                    <p>A[输入] --&gt; B</p>
+                    <p>B{解析} --&gt; C</p>
+                    <p>B --&gt; D --&gt; C</p>
+                    <p><span class="cm">```</span></p>
+                  </div>
+                  <div class="md-render">
+                    <h4>渲染管线</h4>
+                    <svg class="flow" viewBox="0 0 150 104" data-highlight="fade">
+                      <defs>
+                        <marker id="v5-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+                          <path d="M0 0L6 3L0 6Z"></path>
+                        </marker>
+                      </defs>
+                      <path class="edge" d="M75 21V32" marker-end="url(#v5-arrow)"></path>
+                      <path class="edge" d="M49 46H44V81" marker-end="url(#v5-arrow)"></path>
+                      <path class="edge" d="M101 46H121V81" marker-end="url(#v5-arrow)"></path>
+                      <path class="edge" d="M98 91H71" marker-end="url(#v5-arrow)"></path>
+                      <rect x="45" y="3" width="60" height="18" rx="4"></rect>
+                      <path d="M75 33L101 46L75 59L49 46Z"></path>
+                      <rect x="18" y="82" width="52" height="18" rx="4"></rect>
+                      <rect x="98" y="82" width="46" height="18" rx="4"></rect>
+                      <text x="75" y="15.5">Markdown</text>
+                      <text x="75" y="49.5">mdast</text>
+                      <text x="44" y="94.5">排版</text>
+                      <text x="121" y="94.5">图表</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <div class="work-copy">
+                <h3>图表与公式</h3>
+                <p class="work-text">
+                  内置 KaTeX 数学公式与代码高亮；Mermaid、Mindmap、ECharts 与音视频通过官方插件按需挂载。
+                </p>
+              </div>
+            </li>
+
+            <!-- 4. 源码即标准 Markdown -->
+            <li class="work" style="--span: 4" data-frame>
+              <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
+                <div class="ill-diff">
+                  <div class="dh">
+                    <span class="dh-old">所见即所得 <span class="soft">· 视图</span></span>
+                    <span class="dh-new">
+                      标准 Markdown
+                      <span class="stats">
+                        <span class="soft">唯一数据源</span>
+                        <span class="plus">100% 同步</span>
+                      </span>
+                    </span>
+                  </div>
+                  <div class="db">
+                    <i class="band" data-highlight="sweep" style="grid-column: 1; grid-row: 2; --mark: var(--git-add)"></i>
+                    <i class="band" data-highlight="sweep" style="grid-column: 3; grid-row: 2; --mark: var(--git-add)"></i>
+                    <svg class="ribbon" data-highlight="sweep" viewBox="0 0 48 120" preserveAspectRatio="none" style="--mark: var(--git-add)">
+                      <path class="fill" d="M0 20C16 20 32 20 48 20L48 40C32 40 16 40 0 40Z"></path>
+                      <path class="edge" d="M0 20H48M0 40H48"></path>
+                    </svg>
+                    <i class="band" data-highlight="sweep" style="grid-column: 1; grid-row: 4 / 6; --mark: var(--git-mod)"></i>
+                    <i class="band" data-highlight="sweep" style="grid-column: 3; grid-row: 4 / 6; --mark: var(--git-mod)"></i>
+                    <svg class="ribbon" data-highlight="sweep" viewBox="0 0 48 120" preserveAspectRatio="none" style="--mark: var(--git-mod)">
+                      <path class="fill" d="M0 60C16 60 32 60 48 60L48 100C32 100 16 100 0 100Z"></path>
+                      <path class="edge" d="M0 60H48M0 100H48"></path>
+                    </svg>
+
+                    <p class="code" style="grid-column: 1; grid-row: 1"><strong>发布说明</strong></p>
+                    <p class="code" style="grid-column: 3; grid-row: 1"><span class="kw">## </span>发布说明</p>
+
+                    <p class="code" style="grid-column: 1; grid-row: 2">☑ 支持块级拖拽</p>
+                    <p class="code" style="grid-column: 3; grid-row: 2"><span class="fn">- [x] </span>支持块级拖拽</p>
+
+                    <p class="code" style="grid-column: 1; grid-row: 3">☐ 接入移动桥接</p>
+                    <p class="code" style="grid-column: 3; grid-row: 3"><span class="fn">- [ ] </span>接入移动桥接</p>
+
+                    <p class="code" style="grid-column: 1; grid-row: 4">选区用 <em>偏移量</em> 表示</p>
+                    <p class="code" style="grid-column: 3; grid-row: 4">选区用 <span class="str">*偏移量*</span> 表示</p>
+
+                    <p class="code" style="grid-column: 1; grid-row: 5">可直接入库与 Git diff</p>
+                    <p class="code" style="grid-column: 3; grid-row: 5">可直接入库与 <span class="ty">`Git diff`</span></p>
+                  </div>
+                </div>
+              </div>
+              <div class="work-copy">
+                <h3>源码即标准 Markdown</h3>
+                <p class="work-text">
+                  选区以字符串偏移 { anchor, head } 表示，随时一键切入带行号与语法高亮的整篇源码模式，存盘即标准文本。
+                </p>
+              </div>
+            </li>
+
+            <!-- 5. 插件架构 -->
+            <li class="work" style="--span: 2" data-frame>
+              <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
+                <div class="ill-graph">
+                  <svg class="lanes" viewBox="0 0 30 154">
+                    <path class="l1" d="M8 0V154"></path>
+                    <path class="l2" d="M8 33C8 44 20 44 20 55V77C20 88 8 88 8 99"></path>
+                    <circle class="l1" cx="8" cy="11" r="3.5"></circle>
+                    <circle class="l1" cx="8" cy="33" r="3"></circle>
+                    <circle class="l1" cx="8" cy="99" r="3.5"></circle>
+                    <circle class="l1" cx="8" cy="121" r="3.5"></circle>
+                    <circle class="l1" cx="8" cy="143" r="3.5"></circle>
+                    <circle class="l2" cx="20" cy="55" r="3.5"></circle>
+                    <circle class="l2" cx="20" cy="77" r="3.5"></circle>
+                  </svg>
+                  <p><span class="ref ref-head">core</span>@v5md/view</p>
+                  <p class="on" data-highlight="fade"><span class="ref ref-branch">block</span>plugin-mermaid</p>
+                  <p><span class="ref ref-branch">block</span>plugin-mindmap</p>
+                  <p><span class="ref ref-branch">block</span>plugin-echarts</p>
+                  <p><span class="ref ref-tag">api</span>plugin-export</p>
+                  <p><span class="ref ref-tag">api</span>plugin-typography</p>
+                  <p><span class="ref ref-branch">media</span>plugin-video</p>
+                </div>
+              </div>
+              <div class="work-copy">
+                <h3>可插拔生态</h3>
+                <p class="work-text">
+                  插件可注册工具条按钮、斜杠命令、自定义块渲染器与对外 API；支持运行时 `editor.use()` 幂等装卸。
+                </p>
+              </div>
+            </li>
+
+            <!-- 6. 大纲与块级拖拽 -->
+            <li class="work" style="--span: 2" data-frame>
+              <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
+                <div class="ill-tree">
+                  <div class="tree-row" style="--d: 0"><span class="tree-tag">H1</span><span>v5md 设计文档</span></div>
+                  <div class="tree-row" style="--d: 1"><span class="tree-tag">H2</span><span>为什么用它</span></div>
+                  <div class="tree-row sel" style="--d: 1"><span class="tree-tag">H2</span><span>快速开始</span></div>
+                  <div class="tree-row" style="--d: 2"><span class="tree-tag">H3</span><span>Vue 3 接入</span></div>
+                  <div class="tree-row" style="--d: 2"><span class="tree-tag">H3</span><span>React 18 / 19</span></div>
+                  <div class="tree-row" style="--d: 1"><span class="tree-tag">H2</span><span>移动端与桥接</span></div>
+                </div>
+              </div>
+              <div class="work-copy">
+                <h3>大纲与块级操作</h3>
+                <p class="work-text">
+                  钉顶大纲实时同步当前章节，块手柄支持拖拽重排与就地菜单，表格行列条紧贴当前单元格。
+                </p>
+              </div>
+            </li>
+
+            <!-- 7. 命令行与全栈安装 (tall) -->
+            <li class="work tall" style="--span: 2" data-frame>
+              <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
+                <div class="ill-term">
+                  <div class="term-out">
+                    <p><span class="g">➜ </span><span class="c">app </span>npm i @v5md/vue</p>
+                    <p><span class="gr">added</span> 3 packages in 1.2s</p>
+                    <p></p>
+                    <p><span class="g">➜ </span><span class="c">app </span>npm i @v5md/plugin-mermaid</p>
+                    <p><span class="gr">added</span> @v5md/plugin-mermaid</p>
+                    <p></p>
+                    <p><span class="g">➜ </span><span class="c">app </span>npm i @v5md/plugin-export</p>
+                    <p><span class="gr">added</span> @v5md/plugin-export</p>
+                    <p></p>
+                    <p><span class="g">➜ </span><span class="c">app </span>npm test</p>
+                    <p>core::parse ... <span class="g">ok</span></p>
+                    <p>view::ime ... <span class="g">ok</span></p>
+                    <p>view::wechat ... <span class="g">ok</span></p>
+                    <p>bridge::ios ... <span class="g">ok</span></p>
+                    <p></p>
+                    <p><span class="g">➜ </span><span class="c">app </span><i class="cursor"></i></p>
+                  </div>
+                  <ul class="term-tabs">
+                    <li class="on busy">vue</li>
+                    <li class="busy">react</li>
+                    <li>vanilla</li>
+                    <li class="busy">bridge</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="work-copy">
+                <h3>纯 ESM 零构建负担</h3>
+                <p class="work-text">
+                  直接从 npm 安装，支持 Vite、Next.js、Nuxt 与任意现代打包器；也可独立挂载工具条与大纲。
+                </p>
+              </div>
+            </li>
+
+            <!-- 8. 多框架薄封装 -->
+            <li class="work" style="--span: 4" data-frame>
+              <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
+                <div class="ill-windows">
+                  <div class="mini-window" style="--k: 0">
+                    <div class="mw-side">
+                      <span class="mw-lights"><i></i><i></i><i></i></span>
+                      <span class="mw-proj"><i style="background: #0f766e">JS</i>@v5md/view</span>
+                      <span class="mw-file on">editor.ts</span>
+                      <span class="mw-file">theme.css</span>
+                    </div>
+                    <div class="mw-main">
+                      <span class="mw-tab">new Editor()</span>
+                      <span class="mw-line"><b style="width: 18%; background: var(--kw)"></b><b style="width: 34%; background: var(--fn)"></b></span>
+                      <span class="mw-line" style="margin-left: 8%"><b style="width: 24%; background: var(--ty)"></b><b style="width: 26%; background: var(--str)"></b></span>
+                      <span class="mw-line" style="margin-left: 8%"><b style="width: 42%; background: var(--fn)"></b></span>
+                    </div>
+                  </div>
+                  <div class="mini-window" style="--k: 1">
+                    <div class="mw-side">
+                      <span class="mw-lights"><i></i><i></i><i></i></span>
+                      <span class="mw-proj"><i style="background: #0284c7">RE</i>@v5md/react</span>
+                      <span class="mw-file on">App.tsx</span>
+                      <span class="mw-file">plugins.ts</span>
+                    </div>
+                    <div class="mw-main">
+                      <span class="mw-tab">&lt;V5Editor /&gt;</span>
+                      <span class="mw-line"><b style="width: 20%; background: var(--fn)"></b><b style="width: 28%; background: var(--ty)"></b></span>
+                      <span class="mw-line" style="margin-left: 8%"><b style="width: 38%; background: var(--str)"></b></span>
+                      <span class="mw-line" style="margin-left: 8%"><b style="width: 26%; background: var(--kw)"></b><b style="width: 22%; background: var(--fn)"></b></span>
+                    </div>
+                  </div>
+                  <div class="mini-window" style="--k: 2">
+                    <div class="mw-side">
+                      <span class="mw-lights"><i></i><i></i><i></i></span>
+                      <span class="mw-proj"><i style="background: #16a34a">VU</i>@v5md/vue</span>
+                      <span class="mw-file on">App.vue</span>
+                      <span class="mw-file">v-model</span>
+                    </div>
+                    <div class="mw-main">
+                      <span class="mw-tab">&lt;V5Editor v-model /&gt;</span>
+                      <span class="mw-line"><b style="width: 16%; background: var(--ty)"></b><b style="width: 32%; background: var(--str)"></b></span>
+                      <span class="mw-line" style="margin-left: 8%"><b style="width: 40%; background: var(--fn)"></b></span>
+                      <span class="mw-line" style="margin-left: 8%"><b style="width: 22%; background: var(--kw)"></b><b style="width: 28%; background: var(--str)"></b></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="work-copy">
+                <h3>不锁死框架</h3>
+                <p class="work-text">
+                  同一套 `@v5md/view` 内核驱动 Vue 3、React 18/19 与原生 DOM；顶部 Samples 可立即体验两个框架的完整示例。
+                </p>
+              </div>
+            </li>
+
+            <!-- 9. 中英双语 -->
+            <li class="work" style="--span: 3" data-frame>
+              <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
+                <div class="ill-menus">
+                  <ul class="menu">
+                    <li>一级标题<kbd>⌘1</kbd></li>
+                    <li class="on">流程图<kbd>/mermaid</kbd></li>
+                    <li class="sep"></li>
+                    <li>查找替换<kbd>⌘F</kbd></li>
+                    <li>源码模式<kbd>⌘/</kbd></li>
+                  </ul>
+                  <ul class="menu">
+                    <li>Heading 1<kbd>⌘1</kbd></li>
+                    <li class="on">Flowchart<kbd>/mermaid</kbd></li>
+                    <li class="sep"></li>
+                    <li>Find &amp; Replace<kbd>⌘F</kbd></li>
+                    <li>Source Mode<kbd>⌘/</kbd></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="work-copy">
+                <h3>中英双语</h3>
+                <p class="work-text">
+                  传 `locale: 'zh-CN' | 'en'` 一键切换工具条、斜杠菜单、查找栏、大纲、表格条与官方插件文案。
+                </p>
+              </div>
+            </li>
+
+            <!-- 10. 公众号复制与多格式导出 -->
+            <li class="work" style="--span: 3" data-frame>
+              <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
+                <div class="ill-remote">
+                  <div class="picker">
+                    <span class="picker-field">export<i class="cursor"></i></span>
+                    <ul>
+                      <li class="on">复制公众号富文本<span>copyForWechat()</span></li>
+                      <li>导出 PDF 文档<span>downloadPdf()</span></li>
+                      <li>导出独立 HTML<span>exportHtml()</span></li>
+                    </ul>
+                  </div>
+                  <div class="remote-status">
+                    <span class="remote-host"><i></i>已保留 KaTeX / Mermaid / Canvas 快照</span>
+                    <span class="remote-branch">PNG · PDF</span>
+                  </div>
+                </div>
+              </div>
+              <div class="work-copy">
+                <h3>公众号复制与多格式导出</h3>
+                <p class="work-text">
+                  一键生成带内联样式的微信公众号 HTML，也支持导出 `.md`、独立 `.html`、高清长图与智能分页 PDF。
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 主题展柜：4 套代表主题自动轮播 -->
+      <section class="themes" id="themes" data-section>
+        <div class="wrap">
+          <div class="head">
+            <p class="kicker">主题</p>
+            <h2>十一套主题，​各有其时</h2>
+            <p class="aside">
+              默认自带衬线纸感的 Paper 与清爽无衬线的 GitHub，入夜可切到 Tokyo Night、Nord、Catppuccin、One Dark 或 Dracula。全部收纳在一份 `@v5md/view/theme.css` 里。
+            </p>
+          </div>
+
+          <div class="theme-show" data-themes>
+            <ul class="theme-list">
+              <li>
+                <button type="button" class="theme-item on" aria-pressed="true">
+                  <span class="theme-name">Paper 宣纸</span>
+                  <span class="theme-body">默认浅色，温润衬线纸质感</span>
+                  <span class="theme-dots" aria-hidden="true">
+                    <i style="background: #f7f4ee"></i>
+                    <i style="background: #2a2824"></i>
+                    <i style="background: #0f766e"></i>
+                    <i style="background: #9c3934"></i>
+                    <i style="background: #12607e"></i>
+                  </span>
+                  <i class="theme-progress" aria-hidden="true"></i>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="theme-item" aria-pressed="false">
+                  <span class="theme-name">GitHub 晴昼</span>
+                  <span class="theme-body">无衬线高对比浅色，技术文档首选</span>
+                  <span class="theme-dots" aria-hidden="true">
+                    <i style="background: #ffffff"></i>
+                    <i style="background: #24292f"></i>
+                    <i style="background: #0969da"></i>
+                    <i style="background: #cf222e"></i>
+                    <i style="background: #1a7f37"></i>
+                  </span>
+                  <i class="theme-progress" aria-hidden="true"></i>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="theme-item" aria-pressed="false">
+                  <span class="theme-name">Tokyo Night 夜航</span>
+                  <span class="theme-body">深邃蓝紫暗色，长文写作不刺眼</span>
+                  <span class="theme-dots" aria-hidden="true">
+                    <i style="background: #1a1b26"></i>
+                    <i style="background: #c0caf5"></i>
+                    <i style="background: #7aa2f7"></i>
+                    <i style="background: #bb9af7"></i>
+                    <i style="background: #9ece6a"></i>
+                  </span>
+                  <i class="theme-progress" aria-hidden="true"></i>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="theme-item" aria-pressed="false">
+                  <span class="theme-name">Nord 远山</span>
+                  <span class="theme-body">北极冷灰低对比深色，适合深夜</span>
+                  <span class="theme-dots" aria-hidden="true">
+                    <i style="background: #2e3440"></i>
+                    <i style="background: #eceff4"></i>
+                    <i style="background: #88c0d0"></i>
+                    <i style="background: #81a1c1"></i>
+                    <i style="background: #a3be8c"></i>
+                  </span>
+                  <i class="theme-progress" aria-hidden="true"></i>
+                </button>
+              </li>
+            </ul>
+
+            <div class="theme-preview" data-frame data-instant aria-hidden="true">
+              <!-- Paper -->
+              <div
+                class="tp-layer on"
+                style="
+                  --t-frame: #eae6de;
+                  --t-card: #f7f4ee;
+                  --t-text: #2a2824;
+                  --t-kw: #9c3934;
+                  --t-ty: #0f766e;
+                  --t-str: #1b6318;
+                  --t-num: #542d96;
+                  --t-cm: #6a665e;
+                  --t-fn: #0954c0;
+                "
+              >
+                <div class="tp-side">
+                  <span class="tp-dots"><i></i><i></i><i></i></span>
+                  <span class="tp-row" style="--d: 0">大纲 · Outline</span>
+                  <span class="tp-row sel" style="--d: 1"># v5md 主题</span>
+                  <span class="tp-row" style="--d: 2">## 切换方式</span>
+                  <span class="tp-row" style="--d: 2">## CSS 变量</span>
+                  <span class="tp-row" style="--d: 1"># 插件体系</span>
+                </div>
+                <div class="tp-code">
+                  <p><span class="tp-num">1</span><span class="t-cm">// 引入一次主题 CSS，即可使用 11 套主题</span></p>
+                  <p><span class="tp-num">2</span><span class="t-kw">import</span> <span class="t-str">'@v5md/view/theme.css'</span></p>
+                  <p><span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> } <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span></p>
+                  <p><span class="tp-num">4</span></p>
+                  <p><span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn">querySelector</span>(<span class="t-str">'#editor'</span>)!</p>
+                  <p><span class="tp-num">6</span>el.dataset.theme = <span class="t-str">'paper'</span></p>
+                  <p><span class="tp-num">7</span></p>
+                  <p><span class="tp-num">8</span><span class="t-kw">new</span> <span class="t-ty">Editor</span>({</p>
+                  <p><span class="tp-num">9</span>  element: el,</p>
+                  <p><span class="tp-num">10</span>  locale: <span class="t-str">'zh-CN'</span>,</p>
+                  <p><span class="tp-num">11</span>  value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
+                  <p><span class="tp-num">12</span>})</p>
+                </div>
+              </div>
+
+              <!-- GitHub -->
+              <div
+                class="tp-layer"
+                style="
+                  --t-frame: #e9ebef;
+                  --t-card: #ffffff;
+                  --t-text: #24292f;
+                  --t-kw: #cf222e;
+                  --t-ty: #0550ae;
+                  --t-str: #1a7f37;
+                  --t-num: #8250df;
+                  --t-cm: #6e7781;
+                  --t-fn: #0969da;
+                "
+              >
+                <div class="tp-side">
+                  <span class="tp-dots"><i></i><i></i><i></i></span>
+                  <span class="tp-row" style="--d: 0">大纲 · Outline</span>
+                  <span class="tp-row sel" style="--d: 1"># v5md 主题</span>
+                  <span class="tp-row" style="--d: 2">## 切换方式</span>
+                  <span class="tp-row" style="--d: 2">## CSS 变量</span>
+                  <span class="tp-row" style="--d: 1"># 插件体系</span>
+                </div>
+                <div class="tp-code">
+                  <p><span class="tp-num">1</span><span class="t-cm">// 引入一次主题 CSS，即可使用 11 套主题</span></p>
+                  <p><span class="tp-num">2</span><span class="t-kw">import</span> <span class="t-str">'@v5md/view/theme.css'</span></p>
+                  <p><span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> } <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span></p>
+                  <p><span class="tp-num">4</span></p>
+                  <p><span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn">querySelector</span>(<span class="t-str">'#editor'</span>)!</p>
+                  <p><span class="tp-num">6</span>el.dataset.theme = <span class="t-str">'github'</span></p>
+                  <p><span class="tp-num">7</span></p>
+                  <p><span class="tp-num">8</span><span class="t-kw">new</span> <span class="t-ty">Editor</span>({</p>
+                  <p><span class="tp-num">9</span>  element: el,</p>
+                  <p><span class="tp-num">10</span>  locale: <span class="t-str">'zh-CN'</span>,</p>
+                  <p><span class="tp-num">11</span>  value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
+                  <p><span class="tp-num">12</span>})</p>
+                </div>
+              </div>
+
+              <!-- Tokyo Night -->
+              <div
+                class="tp-layer"
+                style="
+                  --t-frame: #13141c;
+                  --t-card: #1a1b26;
+                  --t-text: #c0caf5;
+                  --t-kw: #bb9af7;
+                  --t-ty: #7dcfff;
+                  --t-str: #9ece6a;
+                  --t-num: #ff9e64;
+                  --t-cm: #565f89;
+                  --t-fn: #7aa2f7;
+                "
+              >
+                <div class="tp-side">
+                  <span class="tp-dots"><i></i><i></i><i></i></span>
+                  <span class="tp-row" style="--d: 0">大纲 · Outline</span>
+                  <span class="tp-row sel" style="--d: 1"># v5md 主题</span>
+                  <span class="tp-row" style="--d: 2">## 切换方式</span>
+                  <span class="tp-row" style="--d: 2">## CSS 变量</span>
+                  <span class="tp-row" style="--d: 1"># 插件体系</span>
+                </div>
+                <div class="tp-code">
+                  <p><span class="tp-num">1</span><span class="t-cm">// 引入一次主题 CSS，即可使用 11 套主题</span></p>
+                  <p><span class="tp-num">2</span><span class="t-kw">import</span> <span class="t-str">'@v5md/view/theme.css'</span></p>
+                  <p><span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> } <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span></p>
+                  <p><span class="tp-num">4</span></p>
+                  <p><span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn">querySelector</span>(<span class="t-str">'#editor'</span>)!</p>
+                  <p><span class="tp-num">6</span>el.dataset.theme = <span class="t-str">'tokyo-night'</span></p>
+                  <p><span class="tp-num">7</span></p>
+                  <p><span class="tp-num">8</span><span class="t-kw">new</span> <span class="t-ty">Editor</span>({</p>
+                  <p><span class="tp-num">9</span>  element: el,</p>
+                  <p><span class="tp-num">10</span>  locale: <span class="t-str">'zh-CN'</span>,</p>
+                  <p><span class="tp-num">11</span>  value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
+                  <p><span class="tp-num">12</span>})</p>
+                </div>
+              </div>
+
+              <!-- Nord -->
+              <div
+                class="tp-layer"
+                style="
+                  --t-frame: #242933;
+                  --t-card: #2e3440;
+                  --t-text: #eceff4;
+                  --t-kw: #81a1c1;
+                  --t-ty: #88c0d0;
+                  --t-str: #a3be8c;
+                  --t-num: #b48ead;
+                  --t-cm: #7b88a1;
+                  --t-fn: #8fbcbb;
+                "
+              >
+                <div class="tp-side">
+                  <span class="tp-dots"><i></i><i></i><i></i></span>
+                  <span class="tp-row" style="--d: 0">大纲 · Outline</span>
+                  <span class="tp-row sel" style="--d: 1"># v5md 主题</span>
+                  <span class="tp-row" style="--d: 2">## 切换方式</span>
+                  <span class="tp-row" style="--d: 2">## CSS 变量</span>
+                  <span class="tp-row" style="--d: 1"># 插件体系</span>
+                </div>
+                <div class="tp-code">
+                  <p><span class="tp-num">1</span><span class="t-cm">// 引入一次主题 CSS，即可使用 11 套主题</span></p>
+                  <p><span class="tp-num">2</span><span class="t-kw">import</span> <span class="t-str">'@v5md/view/theme.css'</span></p>
+                  <p><span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> } <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span></p>
+                  <p><span class="tp-num">4</span></p>
+                  <p><span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn">querySelector</span>(<span class="t-str">'#editor'</span>)!</p>
+                  <p><span class="tp-num">6</span>el.dataset.theme = <span class="t-str">'nord'</span></p>
+                  <p><span class="tp-num">7</span></p>
+                  <p><span class="tp-num">8</span><span class="t-kw">new</span> <span class="t-ty">Editor</span>({</p>
+                  <p><span class="tp-num">9</span>  element: el,</p>
+                  <p><span class="tp-num">10</span>  locale: <span class="t-str">'zh-CN'</span>,</p>
+                  <p><span class="tp-num">11</span>  value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
+                  <p><span class="tp-num">12</span>})</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 安装与 CTA 面板 -->
+      <section class="download" id="install" data-section>
+        <div class="wrap">
+          <div class="dl-panel" data-frame>
+            <p class="kicker">安装 · v5md 0.1.1 · npm 官方仓库</p>
+            <h2>开始使用 v5md</h2>
+            <ul class="dl-slots">
+              <li>
+                <span class="dl-slot" data-slot>Vue 3</span>
+                <button
+                  type="button"
+                  class="dl-cmd"
+                  data-instant
+                  data-copy="npm i vue @v5md/vue"
+                  title="点击复制安装命令"
+                >
+                  npm i vue @v5md/vue
+                </button>
+                <span class="req">支持 v-model 双向绑定，peer: vue@^3.4</span>
+              </li>
+              <li>
+                <span class="dl-slot" data-slot>React 18 / 19</span>
+                <button
+                  type="button"
+                  class="dl-cmd"
+                  data-instant
+                  data-copy="npm i react react-dom @v5md/react"
+                  title="点击复制安装命令"
+                >
+                  npm i react react-dom @v5md/react
+                </button>
+                <span class="req">受控 value / onChange，挂载一次不闪烁</span>
+              </li>
+              <li>
+                <span class="dl-slot" data-slot>原生 JS / Bridge</span>
+                <button
+                  type="button"
+                  class="dl-cmd"
+                  data-instant
+                  data-copy="npm i @v5md/view"
+                  title="点击复制安装命令"
+                >
+                  npm i @v5md/view
+                </button>
+                <span class="req">无框架依赖；移动端加装 @v5md/bridge</span>
+              </li>
+            </ul>
+            <div class="actions">
+              <a class="button button--ink" href="/samples/vue/" data-frame>
+                体验 Vue 示例
+              </a>
+              <a class="button button--line" href="/samples/react/" data-frame>
+                体验 React 示例
+              </a>
+              <a
+                class="button button--line"
+                href="https://github.com/zyw/v5md"
+                target="_blank"
+                rel="noopener"
+                data-frame
+              >
+                GitHub 仓库
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="foot" data-section>
+      <div class="wrap">
+        <div class="foot-lead">
+          <a class="foot-name" href="#">v5md</a>
+          <p>所见即所得 Markdown 编辑器，数据即源码。</p>
+        </div>
+        <ul class="foot-col">
+          <li><a href="/samples/vue/">Vue 示例</a></li>
+          <li><a href="/samples/react/">React 示例</a></li>
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li>
+            <a
+              href="https://www.npmjs.com/package/@v5md/view"
+              target="_blank"
+              rel="noopener"
+              >npm</a
+            >
+          </li>
+          <li>
+            <a
+              class="foot-social"
+              href="https://github.com/zyw/v5md"
+              target="_blank"
+              rel="noopener"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+                ></path>
+              </svg>
+              GitHub
+            </a>
+          </li>
+        </ul>
+        <div class="foot-sign">
+          <span>© 2026 v5md · MIT License</span>
+          <span class="foot-version">v5md 0.1.1</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/scripts/main.ts"></script>
+  </body>
+</html>

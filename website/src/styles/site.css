@@ -2411,6 +2411,27 @@ h2 {
   margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
 }
 
+/* Feedback & Issue Collection Section */
+.feedback .wrap {
+  padding-bottom: clamp(4rem, 7vw, 6rem);
+}
+
+.feedback .head {
+  padding: clamp(3rem, 6vw, 4.5rem) 0 clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.feedback-card {
+  border: 1px solid var(--rule);
+  background: var(--card);
+  border-radius: 18px;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  min-height: 220px;
+}
+
+#kf-feedback {
+  width: 100%;
+}
+
 /* Footer */
 .foot {
   position: relative;

@@ -7,8 +7,8 @@
 - **Repository**: https://github.com/zyw/v5md
 - **npm Package**: https://www.npmjs.com/package/@v5md/view
 - **Interactive Samples**:
-  - Vue 3 Playground: https://v5md.dev/samples/vue/
-  - React 19 Playground: https://v5md.dev/samples/react/
+  - Vue 3 Playground: https://v5md.v5ai.xin/samples/vue/
+  - React 19 Playground: https://v5md.v5ai.xin/samples/react/
 
 ## 1. What is v5md?
 

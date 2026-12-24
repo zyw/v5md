@@ -46,5 +46,5 @@ Allow: /
 User-agent: Bytespider
 Allow: /
 
-Sitemap: https://v5md.dev/sitemap.xml
-# AI Context Index: https://v5md.dev/llms.txt
+Sitemap: https://v5md.v5ai.xin/sitemap.xml
+# AI Context Index: https://v5md.v5ai.xin/llms.txt

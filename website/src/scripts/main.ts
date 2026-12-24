@@ -87,6 +87,15 @@ if (bar) {
   syncBar()
 }
 
+const syncFeedbackTheme = () => {
+  const widgetTheme = root.dataset.theme === 'night' ? 'dark' : 'light'
+  window.dispatchEvent(
+    new CustomEvent('kf-feedback:config', {
+      detail: { theme: widgetTheme, lang: 'zh-CN' },
+    }),
+  )
+}
+
 lightBtn?.addEventListener('click', () => {
   root.dataset.theme = root.dataset.theme === 'night' ? 'day' : 'night'
   const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
@@ -97,8 +106,15 @@ lightBtn?.addEventListener('click', () => {
     // ignore storage errors
   }
   syncLightLabel()
+  syncFeedbackTheme()
 })
 syncLightLabel()
+
+// Ensure deferred feedback widget receives initial light/dark theme after mounting
+window.addEventListener('load', () => {
+  syncFeedbackTheme()
+  setTimeout(syncFeedbackTheme, 300)
+})
 
 // 3. Auto-cycling Theme Showcase
 for (const showcase of document.querySelectorAll<HTMLElement>('[data-themes]')) {

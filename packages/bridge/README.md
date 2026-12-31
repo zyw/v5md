@@ -25,4 +25,4 @@ const bridge = mountBridge({
 })
 ```
 
-完整协议与 iOS / Android / Flutter / React Native / UniApp / Capacitor 接入示例见 [`docs/mobile-app-embedding.md`](../../docs/mobile-app-embedding.md)。
+完整协议与 iOS / Android / HarmonyOS / Flutter / React Native / UniApp / Capacitor 接入示例见 [`docs/mobile-app-embedding.md`](../../docs/mobile-app-embedding.md)。

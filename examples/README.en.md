@@ -2,7 +2,7 @@
 
 English | [简体中文](README.md)
 
-This directory contains integration examples for **iOS**, **Android**, **Flutter**, **React Native**, **UniApp**, and **Capacitor**, demonstrating **Mode B (Native Toolbar + Web Content)** via `@v5md/bridge`.
+This directory contains integration examples for **iOS**, **Android**, **HarmonyOS**, **Flutter**, **React Native**, **UniApp**, and **Capacitor**, demonstrating **Mode B (Native Toolbar + Web Content)** via `@v5md/bridge`.
 
 ## Examples
 
@@ -10,14 +10,15 @@ This directory contains integration examples for **iOS**, **Android**, **Flutter
 | --- | --- | --- | --- |
 | iOS | [`ios/`](ios/README.en.md) | Swift + SwiftUI + `WKWebView` | `WKScriptMessageHandler` (`v5md`) |
 | Android | [`android/`](android/README.en.md) | Kotlin + Jetpack Compose + `WebView` | `@JavascriptInterface` (`V5mdAndroid`) |
+| HarmonyOS | [`harmonyos/`](harmonyos/README.en.md) | ArkTS + ArkUI + `ArkWeb` | `javaScriptProxy` (`V5mdHarmony`) |
 | Flutter | [`flutter/`](flutter/README.en.md) | Dart + `webview_flutter` | `JavaScriptChannel` (`V5mdFlutter`) |
 | React Native | [`react-native/`](react-native/README.en.md) | TypeScript + `react-native-webview` | `ReactNativeWebView.postMessage` |
 | UniApp | [`uniapp/`](uniapp/README.en.md) | Vue 3 `<script setup>` + `<web-view>` | `uni.postMessage` + `evalJS` |
 | Capacitor | [`capacitor/`](capacitor/README.en.md) | TypeScript + Vite + Capacitor Plugins | Custom `BridgeTransport` wired to native plugins |
 
-## Syncing Offline WebView Assets (iOS / Android / Flutter / React Native / UniApp)
+## Syncing Offline WebView Assets (iOS / Android / HarmonyOS / Flutter / React Native / UniApp)
 
-Except for Capacitor (which bundles `@v5md/view` and `@v5md/bridge` directly in its web layer), the other 5 platforms load the standalone offline `embed.html` bundle built from `playground-mobile` (no phone frame, includes `@v5md/bridge` and all official plugins).
+Except for Capacitor (which bundles `@v5md/view` and `@v5md/bridge` directly in its web layer), the other 6 platforms load the standalone offline `embed.html` bundle built from `playground-mobile` (no phone frame, includes `@v5md/bridge` and all official plugins).
 
 Run from the repository root:
 

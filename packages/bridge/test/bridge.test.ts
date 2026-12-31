@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createExportPlugin } from '@v5md/plugin-export'
 import {
   BRIDGE_PROTOCOL_VERSION,
+  createAutoTransport,
   detectPlatform,
   mountBridge,
   type BridgeMessage,
@@ -35,11 +36,69 @@ describe('@v5md/bridge', () => {
     expect(detectPlatform({ V5mdFlutter: { postMessage: vi.fn() } } as unknown as Window)).toBe('flutter')
     expect(detectPlatform({ uni: { postMessage: vi.fn() } } as unknown as Window)).toBe('uniapp')
     expect(detectPlatform({ Capacitor: { isNativePlatform: () => true } } as unknown as Window)).toBe('capacitor')
+    expect(detectPlatform({ V5mdHarmony: { postMessage: vi.fn() } } as unknown as Window)).toBe('harmonyos')
+    expect(
+      detectPlatform({ CustomHarmony: { postMessage: vi.fn() } } as unknown as Window, {
+        harmonyInterface: 'CustomHarmony',
+      }),
+    ).toBe('harmonyos')
     expect(
       detectPlatform({ webkit: { messageHandlers: { v5md: { postMessage: vi.fn() } } } } as unknown as Window),
     ).toBe('ios')
     expect(detectPlatform({ V5mdAndroid: { postMessage: vi.fn() } } as unknown as Window)).toBe('android')
     expect(detectPlatform({} as unknown as Window)).toBe('iframe')
+  })
+
+  it('posts and receives messages through HarmonyOS ArkWeb javaScriptProxy transport', () => {
+    const postMessage = vi.fn()
+    const listeners = new Map<string, Set<EventListener>>()
+    const fakeWin = {
+      V5mdHarmony: { postMessage },
+      addEventListener(type: string, listener: EventListener) {
+        let set = listeners.get(type)
+        if (!set) {
+          set = new Set()
+          listeners.set(type, set)
+        }
+        set.add(listener)
+      },
+      removeEventListener(type: string, listener: EventListener) {
+        listeners.get(type)?.delete(listener)
+      },
+    } as unknown as Window & { __v5mdBridgeReceive?: (raw: unknown) => void }
+
+    const transport = createAutoTransport({ win: fakeWin })
+    expect(transport.platform).toBe('harmonyos')
+
+    const received: BridgeMessage[] = []
+    const unsubscribe = transport.subscribe((msg) => received.push(msg))
+
+    const outgoing: BridgeMessage = {
+      v: BRIDGE_PROTOCOL_VERSION,
+      kind: 'event',
+      event: 'event.haptic',
+      payload: { style: 'light' },
+    }
+    transport.post(outgoing)
+    expect(postMessage).toHaveBeenCalledWith(JSON.stringify(outgoing))
+
+    fakeWin.__v5mdBridgeReceive?.({
+      v: BRIDGE_PROTOCOL_VERSION,
+      kind: 'request',
+      id: 'oh-1',
+      method: 'editor.undo',
+    })
+    expect(received).toEqual([
+      {
+        v: BRIDGE_PROTOCOL_VERSION,
+        kind: 'request',
+        id: 'oh-1',
+        method: 'editor.undo',
+      },
+    ])
+
+    unsubscribe()
+    expect(fakeWin.__v5mdBridgeReceive).toBeUndefined()
   })
 
   it('mounts in Mode B by default, emits ready, and handles native RPC commands', async () => {

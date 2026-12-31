@@ -1,5 +1,5 @@
 import type { TableCommand } from '@v5md/core'
-import { Editor, type EditorLayout, type EditorOptions, type SelectionToolbarState } from '@v5md/view'
+import { Editor, type ContentPadding, type EditorLayout, type EditorOptions, type SelectionToolbarState } from '@v5md/view'
 import {
   BRIDGE_PROTOCOL_VERSION,
   type BridgeExportPayload,
@@ -237,6 +237,9 @@ export class V5mdBridge {
         if (typeof params.layout === 'string') this.editor.setLayout(params.layout as EditorLayout)
         if (typeof params.toolbar === 'boolean') this.editor.setToolbarVisible(params.toolbar)
         if (typeof params.outline === 'boolean') this.editor.setOutlineVisible(params.outline)
+        if ('contentPadding' in params) {
+          this.editor.setContentPadding(params.contentPadding as ContentPadding | null | undefined)
+        }
         if (typeof params.lazyContentSync === 'boolean') this.lazyContentSync = params.lazyContentSync
         if (typeof params.value === 'string') this.editor.setMarkdown(params.value)
         return { selectionState: this.editor.getSelectionState() }
@@ -306,6 +309,10 @@ export class V5mdBridge {
       case 'editor.setTheme': {
         this.editor.setTheme(String(params.theme ?? ''))
         return { theme: this.editor.getTheme() }
+      }
+      case 'editor.setContentPadding': {
+        this.editor.setContentPadding((params.padding ?? params.contentPadding) as ContentPadding | null | undefined)
+        return { contentPadding: this.editor.getContentPadding() }
       }
       case 'editor.setEditable': {
         this.editor.setEditable(Boolean(params.editable))

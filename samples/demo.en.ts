@@ -220,6 +220,7 @@ The fence language is \`video\` / \`audio\`; the body is the source address, and
 | \`src\` | Direct media URL. Relative paths (e.g. \`assets/clip.mp4\`) resolve against the page URL |
 | \`poster\` | Poster image shown before playback and on fallback covers |
 | \`title\` | Caption displayed below the player and used as \`aria-label\` |
+| \`titleAlign\` | Title horizontal alignment: \`left\`, \`center\` or \`right\`; defaults to \`center\` |
 | \`width\` | Player width as pixel number (e.g. \`640\`) or CSS length (\`px\`, \`%\`, \`rem\`, \`em\`, \`vw\`, etc.) |
 | \`height\` | Player height as pixel number (e.g. \`360\`) or CSS length (\`px\`, \`%\`, \`rem\`, \`em\`, \`vh\`, etc.) |
 | \`align\` | Horizontal alignment: \`left\`, \`center\` or \`right\`; defaults to \`center\` and takes effect with \`width\` |

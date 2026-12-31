@@ -2,7 +2,7 @@
 
 [English](README.en.md) | 简体中文
 
-本目录包含面向 **iOS**、**Android**、**Flutter**、**React Native**、**UniApp** 与 **Capacitor** 的集成示例，展示如何通过 `@v5md/bridge` 在原生 App 中实现 **模式 B（原生工具条 + Web 正文）**。
+本目录包含面向 **iOS**、**Android**、**HarmonyOS（鸿蒙）**、**Flutter**、**React Native**、**UniApp** 与 **Capacitor** 的集成示例，展示如何通过 `@v5md/bridge` 在原生 App 中实现 **模式 B（原生工具条 + Web 正文）**。
 
 ## 示例目录
 
@@ -10,14 +10,15 @@
 | --- | --- | --- | --- |
 | iOS | [`ios/`](ios/README.md) | Swift + SwiftUI + `WKWebView` | `WKScriptMessageHandler` (`v5md`) |
 | Android | [`android/`](android/README.md) | Kotlin + Jetpack Compose + `WebView` | `@JavascriptInterface` (`V5mdAndroid`) |
+| HarmonyOS | [`harmonyos/`](harmonyos/README.md) | ArkTS + ArkUI + `ArkWeb` | `javaScriptProxy` (`V5mdHarmony`) |
 | Flutter | [`flutter/`](flutter/README.md) | Dart + `webview_flutter` | `JavaScriptChannel` (`V5mdFlutter`) |
 | React Native | [`react-native/`](react-native/README.md) | TypeScript + `react-native-webview` | `ReactNativeWebView.postMessage` |
 | UniApp | [`uniapp/`](uniapp/README.md) | Vue 3 `<script setup>` + `<web-view>` | `uni.postMessage` + `evalJS` |
 | Capacitor | [`capacitor/`](capacitor/README.md) | TypeScript + Vite + Capacitor Plugins | 自定义 `BridgeTransport` 直连原生插件 |
 
-## 离线宿主资源同步（iOS / Android / Flutter / React Native / UniApp）
+## 离线宿主资源同步（iOS / Android / HarmonyOS / Flutter / React Native / UniApp）
 
-除 Capacitor 直接在 Web 层打包 `@v5md/view` 与 `@v5md/bridge` 外，其余 5 个平台均加载 `playground-mobile` 构建出的纯 WebView 离线包 `embed.html`（无手机演示外框，内置 `@v5md/bridge` 与全套插件）。
+除 Capacitor 直接在 Web 层打包 `@v5md/view` 与 `@v5md/bridge` 外，其余 6 个平台均加载 `playground-mobile` 构建出的纯 WebView 离线包 `embed.html`（无手机演示外框，内置 `@v5md/bridge` 与全套插件）。
 
 在仓库根目录执行：
 
@@ -26,7 +27,7 @@ npm run build:mobile
 node examples/sync-embed.mjs
 ```
 
-脚本会将 `playground-mobile/dist/embed.html` 与 `assets/` 自动复制到 5 个示例项目的本地资源目录（这些复制产物已加入 `.gitignore`）。
+脚本会将 `playground-mobile/dist/embed.html` 与 `assets/` 自动复制到 6 个示例项目的本地资源目录（这些复制产物已加入 `.gitignore`）。
 
 ## 统一接入能力
 

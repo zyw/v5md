@@ -63,6 +63,7 @@ src=https://cdn.example.com/clip.mp4 poster=cover.jpg title="发布会回放" wi
 | `src` | 视频直链。相对路径（如 `assets/clip.mp4`）按页面地址解析 |
 | `poster` | 封面图，播放前和无法播放时显示 |
 | `title` | 标题，显示在播放器下方，同时作为 `aria-label` |
+| `titleAlign` | 标题水平对齐：`left` / `center` / `right`，默认 `center`（亦支持 `title-align`） |
 | `width` | 播放器宽度，支持纯数字像素（如 `640`）或带单位（`px` / `%` / `rem` / `em` / `vw` 等，如 `80%`） |
 | `height` | 播放器高度，支持纯数字像素（如 `360`）或带单位（`px` / `%` / `rem` / `em` / `vh` 等） |
 | `align` | 播放器水平对齐：`left` / `center` / `right`，默认 `center`；配合 `width` 生效 |

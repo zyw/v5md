@@ -18,6 +18,7 @@ if (!fs.existsSync(embedHtml)) {
 const targets = [
   path.join(__dirname, 'ios', 'Resources', 'v5md'),
   path.join(__dirname, 'android', 'app', 'src', 'main', 'assets', 'v5md'),
+  path.join(__dirname, 'harmonyos', 'entry', 'src', 'main', 'resources', 'rawfile', 'v5md'),
   path.join(__dirname, 'flutter', 'assets', 'v5md'),
   path.join(__dirname, 'react-native', 'assets', 'v5md'),
   path.join(__dirname, 'uniapp', 'hybrid', 'html', 'v5md'),

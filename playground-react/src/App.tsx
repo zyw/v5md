@@ -8,10 +8,13 @@ import { createMindmapPlugin } from '@v5md/plugin-mindmap'
 import { createTypographyPlugin, type TypographyApi } from '@v5md/plugin-typography'
 import { createVideoPlugin } from '@v5md/plugin-video'
 import {
+  DEFAULT_PLAYGROUND_PADDING,
   detectPlaygroundLocale,
+  PLAYGROUND_PADDING_PRESETS,
   playgroundCopy,
   PLAYGROUND_THEME_GROUPS,
   type PlaygroundLocale,
+  type PlaygroundPadding,
   type PlaygroundThemeId,
 } from '@v5md/playground-ui'
 import '@v5md/view/theme.css'
@@ -33,6 +36,8 @@ export function App() {
   const [outlineSticky, setOutlineSticky] = useState(true)
   const [showLineNumbers, setShowLineNumbers] = useState(true)
   const [fontSize, setFontSize] = useState(15)
+  const [contentPadding, setContentPadding] = useState<PlaygroundPadding>(() => ({ ...DEFAULT_PLAYGROUND_PADDING }))
+  const [paddingMenuOpen, setPaddingMenuOpen] = useState(false)
   const [theme, setTheme] = useState<PlaygroundThemeId>('paper')
   const [themeMenuOpen, setThemeMenuOpen] = useState(false)
   type ExportKind = 'markdown' | 'html' | 'image' | 'pdf'
@@ -42,6 +47,7 @@ export function App() {
   } | null>(null)
   const exportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [showScrollTop, setShowScrollTop] = useState(false)
+  const paddingMenuRef = useRef<HTMLDivElement | null>(null)
   const themeMenuRef = useRef<HTMLDivElement | null>(null)
 
   const plugins = useMemo(
@@ -70,12 +76,17 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    if (!themeMenuOpen) return
+    if (!themeMenuOpen && !paddingMenuOpen) return
     const onPointerDown = (event: MouseEvent) => {
-      if (!themeMenuRef.current?.contains(event.target as Node)) setThemeMenuOpen(false)
+      const target = event.target as Node
+      if (themeMenuOpen && !themeMenuRef.current?.contains(target)) setThemeMenuOpen(false)
+      if (paddingMenuOpen && !paddingMenuRef.current?.contains(target)) setPaddingMenuOpen(false)
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setThemeMenuOpen(false)
+      if (event.key === 'Escape') {
+        setThemeMenuOpen(false)
+        setPaddingMenuOpen(false)
+      }
     }
     window.addEventListener('mousedown', onPointerDown)
     window.addEventListener('keydown', onKeyDown)
@@ -83,7 +94,7 @@ export function App() {
       window.removeEventListener('mousedown', onPointerDown)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [themeMenuOpen])
+  }, [themeMenuOpen, paddingMenuOpen])
 
   function changeLocale(next: PlaygroundLocale) {
     if (next === locale) return
@@ -107,6 +118,24 @@ export function App() {
     setThemeMenuOpen(false)
     editor?.setTheme(next)
   }
+
+  function updatePaddingSide(side: keyof PlaygroundPadding, raw: string) {
+    const parsed = raw === '' ? 0 : Number(raw)
+    if (!Number.isFinite(parsed)) return
+    const value = Math.min(160, Math.max(0, Math.round(parsed)))
+    setContentPadding((prev) => ({ ...prev, [side]: value }))
+  }
+
+  function isPaddingPresetActive(preset: PlaygroundPadding) {
+    return (
+      contentPadding.top === preset.top &&
+      contentPadding.right === preset.right &&
+      contentPadding.bottom === preset.bottom &&
+      contentPadding.left === preset.left
+    )
+  }
+
+  const hasCustomPadding = !isPaddingPresetActive(DEFAULT_PLAYGROUND_PADDING)
 
   async function exportFile(kind: 'markdown' | 'html' | 'image' | 'pdf') {
     if (!exporter) return
@@ -215,7 +244,10 @@ export function App() {
                 const next = !sourceMode
                 setSourceMode(next)
                 editor?.setSourceMode(next)
-                if (next) setPreview(false)
+                if (next) {
+                  setPreview(false)
+                  setPaddingMenuOpen(false)
+                }
               }}
             >
               {copy.source}
@@ -292,6 +324,66 @@ export function App() {
               A+
             </button>
           </div>
+          <div className="control-group padding-menu" ref={paddingMenuRef} role="group" aria-label={copy.paddingGroup}>
+            <button
+              type="button"
+              className="chip chip-padding"
+              aria-haspopup="dialog"
+              aria-expanded={paddingMenuOpen}
+              aria-pressed={hasCustomPadding}
+              disabled={sourceMode}
+              onClick={() => {
+                setThemeMenuOpen(false)
+                setPaddingMenuOpen((open) => !open)
+              }}
+            >
+              <span>{copy.paddingGroup}</span>
+            </button>
+            {paddingMenuOpen ? (
+              <div className="padding-popover" role="dialog" aria-label={copy.paddingGroup}>
+                <div className="padding-presets" role="group" aria-label={copy.paddingGroup}>
+                  {PLAYGROUND_PADDING_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className="chip padding-preset"
+                      aria-pressed={isPaddingPresetActive(preset.value)}
+                      onClick={() => setContentPadding({ ...preset.value })}
+                    >
+                      {copy.paddingPreset(preset.id)}
+                    </button>
+                  ))}
+                </div>
+                <div className="padding-grid">
+                  {(
+                    [
+                      ['top', copy.paddingTop],
+                      ['bottom', copy.paddingBottom],
+                      ['left', copy.paddingLeft],
+                      ['right', copy.paddingRight],
+                    ] as const
+                  ).map(([side, label]) => (
+                    <label key={side} className="padding-field">
+                      <span className="padding-field-label">{label}</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={160}
+                        step={4}
+                        inputMode="numeric"
+                        aria-label={`${copy.paddingGroup} ${label}`}
+                        value={contentPadding[side]}
+                        onChange={(event) => updatePaddingSide(side, event.target.value)}
+                      />
+                      <span className="padding-unit" aria-hidden="true">
+                        px
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
           <div className="control-group theme-menu" ref={themeMenuRef} role="group" aria-label={copy.themeGroup}>
             <button
               type="button"
@@ -299,7 +391,10 @@ export function App() {
               aria-label={copy.themeGroup}
               aria-haspopup="menu"
               aria-expanded={themeMenuOpen}
-              onClick={() => setThemeMenuOpen((open) => !open)}
+              onClick={() => {
+                setPaddingMenuOpen(false)
+                setThemeMenuOpen((open) => !open)
+              }}
             >
               <span className="theme-swatch" data-scheme={copy.themeScheme(theme)} aria-hidden="true" />
               <span>{copy.themeLabel(theme)}</span>
@@ -384,6 +479,7 @@ export function App() {
           onChange={setMarkdown}
           locale={locale}
           theme={theme}
+          contentPadding={contentPadding}
           placeholder={copy.placeholder}
           editable={!preview}
           plugins={plugins}

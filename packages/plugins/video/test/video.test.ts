@@ -80,6 +80,53 @@ describe('@v5md/plugin-video', () => {
     editor.destroy()
   })
 
+  it('parses titleAlign with center as default and applies it to the caption', async () => {
+    expect(parseVideoBlock('clip.mp4').titleAlign).toBe('center')
+    expect(parseVideoBlock('src=clip.mp4 titleAlign=bogus').titleAlign).toBe('center')
+    expect(parseVideoBlock('src=clip.mp4 titleAlign=left').titleAlign).toBe('left')
+    expect(parseVideoBlock('src=clip.mp4 title-align=RIGHT').titleAlign).toBe('right')
+    expect(parseVideoBlock('{"src":"clip.mp4","titleAlign":"right"}').titleAlign).toBe('right')
+    expect(parseVideoBlock('{"src":"clip.mp4","title-align":"left"}').titleAlign).toBe('left')
+    expect(serializeVideoBlock('clip.mp4', { title: '演示', titleAlign: 'center' })).toBe('src=clip.mp4 title=演示')
+    expect(serializeVideoBlock('clip.mp4', { title: '演示', titleAlign: 'left' })).toBe(
+      'src=clip.mp4 title=演示 titleAlign=left',
+    )
+    expect(serializeVideoBlock('clip.mp4', { title: '演示', titleAlign: 'right' })).toBe(
+      'src=clip.mp4 title=演示 titleAlign=right',
+    )
+
+    const { element, editor } = mount(fence('video', 'src=clip.mp4 title=演示'))
+    const video = element.querySelector<HTMLVideoElement>('.v5-video-preview > video')!
+    const caption = element.querySelector<HTMLElement>('.v5-video-caption')!
+    expect(caption.dataset.align).toBe('center')
+
+    // Editing nearby text preserves the player and caption alignment.
+    editor.setMarkdown('# t\n\n' + fence('video', 'src=clip.mp4 title=演示'))
+    expect(element.querySelector('.v5-video-preview > video')).toBe(video)
+    expect(element.querySelector<HTMLElement>('.v5-video-caption')?.dataset.align).toBe('center')
+
+    editor.setMarkdown(fence('video', 'src=clip.mp4 title=演示 titleAlign=left'))
+    expect(element.querySelectorAll('video')).toHaveLength(1)
+    expect(element.querySelector<HTMLElement>('.v5-video-caption')?.dataset.align).toBe('left')
+
+    editor.setMarkdown(fence('video', 'src=clip.mp4 title=演示 title-align=right'))
+    expect(element.querySelectorAll('video')).toHaveLength(1)
+    expect(element.querySelector<HTMLElement>('.v5-video-caption')?.dataset.align).toBe('right')
+
+    const api = editor.getPlugin<VideoApi>('video')?.api
+    editor.setMarkdown('')
+    expect(api?.insert('clip.mp4', { title: 'API', titleAlign: 'left' })).toBe(true)
+    expect(editor.getMarkdown()).toContain('title=API titleAlign=left')
+    expect(element.querySelector<HTMLElement>('.v5-video-caption')?.dataset.align).toBe('left')
+
+    editor.setMarkdown('')
+    await editor.runCommand('video.insert', 'clip.mp4', { title: 'CMD', titleAlign: 'right' })
+    expect(editor.getMarkdown()).toContain('title=CMD titleAlign=right')
+    expect(element.querySelector<HTMLElement>('.v5-video-caption')?.dataset.align).toBe('right')
+
+    editor.destroy()
+  })
+
   it('round-trips through serializeVideoBlock', () => {
     const source = serializeVideoBlock('clip.mp4', { poster: 'cover one.png', title: '演示', start: 12.4 })
     expect(source).toBe('src=clip.mp4 poster="cover one.png" title=演示 start=12s')

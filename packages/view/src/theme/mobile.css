@@ -6,7 +6,16 @@
 }
 
 .v5md[data-layout='mobile'] .v5-doc {
-  padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 64px);
+  padding: var(--v5-doc-padding-top, 16px) var(--v5-doc-padding-right, 16px)
+    var(--v5-doc-padding-bottom, calc(env(safe-area-inset-bottom, 0px) + 64px)) var(--v5-doc-padding-left, 16px);
+}
+
+.v5md.v5-source-mode[data-layout='mobile'] .v5-doc {
+  padding: 0;
+}
+
+.v5md.v5-source-mode[data-layout='mobile'] .v5-doc .v5-source-doc {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
 }
 
 .v5md[data-layout='mobile'] .v5md-find input {

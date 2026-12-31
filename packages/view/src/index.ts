@@ -2,9 +2,12 @@ import 'katex/dist/katex.min.css'
 
 export { Editor } from './editor/editor.js'
 export type {
+  ContentPadding,
+  ContentPaddingEdges,
   EditorLayout,
   EditorOptions,
   FindRequest,
+  PaddingValue,
   SelectionToolbarState,
   ToolbarPlacement,
 } from './editor/editor.js'

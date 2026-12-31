@@ -9,10 +9,13 @@ import { createMindmapPlugin } from '@v5md/plugin-mindmap'
 import { createTypographyPlugin, type TypographyApi } from '@v5md/plugin-typography'
 import { createVideoPlugin } from '@v5md/plugin-video'
 import {
+  DEFAULT_PLAYGROUND_PADDING,
   detectPlaygroundLocale,
+  PLAYGROUND_PADDING_PRESETS,
   playgroundCopy,
   PLAYGROUND_THEME_GROUPS,
   type PlaygroundLocale,
+  type PlaygroundPadding,
   type PlaygroundThemeId,
 } from '@v5md/playground-ui'
 import '@v5md/view/theme.css'
@@ -33,6 +36,10 @@ const toolbarSticky = ref(true)
 const outlineSticky = ref(true)
 const showLineNumbers = ref(true)
 const fontSize = ref(15)
+const contentPadding = ref<PlaygroundPadding>({ ...DEFAULT_PLAYGROUND_PADDING })
+const paddingMenuOpen = ref(false)
+const paddingMenuEl = ref<HTMLElement | null>(null)
+const paddingPresets = PLAYGROUND_PADDING_PRESETS
 const theme = ref<PlaygroundThemeId>('paper')
 const themeMenuOpen = ref(false)
 const themeMenuEl = ref<HTMLElement | null>(null)
@@ -92,13 +99,47 @@ function changeTheme(next: PlaygroundThemeId) {
   editor.value?.setTheme(next)
 }
 
-function onThemeMenuPointerDown(event: MouseEvent) {
-  if (!themeMenuOpen.value) return
-  if (!themeMenuEl.value?.contains(event.target as Node)) themeMenuOpen.value = false
+function updatePaddingSide(side: keyof PlaygroundPadding, raw: string) {
+  const parsed = raw === '' ? 0 : Number(raw)
+  if (!Number.isFinite(parsed)) return
+  const value = Math.min(160, Math.max(0, Math.round(parsed)))
+  contentPadding.value = { ...contentPadding.value, [side]: value }
 }
 
-function onThemeMenuKeyDown(event: KeyboardEvent) {
-  if (event.key === 'Escape') themeMenuOpen.value = false
+function applyPaddingPreset(preset: PlaygroundPadding) {
+  contentPadding.value = { ...preset }
+}
+
+function isPaddingPresetActive(preset: PlaygroundPadding) {
+  const current = contentPadding.value
+  return (
+    current.top === preset.top &&
+    current.right === preset.right &&
+    current.bottom === preset.bottom &&
+    current.left === preset.left
+  )
+}
+
+const hasCustomPadding = computed(() => !isPaddingPresetActive(DEFAULT_PLAYGROUND_PADDING))
+
+const paddingFields = computed(() => [
+  { side: 'top' as const, label: copy.value.paddingTop },
+  { side: 'bottom' as const, label: copy.value.paddingBottom },
+  { side: 'left' as const, label: copy.value.paddingLeft },
+  { side: 'right' as const, label: copy.value.paddingRight },
+])
+
+function onMenuPointerDown(event: MouseEvent) {
+  const target = event.target as Node
+  if (themeMenuOpen.value && !themeMenuEl.value?.contains(target)) themeMenuOpen.value = false
+  if (paddingMenuOpen.value && !paddingMenuEl.value?.contains(target)) paddingMenuOpen.value = false
+}
+
+function onMenuKeyDown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    themeMenuOpen.value = false
+    paddingMenuOpen.value = false
+  }
 }
 
 async function exportFile(kind: ExportKind) {
@@ -130,7 +171,10 @@ function exportButtonLabel(kind: ExportKind, fallback: string) {
 function toggleSource() {
   sourceMode.value = !sourceMode.value
   editor.value?.setSourceMode(sourceMode.value)
-  if (sourceMode.value) preview.value = false
+  if (sourceMode.value) {
+    preview.value = false
+    paddingMenuOpen.value = false
+  }
 }
 
 function togglePreview() {
@@ -185,15 +229,15 @@ function scrollToTop() {
 onMounted(() => {
   onWindowScroll()
   window.addEventListener('scroll', onWindowScroll, { passive: true })
-  window.addEventListener('mousedown', onThemeMenuPointerDown)
-  window.addEventListener('keydown', onThemeMenuKeyDown)
+  window.addEventListener('mousedown', onMenuPointerDown)
+  window.addEventListener('keydown', onMenuKeyDown)
 })
 
 onUnmounted(() => {
   clearExportTimer()
   window.removeEventListener('scroll', onWindowScroll)
-  window.removeEventListener('mousedown', onThemeMenuPointerDown)
-  window.removeEventListener('keydown', onThemeMenuKeyDown)
+  window.removeEventListener('mousedown', onMenuPointerDown)
+  window.removeEventListener('keydown', onMenuKeyDown)
 })
 </script>
 
@@ -274,6 +318,52 @@ onUnmounted(() => {
             A+
           </button>
         </div>
+        <div ref="paddingMenuEl" class="control-group padding-menu" role="group" :aria-label="copy.paddingGroup">
+          <button
+            type="button"
+            class="chip chip-padding"
+            aria-haspopup="dialog"
+            :aria-expanded="paddingMenuOpen"
+            :aria-pressed="hasCustomPadding"
+            :disabled="sourceMode"
+            @click="
+              themeMenuOpen = false;
+              paddingMenuOpen = !paddingMenuOpen
+            "
+          >
+            <span>{{ copy.paddingGroup }}</span>
+          </button>
+          <div v-if="paddingMenuOpen" class="padding-popover" role="dialog" :aria-label="copy.paddingGroup">
+            <div class="padding-presets" role="group" :aria-label="copy.paddingGroup">
+              <button
+                v-for="preset in paddingPresets"
+                :key="preset.id"
+                type="button"
+                class="chip padding-preset"
+                :aria-pressed="isPaddingPresetActive(preset.value)"
+                @click="applyPaddingPreset(preset.value)"
+              >
+                {{ copy.paddingPreset(preset.id) }}
+              </button>
+            </div>
+            <div class="padding-grid">
+              <label v-for="field in paddingFields" :key="field.side" class="padding-field">
+                <span class="padding-field-label">{{ field.label }}</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="160"
+                  step="4"
+                  inputmode="numeric"
+                  :aria-label="`${copy.paddingGroup} ${field.label}`"
+                  :value="contentPadding[field.side]"
+                  @input="updatePaddingSide(field.side, ($event.target as HTMLInputElement).value)"
+                />
+                <span class="padding-unit" aria-hidden="true">px</span>
+              </label>
+            </div>
+          </div>
+        </div>
         <div ref="themeMenuEl" class="control-group theme-menu" role="group" :aria-label="copy.themeGroup">
           <button
             type="button"
@@ -281,7 +371,10 @@ onUnmounted(() => {
             :aria-label="copy.themeGroup"
             aria-haspopup="menu"
             :aria-expanded="themeMenuOpen"
-            @click="themeMenuOpen = !themeMenuOpen"
+            @click="
+              paddingMenuOpen = false;
+              themeMenuOpen = !themeMenuOpen
+            "
           >
             <span class="theme-swatch" :data-scheme="copy.themeScheme(theme)" aria-hidden="true"></span>
             <span>{{ copy.themeLabel(theme) }}</span>
@@ -360,6 +453,7 @@ onUnmounted(() => {
         v-model="markdown"
         :locale="locale"
         :theme="theme"
+        :content-padding="contentPadding"
         :placeholder="copy.placeholder"
         :editable="!preview"
         :plugins="plugins"
@@ -603,9 +697,87 @@ body {
   text-align: center;
 }
 
-.theme-menu {
+.theme-menu,
+.padding-menu {
   position: relative;
   z-index: 1;
+}
+
+.padding-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  width: 224px;
+  padding: 10px;
+  border: 1px solid rgb(20 32 28 / 10%);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 90%) inset,
+    0 14px 36px rgb(20 32 28 / 14%);
+}
+
+.padding-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.padding-preset {
+  padding: 5px 4px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.padding-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.padding-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid rgb(20 32 28 / 10%);
+  border-radius: 8px;
+  background: #f8faf9;
+}
+
+.padding-field:focus-within {
+  border-color: rgb(15 118 110 / 45%);
+  background: #fff;
+}
+
+.padding-field-label {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.padding-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+
+.padding-unit {
+  flex: none;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .theme-popover {

@@ -118,6 +118,34 @@ describe('theme isolation', () => {
     expect(findRule).not.toMatch(/flex:\s*1\s+0\s+100%/)
   })
 
+  it('renders source mode flush without outer padding, border, or radius', () => {
+    const clean = CSS.replace(/\/\*[\s\S]*?\*\//g, '')
+    const docRule = /\.v5md\.v5-source-mode \.v5-doc\s*\{([^}]*)\}/.exec(clean)?.[1] ?? ''
+    const sourceRule = /\.v5md \.v5-doc \.v5-source-doc\s*\{([^}]*)\}/.exec(clean)?.[1] ?? ''
+    expect(docRule).toContain('padding: 0')
+    expect(sourceRule).toContain('border: 0')
+    expect(sourceRule).toContain('border-radius: 0')
+  })
+
+  it('exposes CSS custom properties for WYSIWYG document padding on all four sides', () => {
+    const clean = CSS.replace(/\/\*[\s\S]*?\*\//g, '')
+    const docRule = /\.v5md \.v5-doc\s*\{([^}]*)\}/.exec(clean)?.[1] ?? ''
+    expect(docRule).toContain('--v5-doc-padding-top')
+    expect(docRule).toContain('--v5-doc-padding-right')
+    expect(docRule).toContain('--v5-doc-padding-bottom')
+    expect(docRule).toContain('--v5-doc-padding-left')
+  })
+
+  it('keeps source line numbers single-line and border-box sized under host resets', () => {
+    // Host pages commonly apply `* { box-sizing: border-box }`; subtracting padding-right
+    // from width as well shrinks the content box below N digits and wraps 3+ digit numbers.
+    const clean = CSS.replace(/\/\*[\s\S]*?\*\//g, '')
+    const rule = /\.v5md \.v5-doc \.v5-source-number\s*\{([^}]*)\}/.exec(clean)?.[1] ?? ''
+    expect(rule).toContain('box-sizing: border-box')
+    expect(rule).toContain('width: var(--v5-source-gutter)')
+    expect(rule).toContain('white-space: nowrap')
+  })
+
   it('keeps content rules under the document element', () => {
     const heads = selectors(CSS)
     const panels = ['.v5-outline', '.v5-toolbar', '.v5md-find', '.v5-tablebar', '.v5-slash-menu', '.v5-block-menu']

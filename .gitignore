@@ -3,6 +3,8 @@ dist
 *.tsbuildinfo
 .DS_Store
 .vite
+.env.local
+.env.*.local
 examples/ios/Resources/v5md
 examples/android/app/src/main/assets/v5md
 examples/harmonyos/entry/src/main/resources/rawfile/v5md

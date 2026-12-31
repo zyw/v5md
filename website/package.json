@@ -7,7 +7,13 @@
   "scripts": {
     "dev": "vite --port 5176",
     "build": "vite build",
-    "preview": "vite preview --port 4176"
+    "preview": "vite preview --port 4176",
+    "deploy": "vite build && bubo-deploy"
+  },
+  "bubo": {
+    "endpoint": "https://bubo-admin.v5ai.xin",
+    "site": "v5md_website",
+    "dir": "dist"
   },
   "dependencies": {
     "@v5md/core": "0.1.1",
@@ -30,6 +36,7 @@
     "@vitejs/plugin-react": "^5.0.0",
     "@vitejs/plugin-vue": "^6.0.0",
     "typescript": "^5.9.0",
-    "vite": "^7.0.0"
+    "vite": "^7.0.0",
+    "@v5ai/bubo-deploy": "^0.1.2"
   }
 }

@@ -212,7 +212,6 @@
           <a class="nav-link" href="#features">能力</a>
           <a class="nav-link" href="#themes">主题</a>
           <a class="nav-link" href="#install">安装</a>
-          <a class="nav-link" href="#feedback">反馈</a>
           <div class="nav-samples" role="group" aria-label="Samples 示例">
             <span class="nav-samples-label">Samples</span>
             <a class="nav-sample-pill" href="/samples/vue/">
@@ -1286,21 +1285,6 @@
           </div>
         </div>
       </section>
-      <!-- 评论与问题收集 -->
-      <section class="feedback" id="feedback" data-section>
-        <div class="wrap">
-          <div class="head">
-            <p class="kicker">评论与问题收集</p>
-            <h2>欢迎留言，​或提交问题</h2>
-            <p class="aside">
-              使用中的体验、功能建议或遇到的问题都可以直接留在这里，支持直接粘贴截图上传。
-            </p>
-          </div>
-          <div class="feedback-card" data-frame data-instant>
-            <div id="kf-feedback"></div>
-          </div>
-        </div>
-      </section>
     </main>
 
     <!-- 页脚 -->
@@ -1313,7 +1297,6 @@
         <ul class="foot-col">
           <li><a href="/samples/vue/">Vue 示例</a></li>
           <li><a href="/samples/react/">React 示例</a></li>
-          <li><a href="#feedback">评论与反馈</a></li>
           <li><a href="/llms.txt">llms.txt</a></li>
           <li>
             <a
@@ -1347,17 +1330,5 @@
     </footer>
 
     <script type="module" src="/src/scripts/main.ts"></script>
-    <script
-      defer
-      src="https://kingfisher-api.v5ai.xin/v1/feedback/widget.js"
-      data-site-key="v5md_website"
-      data-mount="#kf-feedback"
-      data-page-path="*"
-      data-theme="auto"
-      data-lang="zh-CN"
-    ></script>
-    
-    <!-- 网站监测 -->
-    <script defer src="https://kingfisher-api.v5ai.xin/v1/collect/probe.js" data-site-key="v5md_website"></script>
   </body>
 </html>

@@ -1176,3 +1176,76 @@ describe('table cell editing', () => {
     editor.destroy()
   })
 })
+
+describe('contentPadding API', () => {
+  it('accepts initial contentPadding and updates CSS custom properties via setContentPadding', () => {
+    const element = document.createElement('div')
+    document.body.append(element)
+    const editor = new Editor({
+      element,
+      value: '# Hello\n',
+      contentPadding: { top: 10, right: 20, bottom: 12, left: '2rem' },
+    })
+
+    expect(editor.getContentPadding()).toEqual({
+      top: '10px',
+      right: '20px',
+      bottom: '12px',
+      left: '2rem',
+    })
+    expect(element.style.getPropertyValue('--v5-doc-padding-top')).toBe('10px')
+    expect(element.style.getPropertyValue('--v5-doc-padding-right')).toBe('20px')
+    expect(element.style.getPropertyValue('--v5-doc-padding-bottom')).toBe('12px')
+    expect(element.style.getPropertyValue('--v5-doc-padding-left')).toBe('2rem')
+
+    editor.setContentPadding(0)
+    expect(editor.getContentPadding()).toEqual({
+      top: '0px',
+      right: '0px',
+      bottom: '0px',
+      left: '0px',
+    })
+    expect(element.style.getPropertyValue('--v5-doc-padding-left')).toBe('0px')
+
+    editor.setContentPadding('12px 24px')
+    expect(editor.getContentPadding()).toEqual({
+      top: '12px',
+      right: '24px',
+      bottom: '12px',
+      left: '24px',
+    })
+
+    editor.setContentPadding('calc(8px + 1rem) 16px 20px')
+    expect(editor.getContentPadding()).toEqual({
+      top: 'calc(8px + 1rem)',
+      right: '16px',
+      bottom: '20px',
+      left: '16px',
+    })
+
+    editor.setContentPadding({ left: 8 })
+    expect(editor.getContentPadding()).toEqual({ left: '8px' })
+    expect(element.style.getPropertyValue('--v5-doc-padding-top')).toBe('')
+    expect(element.style.getPropertyValue('--v5-doc-padding-right')).toBe('')
+    expect(element.style.getPropertyValue('--v5-doc-padding-bottom')).toBe('')
+    expect(element.style.getPropertyValue('--v5-doc-padding-left')).toBe('8px')
+
+    editor.setContentPadding(null)
+    expect(editor.getContentPadding()).toEqual({})
+    expect(element.style.getPropertyValue('--v5-doc-padding-left')).toBe('')
+
+    editor.destroy()
+  })
+
+  it('clears padding custom properties on destroy', () => {
+    const element = document.createElement('div')
+    document.body.append(element)
+    const editor = new Editor({ element, contentPadding: 16 })
+    expect(element.style.getPropertyValue('--v5-doc-padding-top')).toBe('16px')
+    editor.destroy()
+    expect(element.style.getPropertyValue('--v5-doc-padding-top')).toBe('')
+    expect(element.style.getPropertyValue('--v5-doc-padding-right')).toBe('')
+    expect(element.style.getPropertyValue('--v5-doc-padding-bottom')).toBe('')
+    expect(element.style.getPropertyValue('--v5-doc-padding-left')).toBe('')
+  })
+})

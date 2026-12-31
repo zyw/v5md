@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef } from 'react'
-import { Editor, type EditorOptions, type LocaleCode, type ThemeId } from '@v5md/view'
+import { Editor, type ContentPadding, type EditorOptions, type LocaleCode, type ThemeId } from '@v5md/view'
 
 export interface V5EditorProps {
   value: string
@@ -7,6 +7,7 @@ export interface V5EditorProps {
   placeholder?: string
   locale?: LocaleCode | string
   theme?: ThemeId | string
+  contentPadding?: ContentPadding
   className?: string
   editable?: boolean
   plugins?: EditorOptions['plugins']
@@ -33,6 +34,7 @@ export function V5Editor({
   placeholder,
   locale,
   theme,
+  contentPadding,
   onUploadImage,
   onPickImage,
   onFindRequest,
@@ -69,6 +71,7 @@ export function V5Editor({
       placeholder,
       locale,
       theme,
+      contentPadding,
       editable,
       plugins,
       onChange(markdown) {
@@ -117,6 +120,10 @@ export function V5Editor({
   useEffect(() => {
     if (theme !== undefined) editorRef.current?.setTheme(theme)
   }, [theme])
+
+  useEffect(() => {
+    editorRef.current?.setContentPadding(contentPadding)
+  }, [contentPadding])
 
   return <Frame className={['v5md-host', className].filter(Boolean).join(' ')} hostRef={setHost} />
 }

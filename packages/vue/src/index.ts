@@ -1,4 +1,11 @@
-import { Editor, type EditorOptions, type FindRequest, type LocaleCode, type ThemeId } from '@v5md/view'
+import {
+  Editor,
+  type ContentPadding,
+  type EditorOptions,
+  type FindRequest,
+  type LocaleCode,
+  type ThemeId,
+} from '@v5md/view'
 import { defineComponent, h, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'
 
 export const V5Editor = defineComponent({
@@ -8,6 +15,10 @@ export const V5Editor = defineComponent({
     placeholder: { type: String, default: undefined },
     locale: { type: String as PropType<LocaleCode | string>, default: undefined },
     theme: { type: String as PropType<ThemeId | string>, default: undefined },
+    contentPadding: {
+      type: [Number, String, Object] as PropType<ContentPadding>,
+      default: undefined,
+    },
     onUploadImage: {
       type: Function as PropType<EditorOptions['onUploadImage']>,
       default: undefined,
@@ -47,6 +58,7 @@ export const V5Editor = defineComponent({
         placeholder: props.placeholder,
         locale: props.locale,
         theme: props.theme,
+        contentPadding: props.contentPadding,
         onUploadImage: props.onUploadImage ? (file) => props.onUploadImage!(file) : undefined,
         onPickImage: () => {
           const pick = props.onPickImage
@@ -98,6 +110,14 @@ export const V5Editor = defineComponent({
       (theme) => {
         if (theme !== undefined) editor?.setTheme(theme)
       },
+    )
+
+    watch(
+      () => props.contentPadding,
+      (padding) => {
+        editor?.setContentPadding(padding)
+      },
+      { deep: true },
     )
 
     onBeforeUnmount(() => {

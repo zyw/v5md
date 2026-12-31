@@ -70,6 +70,82 @@ import { DEFAULT_THEME, resolveTheme, type ThemeName } from '../theme/theme.js'
 
 export type EditorLayout = 'auto' | 'desktop' | 'mobile'
 export type ToolbarPlacement = 'top' | 'keyboard' | 'none'
+export type PaddingValue = number | string
+
+export interface ContentPaddingEdges {
+  top?: PaddingValue
+  right?: PaddingValue
+  bottom?: PaddingValue
+  left?: PaddingValue
+}
+
+/**
+ * Inner padding around the WYSIWYG document (`.v5-doc`).
+ * - `number`: applies `Npx` to all four sides (e.g. `0` or `24`)
+ * - `string`: CSS padding shorthand (1–4 values, e.g. `'16px 24px'` or `'0'`)
+ * - `ContentPaddingEdges`: set individual sides (`top`, `right`, `bottom`, `left`); omitted sides keep defaults
+ */
+export type ContentPadding = PaddingValue | ContentPaddingEdges
+
+interface NormalizedContentPadding {
+  top?: string
+  right?: string
+  bottom?: string
+  left?: string
+}
+
+const CONTENT_PADDING_SIDES = ['top', 'right', 'bottom', 'left'] as const
+
+function splitCssTokens(value: string): string[] {
+  const tokens: string[] = []
+  let depth = 0
+  let current = ''
+  for (const char of value.trim()) {
+    if (char === '(') depth += 1
+    else if (char === ')') depth = Math.max(0, depth - 1)
+    if (/\s/.test(char) && depth === 0) {
+      if (current) {
+        tokens.push(current)
+        current = ''
+      }
+    } else {
+      current += char
+    }
+  }
+  if (current) tokens.push(current)
+  return tokens
+}
+
+function formatPaddingValue(value: PaddingValue | undefined): string | undefined {
+  if (typeof value === 'number') return Number.isFinite(value) ? `${value}px` : undefined
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    return trimmed ? trimmed : undefined
+  }
+  return undefined
+}
+
+function normalizeContentPadding(padding: ContentPadding | null | undefined): NormalizedContentPadding {
+  if (padding === null || padding === undefined) return {}
+  if (typeof padding === 'number') {
+    const value = formatPaddingValue(padding)
+    return value ? { top: value, right: value, bottom: value, left: value } : {}
+  }
+  if (typeof padding === 'string') {
+    const tokens = splitCssTokens(padding)
+    if (tokens.length === 0) return {}
+    if (tokens.length === 1) return { top: tokens[0], right: tokens[0], bottom: tokens[0], left: tokens[0] }
+    if (tokens.length === 2) return { top: tokens[0], right: tokens[1], bottom: tokens[0], left: tokens[1] }
+    if (tokens.length === 3) return { top: tokens[0], right: tokens[1], bottom: tokens[2], left: tokens[1] }
+    return { top: tokens[0], right: tokens[1], bottom: tokens[2], left: tokens[3] }
+  }
+  const result: NormalizedContentPadding = {}
+  for (const side of CONTENT_PADDING_SIDES) {
+    const formatted = formatPaddingValue(padding[side])
+    if (formatted !== undefined) result[side] = formatted
+  }
+  return result
+}
 
 export interface SelectionToolbarState {
   selection: TextSelection
@@ -116,6 +192,8 @@ export interface EditorOptions {
   outlineSticky?: boolean
   /** Shows line numbers next to the source in source mode. Defaults to true. */
   lineNumbers?: boolean
+  /** Inner padding around the WYSIWYG document (top/right/bottom/left). Does not affect source mode. */
+  contentPadding?: ContentPadding
   editable?: boolean
   onChange?: (markdown: string) => void
   onUploadImage?: (file: File) => string | Promise<string>
@@ -169,6 +247,7 @@ export class Editor {
   private locale: LocaleCode = DEFAULT_LOCALE
   private messages: LocaleMessages = getMessages(DEFAULT_LOCALE)
   private theme: ThemeName = DEFAULT_THEME
+  private contentPadding: NormalizedContentPadding = {}
   private layoutOption: EditorLayout = 'auto'
   private resolvedLayout: 'desktop' | 'mobile' = 'desktop'
   private toolbarPlacementOption?: ToolbarPlacement
@@ -186,6 +265,7 @@ export class Editor {
     this.locale = resolveLocale(options.locale)
     this.messages = getMessages(this.locale)
     this.theme = resolveTheme(options.theme)
+    this.contentPadding = normalizeContentPadding(options.contentPadding)
     this.layoutOption = options.layout ?? 'auto'
     this.toolbarPlacementOption = options.toolbarPlacement
     this.resolvedLayout = this.resolveLayout()
@@ -475,6 +555,23 @@ export class Editor {
     this.applyTheme()
   }
 
+  /** Returns the current custom WYSIWYG document padding overrides (omitted sides use theme defaults). */
+  getContentPadding(): ContentPaddingEdges {
+    return { ...this.contentPadding }
+  }
+
+  /**
+   * Sets the inner padding around the WYSIWYG document (`.v5-doc`).
+   * Pass `null` or `undefined` to restore theme defaults. Does not affect source mode.
+   */
+  setContentPadding(padding: ContentPadding | null | undefined): void {
+    const next = normalizeContentPadding(padding)
+    if (CONTENT_PADDING_SIDES.every((side) => next[side] === this.contentPadding[side])) return
+    this.contentPadding = next
+    this.options.contentPadding = padding ?? undefined
+    this.applyContentPadding()
+  }
+
   /** Switches built-in chrome strings. Plugin labels keep whatever they registered with. */
   setLocale(locale: LocaleCode | string): void {
     const next = resolveLocale(locale)
@@ -604,6 +701,9 @@ export class Editor {
     this.findBar = null
     this.element.replaceChildren()
     this.element.contentEditable = 'false'
+    for (const side of CONTENT_PADDING_SIDES) {
+      this.element.style.removeProperty(`--v5-doc-padding-${side}`)
+    }
   }
 
   toggleBold(): void {
@@ -913,6 +1013,7 @@ export class Editor {
     this.element.classList.add('v5md')
     this.element.lang = this.locale
     this.applyTheme()
+    this.applyContentPadding()
     this.resolvedLayout = this.resolveLayout()
     this.element.dataset.layout = this.resolvedLayout
     this.element.dataset.toolbarPlacement = this.effectiveToolbarPlacement()
@@ -929,6 +1030,14 @@ export class Editor {
 
   private applyTheme(): void {
     this.element.dataset.theme = this.theme
+  }
+
+  private applyContentPadding(): void {
+    for (const side of CONTENT_PADDING_SIDES) {
+      const value = this.contentPadding[side]
+      if (value !== undefined) this.element.style.setProperty(`--v5-doc-padding-${side}`, value)
+      else this.element.style.removeProperty(`--v5-doc-padding-${side}`)
+    }
   }
 
   private syncStickyChrome(): void {

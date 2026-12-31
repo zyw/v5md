@@ -24,6 +24,32 @@ export interface PlaygroundTheme {
   scheme: 'light' | 'dark'
 }
 
+export interface PlaygroundPadding {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
+export interface PlaygroundPaddingPreset {
+  id: 'none' | 'compact' | 'default' | 'spacious'
+  value: PlaygroundPadding
+}
+
+export const DEFAULT_PLAYGROUND_PADDING: PlaygroundPadding = {
+  top: 22,
+  right: 36,
+  bottom: 28,
+  left: 36,
+}
+
+export const PLAYGROUND_PADDING_PRESETS: PlaygroundPaddingPreset[] = [
+  { id: 'none', value: { top: 0, right: 0, bottom: 0, left: 0 } },
+  { id: 'compact', value: { top: 12, right: 16, bottom: 16, left: 16 } },
+  { id: 'default', value: DEFAULT_PLAYGROUND_PADDING },
+  { id: 'spacious', value: { top: 36, right: 56, bottom: 44, left: 56 } },
+]
+
 export interface PlaygroundThemeGroup {
   scheme: PlaygroundTheme['scheme']
   themes: PlaygroundTheme[]
@@ -66,6 +92,12 @@ export interface PlaygroundCopy {
   redo: string
   find: string
   fontGroup: string
+  paddingGroup: string
+  paddingTop: string
+  paddingRight: string
+  paddingBottom: string
+  paddingLeft: string
+  paddingPreset: (id: PlaygroundPaddingPreset['id']) => string
   themeGroup: string
   themeLight: string
   themeDark: string
@@ -102,6 +134,12 @@ const zh: PlaygroundCopy = {
   redo: '重做',
   find: '查找',
   fontGroup: '字号',
+  paddingGroup: '边距',
+  paddingTop: '上',
+  paddingRight: '右',
+  paddingBottom: '下',
+  paddingLeft: '左',
+  paddingPreset: (id) => ({ none: '无', compact: '紧凑', default: '默认', spacious: '宽松' })[id],
   themeGroup: '主题',
   themeLight: '浅色',
   themeDark: '深色',
@@ -138,6 +176,12 @@ const en: PlaygroundCopy = {
   redo: 'Redo',
   find: 'Find',
   fontGroup: 'Font size',
+  paddingGroup: 'Padding',
+  paddingTop: 'Top',
+  paddingRight: 'Right',
+  paddingBottom: 'Bottom',
+  paddingLeft: 'Left',
+  paddingPreset: (id) => ({ none: 'None', compact: 'Compact', default: 'Default', spacious: 'Spacious' })[id],
   themeGroup: 'Theme',
   themeLight: 'Light',
   themeDark: 'Dark',

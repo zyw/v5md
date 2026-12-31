@@ -1,7 +1,7 @@
 # v5md — Full Technical Reference for AI Search Engines
 
 - **Project Name**: v5md
-- **Version**: 0.1.1
+- **Version**: 0.1.2
 - **License**: MIT
 - **Module Format**: Pure ESM (`"type": "module"`)
 - **Repository**: https://github.com/zyw/v5md

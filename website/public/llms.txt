@@ -17,7 +17,7 @@
 - [Vue 3 在线示例](/samples/vue/): 集成 `@v5md/vue`、全部 6 个官方插件、11 套主题切换、中英双语切换与导出功能。
 - [React 19 在线示例](/samples/react/): 集成 `@v5md/react`、全部 6 个官方插件、受控 `value`/`onChange` 与大纲/工具条控制。
 
-## 安装与包清单（v0.1.1，MIT 开源）
+## 安装与包清单（v0.1.2，MIT 开源）
 
 - `@v5md/vue`: Vue 3 组件（`V5Editor`，支持 `v-model`）
 - `@v5md/react`: React 18/19 组件（`V5Editor`，受控 `value` / `onChange`）

@@ -1,5 +1,45 @@
 # 更新日志
 
+## 0.1.2 — 2026-12-31
+
+### 中文
+
+十一个包统一升至 `0.1.2`，均为向下兼容的增量更新，并新增官网工作区。本次聚焦三处能力：所见即所得编辑区的内边距可由宿主配置；视频标题的对齐方式可设置；移动端桥接补齐鸿蒙 ArkWeb 通道。
+
+**新增**
+
+- **编辑区内容边距 `contentPadding`（`@v5md/view`）**：新增 `contentPadding` 选项与 `getContentPadding()` / `setContentPadding()` 运行时 API，用于设置 `.v5-doc` 的四周内边距，且不影响源码模式。可传数字（四边同值，自动补 `px`）、CSS 简写（1–4 个值，如 `'16px 24px'`、`'0'`、`'calc(8px + 1rem) 16px 20px'`）或四边对象 `{ top, right, bottom, left }`；通过 `--v5-doc-padding-*` CSS 变量注入，缺省边沿用主题默认值，传 `null` / `undefined` 还原。`@v5md/vue` 与 `@v5md/react` 同名属性已透传并即时生效；`@v5md/bridge` 新增 `editor.setContentPadding` 命令，`editor.update` 也接受 `contentPadding`。源码模式改为贴身渲染：去除外边框与圆角，移动端底部安全区保留。两个 playground 新增边距面板（预设与四边数字输入）供调试。
+- **视频标题对齐 `titleAlign`（`@v5md/plugin-video`）**：` ```video ` 围栏新增 `titleAlign=left|center|right`（兼容 `title-align`），默认 `center`，用于控制标题相对播放器的水平对齐；`key=value` 参数行、JSON 与 `api.insert` 的 `options.titleAlign` 三种写法都支持。默认值写回时不会污染围栏源码，只在非居中时输出 `titleAlign=...`。
+- **鸿蒙 ArkWeb 通道（`@v5md/bridge`）**：新增 `harmonyos` 平台识别与 ArkWeb `javaScriptProxy` 传输，默认注入名 `V5mdHarmony`，可用 `harmonyInterface` 自定义；新增 `examples/harmonyos` 示例，演示虚拟源 `onInterceptRequest` 加载 ES 模块离线包、原生工具条，以及选图、分享、剪贴板、震动等能力对接。
+- **官网工作区与在线示例（`website`）**：新增官网工作区——首页可交互编辑器演示、主题与插件介绍、站点品牌资源，以及面向搜索引擎与 AI 检索的 `robots.txt` / `sitemap.xml` / `llms.txt` 索引；Vue 与 React 在线示例复用现有 playground 源码，避免重复维护。站点切换自有域名 `v5md.v5ai.xin`，并接入 `@v5ai/bubo-deploy` 统一部署流程。
+
+**修复**
+
+- 修复宿主页面应用 `* { box-sizing: border-box }` 重置时，源码模式行号超出位宽被换行的问题。
+
+**文档**
+
+- 中英文 README 与视频插件 README 同步补充 `contentPadding`、`titleAlign` 选项说明与示例；`docs/mobile-app-embedding.md` 与 `examples/` 索引补充 HarmonyOS 接入章节。
+
+### English
+
+All eleven packages are now on `0.1.2`, a backwards-compatible incremental release, and a new website workspace joins the repo. It covers three things: configurable padding around the WYSIWYG editing area, alignment control for video captions, and a HarmonyOS ArkWeb channel for the mobile bridge.
+
+**Features**
+
+- **Document padding via `contentPadding` (`@v5md/view`)**: New `contentPadding` option plus `getContentPadding()` / `setContentPadding()` runtime API for the inner padding of `.v5-doc`, without affecting source mode. Accepts a number (all four sides, `px` appended), a CSS shorthand (1–4 values, e.g. `'16px 24px'`, `'0'`, `'calc(8px + 1rem) 16px 20px'`), or a per-side object `{ top, right, bottom, left }`; values are injected via `--v5-doc-padding-*` custom properties, omitted sides keep theme defaults, and `null` / `undefined` restores them. The matching prop on `@v5md/vue` and `@v5md/react` forwards straight through and applies immediately; `@v5md/bridge` gains an `editor.setContentPadding` command and accepts `contentPadding` in `editor.update`. Source mode now renders flush—outer border and radius removed—while the mobile bottom safe-area inset is preserved. Both playgrounds add a padding panel (presets plus per-side numeric inputs) for debugging.
+- **Video caption alignment (`@v5md/plugin-video`)**: ` ```video ` fences accept `titleAlign=left|center|right` (also `title-align`), default `center`, controlling the caption's horizontal alignment relative to the player, in `key=value` parameter lines, JSON, and the `options.titleAlign` argument of `api.insert`. The default is only written back when it differs from `center`, so existing fences stay untouched.
+- **HarmonyOS ArkWeb channel (`@v5md/bridge`)**: New `harmonyos` platform detection and ArkWeb `javaScriptProxy` transport with a default injection name of `V5mdHarmony`, customizable via `harmonyInterface`; a new `examples/harmonyos` sample shows a virtual-source `onInterceptRequest` loading the ES module offline bundle, the native toolbar, and wiring for image picking, sharing, clipboard, and haptics.
+- **Website workspace and online examples (`website`)**: New website workspace—an interactive editor demo on the home page, theme and plugin sections, site brand assets, and `robots.txt` / `sitemap.xml` / `llms.txt` indexes for search engines and AI crawlers; the Vue and React online examples reuse the existing playground sources to avoid duplication. The site moves to its own domain `v5md.v5ai.xin` and adopts `@v5ai/bubo-deploy` for a unified deploy flow.
+
+**Fixes**
+
+- Fixed source-mode line numbers wrapping past their allocated width when the host page applies a global `* { box-sizing: border-box }` reset.
+
+**Docs**
+
+- The Chinese and English READMEs and the video plugin READMEs document the `contentPadding` and `titleAlign` options with examples; `docs/mobile-app-embedding.md` and the `examples/` index gain a HarmonyOS section.
+
 ## 0.1.1 — 2026-11-29
 
 ### 中文

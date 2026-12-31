@@ -210,6 +210,16 @@ function toggleLineNumbers() {
   editor.value?.setLineNumbersVisible(showLineNumbers.value)
 }
 
+function togglePaddingMenu() {
+  themeMenuOpen.value = false
+  paddingMenuOpen.value = !paddingMenuOpen.value
+}
+
+function toggleThemeMenu() {
+  paddingMenuOpen.value = false
+  themeMenuOpen.value = !themeMenuOpen.value
+}
+
 function onUploadImage(file: File) {
   return new Promise<string>((resolve) => {
     const reader = new FileReader()
@@ -326,10 +336,7 @@ onUnmounted(() => {
             :aria-expanded="paddingMenuOpen"
             :aria-pressed="hasCustomPadding"
             :disabled="sourceMode"
-            @click="
-              themeMenuOpen = false
-              paddingMenuOpen = !paddingMenuOpen
-            "
+            @click="togglePaddingMenu"
           >
             <span>{{ copy.paddingGroup }}</span>
           </button>
@@ -371,10 +378,7 @@ onUnmounted(() => {
             :aria-label="copy.themeGroup"
             aria-haspopup="menu"
             :aria-expanded="themeMenuOpen"
-            @click="
-              paddingMenuOpen = false
-              themeMenuOpen = !themeMenuOpen
-            "
+            @click="toggleThemeMenu"
           >
             <span class="theme-swatch" :data-scheme="copy.themeScheme(theme)" aria-hidden="true"></span>
             <span>{{ copy.themeLabel(theme) }}</span>

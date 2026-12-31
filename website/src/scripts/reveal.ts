@@ -3,10 +3,7 @@
 // traces SVG chart paths, counts up numbers, and ends with a playful cursor orbit.
 
 type Point = { x: number; y: number }
-type Target =
-  | { at: Point }
-  | { get: () => Point }
-  | { el: Element; fx: number; fy: number; dx?: number; dy?: number }
+type Target = { at: Point } | { get: () => Point } | { el: Element; fx: number; fy: number; dx?: number; dy?: number }
 
 type Tool = 'arrow' | 'cross' | 'ibeam' | 'resize' | 'pen'
 
@@ -28,19 +25,7 @@ const ease = (p: number) => {
   return t * t * t * (10 - 15 * t + 6 * t * t)
 }
 
-const COLORS = [
-  'blue',
-  'red',
-  'green',
-  'ochre',
-  'violet',
-  'pink',
-  'rust',
-  'pine',
-  'deep',
-  'olive',
-  'maroon',
-]
+const COLORS = ['blue', 'red', 'green', 'ochre', 'violet', 'pink', 'rust', 'pine', 'deep', 'olive', 'maroon']
 
 const NAMES = ['Ada', 'Leo', 'Mia', 'Kai', 'Zoe', 'Max', 'Ivy', 'Sam', 'Noa', 'Eli', 'Rui', 'Tess', 'Jun', 'Oli']
 
@@ -48,8 +33,7 @@ const TOOL_SVG: Record<Tool, string> = {
   arrow: '<path class="body" d="M2 2L14 6.7L8.7 8.7L6.7 14Z"/>',
   cross:
     '<path class="rim" d="M8 2.5V13.5M2.5 8H13.5"/><circle class="rim" cx="8" cy="8" r="2.8"/><path class="ink" d="M8 2.5V13.5M2.5 8H13.5"/><circle class="ink" cx="8" cy="8" r="2.8"/>',
-  ibeam:
-    '<path class="rim" d="M6 2.5H10M6 13.5H10M8 2.5V13.5"/><path class="ink" d="M6 2.5H10M6 13.5H10M8 2.5V13.5"/>',
+  ibeam: '<path class="rim" d="M6 2.5H10M6 13.5H10M8 2.5V13.5"/><path class="ink" d="M6 2.5H10M6 13.5H10M8 2.5V13.5"/>',
   resize:
     '<path class="rim" d="M4 4L12 12M4 4V7.5M4 4H7.5M12 12V8.5M12 12H8.5"/><path class="ink" d="M4 4L12 12M4 4V7.5M4 4H7.5M12 12V8.5M12 12H8.5"/>',
   pen: '<path class="body" d="M2 14L3.3 10L10.6 2.7L13.3 5.4L6 12.7Z"/>',
@@ -486,7 +470,13 @@ export function initReveal() {
     }
   }
 
-  addEventListener('scroll', () => { lastScroll = performance.now() }, { passive: true })
+  addEventListener(
+    'scroll',
+    () => {
+      lastScroll = performance.now()
+    },
+    { passive: true },
+  )
   addEventListener(
     'pointermove',
     (e) => {
@@ -615,7 +605,15 @@ export function initReveal() {
         const range = document.createRange()
         range.selectNodeContents(el)
         untyped.add(range)
-        leaves.push({ el, chars: Array.from(text), rest: range, nodes, shown: 0, hand: true, framed: !el.closest('.winc-ui') })
+        leaves.push({
+          el,
+          chars: Array.from(text),
+          rest: range,
+          nodes,
+          shown: 0,
+          hand: true,
+          framed: !el.closest('.winc-ui'),
+        })
       }
       for (const el of sec.querySelectorAll<HTMLElement>('*')) {
         if (
@@ -690,12 +688,24 @@ export function initReveal() {
       }
     }
     for (const idx of [0, 1]) {
-      drawGuide(sec, layer, false, { get: () => ({ x: xOf(idx), y: bounds().top }) }, { get: () => ({ x: xOf(idx), y: bounds().bottom }) })
+      drawGuide(
+        sec,
+        layer,
+        false,
+        { get: () => ({ x: xOf(idx), y: bounds().top }) },
+        { get: () => ({ x: xOf(idx), y: bounds().bottom }) },
+      )
     }
     const heading = sec.querySelector<HTMLElement>('h1, h2')
     if (heading && heading.getClientRects().length > 0) {
       const topY = () => heading.getBoundingClientRect().top
-      drawGuide(sec, layer, true, { get: () => ({ x: bounds().left, y: topY() }) }, { get: () => ({ x: bounds().right, y: topY() }) })
+      drawGuide(
+        sec,
+        layer,
+        true,
+        { get: () => ({ x: bounds().left, y: topY() }) },
+        { get: () => ({ x: bounds().right, y: topY() }) },
+      )
     }
   }
 
@@ -746,7 +756,14 @@ export function initReveal() {
     const sched = buildTypeSchedule(leaf.chars)
     const end = start + 90 + (sched.at(-1)?.t ?? 0)
     const drift = 14 + 6 * randNorm()
-    drag(h, { get: () => shift(resolve(target), drift, 18) }, start + 160, Math.max(start + 700, end - 200), 'ibeam', false)
+    drag(
+      h,
+      { get: () => shift(resolve(target), drift, 18) },
+      start + 160,
+      Math.max(start + 700, end - 200),
+      'ibeam',
+      false,
+    )
 
     const boxObj = leaf.framed ? makeBox(layer, 'rv-text') : null
     const syncBox = () => {
@@ -817,7 +834,15 @@ export function initReveal() {
     const end = start + chartDur
     hold(h, arr, start, 'pen')
     const smooth = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2
-    h.acts.push({ t0: start, t1: end, from: startT, to: startT, tool: 'pen', down: true, path: (p) => sample(smooth(p)) })
+    h.acts.push({
+      t0: start,
+      t1: end,
+      from: startT,
+      to: startT,
+      tool: 'pen',
+      down: true,
+      path: (p) => sample(smooth(p)),
+    })
     h.at = { get: () => sample(1) }
     h.free = end
     drive(start, end, (p) => {
@@ -1032,6 +1057,6 @@ export function initReveal() {
     })
   }
 
-  document.body.offsetHeight
+  void document.body.offsetHeight
   Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, fontTimeout))]).then(start)
 }

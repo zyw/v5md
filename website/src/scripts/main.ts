@@ -10,9 +10,7 @@ if (hatch) {
     document.body.append(probe)
     const band = probe.getBoundingClientRect().width
     probe.remove()
-    const stops = [
-      ...document.querySelectorAll<HTMLElement>('main > [data-section] + [data-section], .foot'),
-    ]
+    const stops = [...document.querySelectorAll<HTMLElement>('main > [data-section] + [data-section], .foot')]
       .map((el) => el.getBoundingClientRect().top + scrollY)
       .flatMap((y) => [
         `transparent ${y - band / 2}px`,
@@ -31,7 +29,8 @@ const root = document.documentElement
 const lightBtn = document.querySelector<HTMLButtonElement>('.light')
 const syncLightLabel = () => {
   if (!lightBtn) return
-  const label = root.dataset.theme === 'night' ? (lightBtn.dataset.day ?? '切换到日间') : (lightBtn.dataset.night ?? '切换到夜间')
+  const label =
+    root.dataset.theme === 'night' ? (lightBtn.dataset.day ?? '切换到日间') : (lightBtn.dataset.night ?? '切换到夜间')
   lightBtn.setAttribute('aria-label', label)
   lightBtn.title = label
 }
@@ -46,10 +45,7 @@ if (bar) {
   const syncBar = () => {
     bar.classList.toggle('is-scrolled', scrollY > 8)
     const show =
-      !(scrollY > innerHeight * 0.2) ||
-      pointerNearTop ||
-      scrollingUp ||
-      bar.querySelector(':focus-visible') !== null
+      !(scrollY > innerHeight * 0.2) || pointerNearTop || scrollingUp || bar.querySelector(':focus-visible') !== null
     bar.classList.toggle('is-hidden', !show)
   }
 

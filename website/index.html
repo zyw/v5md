@@ -16,10 +16,7 @@
     <meta name="theme-color" content="#f7f6f1" />
 
     <!-- Google & 通用搜索引擎 SEO -->
-    <meta
-      name="robots"
-      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
-    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow" />
     <link rel="canonical" href="https://v5md.v5ai.xin/" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
@@ -41,10 +38,7 @@
     <!-- Open Graph / 社交分享 -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="v5md" />
-    <meta
-      property="og:title"
-      content="v5md — 所见即所得 Markdown 编辑器，数据即源码"
-    />
+    <meta property="og:title" content="v5md — 所见即所得 Markdown 编辑器，数据即源码" />
     <meta
       property="og:description"
       content="Markdown 字符串是唯一数据源，光标落下标记才显形。原生支持 Vue 3、React 与纯 JS，中文输入法友好，内置 11 套主题与 6 个官方插件。"
@@ -77,7 +71,7 @@
         background: #f7f6f1;
         color: #1a1a18;
       }
-      html[data-theme="night"] {
+      html[data-theme='night'] {
         background: #000;
         color: #eeebe2;
       }
@@ -165,28 +159,23 @@
 
     <!-- 首次绘制前同步日夜主题与协同搭建动画准备态 -->
     <script>
-      (() => {
-        const root = document.documentElement;
-        let theme = null;
+      ;(() => {
+        const root = document.documentElement
+        let theme = null
         try {
-          theme = localStorage.getItem("v5md-site-theme");
+          theme = localStorage.getItem('v5md-site-theme')
         } catch {}
-        root.dataset.theme =
-          theme ||
-          (matchMedia("(prefers-color-scheme: dark)").matches
-            ? "night"
-            : "day");
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        root.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day')
+        const metaTheme = document.querySelector('meta[name="theme-color"]')
         if (metaTheme) {
-          metaTheme.content =
-            root.dataset.theme === "night" ? "#000" : "#f7f6f1";
+          metaTheme.content = root.dataset.theme === 'night' ? '#000' : '#f7f6f1'
         }
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          root.removeAttribute("data-reveal");
-        } else if (root.hasAttribute("data-reveal")) {
-          root.classList.add("is-preparing");
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.removeAttribute('data-reveal')
+        } else if (root.hasAttribute('data-reveal')) {
+          root.classList.add('is-preparing')
         }
-      })();
+      })()
     </script>
   </head>
   <body>
@@ -196,14 +185,7 @@
     <header class="bar" data-section>
       <div class="wrap">
         <a class="brand" href="#" aria-label="v5md 首页">
-          <img
-            class="brand-mark"
-            src="/v5md-icon.svg"
-            alt=""
-            width="22"
-            height="22"
-            aria-hidden="true"
-          />
+          <img class="brand-mark" src="/v5md-icon.svg" alt="" width="22" height="22" aria-hidden="true" />
           <span>v5md</span>
         </a>
 
@@ -284,42 +266,23 @@
             <p class="kicker">v5md 0.1.2 · MIT 开源 · ESM</p>
             <h1>所见即所得，​数据即源码</h1>
             <p class="lede">
-              v5md 是以标准 Markdown 为唯一数据源的编辑器：光标落下，# 与 ** 才按需显形；移开后只保留排版结果。原生支持 Vue 3、React 与纯 JS，中文输入法零错位，图表与导出按需插拔。
+              v5md 是以标准 Markdown 为唯一数据源的编辑器：光标落下，# 与 ** 才按需显形；移开后只保留排版结果。原生支持
+              Vue 3、React 与纯 JS，中文输入法零错位，图表与导出按需插拔。
             </p>
             <div class="actions">
-              <a class="button button--ink" href="/samples/vue/" data-frame>
-                打开 Vue 示例
-              </a>
-              <a class="button button--line" href="/samples/react/" data-frame>
-                打开 React 示例
-              </a>
-              <a class="button button--line" href="#install" data-frame>
-                快速安装
-              </a>
+              <a class="button button--ink" href="/samples/vue/" data-frame> 打开 Vue 示例 </a>
+              <a class="button button--line" href="/samples/react/" data-frame> 打开 React 示例 </a>
+              <a class="button button--line" href="#install" data-frame> 快速安装 </a>
             </div>
           </div>
 
           <div class="hero-window" data-nosnippet>
-            <img
-              class="splash"
-              src="/v5md-icon.svg"
-              alt=""
-              width="104"
-              height="104"
-              aria-hidden="true"
-            />
-            <div
-              class="app-stage winc-ui"
-              data-frame
-              data-reveal-delay="1300"
-              data-instant
-            >
+            <img class="splash" src="/v5md-icon.svg" alt="" width="104" height="104" aria-hidden="true" />
+            <div class="app-stage winc-ui" data-frame data-reveal-delay="1300" data-instant>
               <div class="app-shell">
                 <aside class="app-side" aria-label="示例文档列表">
                   <div class="app-side-head">
-                    <span class="app-lights" aria-hidden="true">
-                      <i></i><i></i><i></i>
-                    </span>
+                    <span class="app-lights" aria-hidden="true"> <i></i><i></i><i></i> </span>
                     <span class="app-workspace-badge">
                       <b>V5</b>
                       <span>v5md</span>
@@ -327,39 +290,21 @@
                   </div>
                   <div class="app-files">
                     <span class="app-files-title">文档</span>
-                    <button
-                      type="button"
-                      class="app-file-btn active"
-                      data-sample-doc="welcome"
-                    >
+                    <button type="button" class="app-file-btn active" data-sample-doc="welcome">
                       <svg viewBox="0 0 16 16" aria-hidden="true">
-                        <path
-                          d="M6.84 2.96L5.68 13.04M10.71 2.96L9.55 13.04M3.35 6.06h9.69M2.96 9.94h9.69"
-                        ></path>
+                        <path d="M6.84 2.96L5.68 13.04M10.71 2.96L9.55 13.04M3.35 6.06h9.69M2.96 9.94h9.69"></path>
                       </svg>
                       <span>README.md</span>
                     </button>
-                    <button
-                      type="button"
-                      class="app-file-btn"
-                      data-sample-doc="diagram"
-                    >
+                    <button type="button" class="app-file-btn" data-sample-doc="diagram">
                       <svg viewBox="0 0 16 16" aria-hidden="true">
-                        <path
-                          d="M6.84 2.96L5.68 13.04M10.71 2.96L9.55 13.04M3.35 6.06h9.69M2.96 9.94h9.69"
-                        ></path>
+                        <path d="M6.84 2.96L5.68 13.04M10.71 2.96L9.55 13.04M3.35 6.06h9.69M2.96 9.94h9.69"></path>
                       </svg>
                       <span>architecture.md</span>
                     </button>
-                    <button
-                      type="button"
-                      class="app-file-btn"
-                      data-sample-doc="quickstart"
-                    >
+                    <button type="button" class="app-file-btn" data-sample-doc="quickstart">
                       <svg viewBox="0 0 16 16" aria-hidden="true">
-                        <path
-                          d="M6.84 2.96L5.68 13.04M10.71 2.96L9.55 13.04M3.35 6.06h9.69M2.96 9.94h9.69"
-                        ></path>
+                        <path d="M6.84 2.96L5.68 13.04M10.71 2.96L9.55 13.04M3.35 6.06h9.69M2.96 9.94h9.69"></path>
                       </svg>
                       <span>quickstart.md</span>
                     </button>
@@ -379,43 +324,13 @@
                 <div class="app-main">
                   <div class="app-main-bar">
                     <div class="app-tabs" role="tablist">
-                      <button
-                        type="button"
-                        class="app-tab active"
-                        data-sample-doc="welcome"
-                      >
-                        README.md
-                      </button>
-                      <button
-                        type="button"
-                        class="app-tab"
-                        data-sample-doc="diagram"
-                      >
-                        architecture.md
-                      </button>
-                      <button
-                        type="button"
-                        class="app-tab"
-                        data-sample-doc="quickstart"
-                      >
-                        quickstart.md
-                      </button>
+                      <button type="button" class="app-tab active" data-sample-doc="welcome">README.md</button>
+                      <button type="button" class="app-tab" data-sample-doc="diagram">architecture.md</button>
+                      <button type="button" class="app-tab" data-sample-doc="quickstart">quickstart.md</button>
                     </div>
                     <div class="app-mode-bar">
-                      <button
-                        id="hero-mode-wysiwyg"
-                        type="button"
-                        class="app-mode-btn on"
-                      >
-                        所见即所得
-                      </button>
-                      <button
-                        id="hero-mode-source"
-                        type="button"
-                        class="app-mode-btn"
-                      >
-                        源码模式
-                      </button>
+                      <button id="hero-mode-wysiwyg" type="button" class="app-mode-btn on">所见即所得</button>
+                      <button id="hero-mode-source" type="button" class="app-mode-btn">源码模式</button>
                     </div>
                   </div>
                   <div id="hero-v5md-mount" class="app-editor-mount"></div>
@@ -442,9 +357,7 @@
           <div class="head">
             <p class="kicker">架构</p>
             <h2>克制，​但足够完整</h2>
-            <p class="aside">
-              不做私有文档协议，也不把重依赖塞进核心包。所有包均为纯 ESM，按需安装即可投入生产。
-            </p>
+            <p class="aside">不做私有文档协议，也不把重依赖塞进核心包。所有包均为纯 ESM，按需安装即可投入生产。</p>
           </div>
           <dl class="figures">
             <div class="figure figure-launch" data-frame>
@@ -456,9 +369,7 @@
                 </span>
               </dt>
               <dd>
-                <p class="figure-label">
-                  Markdown 字符串是唯一数据源，​无私有 JSON 或 HTML 模型
-                </p>
+                <p class="figure-label">Markdown 字符串是唯一数据源，​无私有 JSON 或 HTML 模型</p>
                 <div class="viz" aria-hidden="true" data-instant>
                   <div class="plot">
                     <span class="pop" style="--at: 18%">
@@ -499,28 +410,16 @@
                 </span>
               </dt>
               <dd>
-                <p class="figure-label">
-                  core / view / bridge / vue / react 与 6 个官方插件
-                </p>
+                <p class="figure-label">core / view / bridge / vue / react 与 6 个官方插件</p>
                 <div class="viz" aria-hidden="true" data-instant>
                   <div class="plot">
-                    <svg
-                      class="chart"
-                      viewBox="0 0 400 120"
-                      preserveAspectRatio="none"
-                    >
-                      <path
-                        class="grid"
-                        d="M0 30H400M0 60H400M0 90H400"
-                      ></path>
+                    <svg class="chart" viewBox="0 0 400 120" preserveAspectRatio="none">
+                      <path class="grid" d="M0 30H400M0 60H400M0 90H400"></path>
                       <path
                         class="area"
                         d="M0 120 L0 108 L40 84 L95 72 L155 60 L220 52 L290 47 L350 45 L400 44 L400 120 Z"
                       ></path>
-                      <path
-                        class="line"
-                        d="M0 108 L40 84 L95 72 L155 60 L220 52 L290 47 L350 45 L400 44"
-                      ></path>
+                      <path class="line" d="M0 108 L40 84 L95 72 L155 60 L220 52 L290 47 L350 45 L400 44"></path>
                     </svg>
                     <span class="chart-ref">按需加载</span>
                     <span class="scan"><i class="dot"></i></span>
@@ -542,9 +441,7 @@
                 </span>
               </dt>
               <dd>
-                <p class="figure-label">
-                  独立 CSS 主题文件，​改一个 data-theme 即刻切换
-                </p>
+                <p class="figure-label">独立 CSS 主题文件，​改一个 data-theme 即刻切换</p>
                 <div class="viz" aria-hidden="true" data-instant>
                   <div class="plot">
                     <span class="doc">
@@ -601,9 +498,7 @@
                 </span>
               </dt>
               <dd>
-                <p class="figure-label">
-                  iOS / Android / 鸿蒙 / Flutter / RN / UniApp / Capacitor
-                </p>
+                <p class="figure-label">iOS / Android / 鸿蒙 / Flutter / RN / UniApp / Capacitor</p>
                 <div class="viz" aria-hidden="true" data-instant>
                   <div class="plot">
                     <span class="blocks">
@@ -651,15 +546,22 @@
                   <p><span class="kw"># </span>所见即所得 <mark data-highlight="fade">Markdown</mark> 编辑器</p>
                   <p></p>
                   <p>平时只保留排版，光标进入才露出源码标记。</p>
-                  <p class="cur"><span class="kw">**</span><mark class="here" data-highlight="fade">Markdown</mark><span class="kw">**</span> 字符串是唯一数据源。</p>
-                  <p>支持 <span class="fn">==高亮==</span>、<span class="str">`行内代码`</span> 与 <span class="ty">$E = mc^2$</span>。</p>
+                  <p class="cur">
+                    <span class="kw">**</span><mark class="here" data-highlight="fade">Markdown</mark
+                    ><span class="kw">**</span> 字符串是唯一数据源。
+                  </p>
+                  <p>
+                    支持 <span class="fn">==高亮==</span>、<span class="str">`行内代码`</span> 与
+                    <span class="ty">$E = mc^2$</span>。
+                  </p>
                   <p>查找替换支持正则、全词与 <span class="fn">::highlight()</span>。</p>
                 </div>
               </div>
               <div class="work-copy">
                 <h3>按需显形与查找替换</h3>
                 <p class="work-text">
-                  光标落入标题、粗体、公式或代码块时露出源码符号，移开自动收回；内置支持正则、全词与 CSS 高亮的查找替换栏。
+                  光标落入标题、粗体、公式或代码块时露出源码符号，移开自动收回；内置支持正则、全词与 CSS
+                  高亮的查找替换栏。
                 </p>
               </div>
             </li>
@@ -669,19 +571,17 @@
               <div class="ill winc-ui" aria-hidden="true" data-instant data-nosnippet>
                 <div class="ill-format">
                   <p><span class="kw">compositionstart</span>()</p>
-                  <p class="chg" data-highlight="fade">  <span class="cm">// 暂缓 DOM 重绘</span></p>
-                  <p class="chg" data-highlight="fade">  pin_candidate_box()</p>
-                  <p class="chg" data-highlight="fade">  keep_caret_offset()</p>
+                  <p class="chg" data-highlight="fade"><span class="cm">// 暂缓 DOM 重绘</span></p>
+                  <p class="chg" data-highlight="fade">pin_candidate_box()</p>
+                  <p class="chg" data-highlight="fade">keep_caret_offset()</p>
                   <p><span class="kw">compositionend</span>(<span class="str">"所见即所得"</span>)</p>
-                  <p>  sync_markdown_ast()</p>
+                  <p>sync_markdown_ast()</p>
                   <span class="toast" data-highlight="sweep">组合输入期间不重绘 DOM</span>
                 </div>
               </div>
               <div class="work-copy">
                 <h3>中文输入法友好</h3>
-                <p class="work-text">
-                  拼音、五笔与移动端联想输入期间保持 DOM 稳定，彻底告别候选框跳动与上屏丢字。
-                </p>
+                <p class="work-text">拼音、五笔与移动端联想输入期间保持 DOM 稳定，彻底告别候选框跳动与上屏丢字。</p>
               </div>
             </li>
 
@@ -702,7 +602,15 @@
                     <h4>渲染管线</h4>
                     <svg class="flow" viewBox="0 0 150 104" data-highlight="fade">
                       <defs>
-                        <marker id="v5-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+                        <marker
+                          id="v5-arrow"
+                          viewBox="0 0 6 6"
+                          refX="5"
+                          refY="3"
+                          markerWidth="5"
+                          markerHeight="5"
+                          orient="auto"
+                        >
                           <path d="M0 0L6 3L0 6Z"></path>
                         </marker>
                       </defs>
@@ -745,15 +653,43 @@
                     </span>
                   </div>
                   <div class="db">
-                    <i class="band" data-highlight="sweep" style="grid-column: 1; grid-row: 2; --mark: var(--git-add)"></i>
-                    <i class="band" data-highlight="sweep" style="grid-column: 3; grid-row: 2; --mark: var(--git-add)"></i>
-                    <svg class="ribbon" data-highlight="sweep" viewBox="0 0 48 120" preserveAspectRatio="none" style="--mark: var(--git-add)">
+                    <i
+                      class="band"
+                      data-highlight="sweep"
+                      style="grid-column: 1; grid-row: 2; --mark: var(--git-add)"
+                    ></i>
+                    <i
+                      class="band"
+                      data-highlight="sweep"
+                      style="grid-column: 3; grid-row: 2; --mark: var(--git-add)"
+                    ></i>
+                    <svg
+                      class="ribbon"
+                      data-highlight="sweep"
+                      viewBox="0 0 48 120"
+                      preserveAspectRatio="none"
+                      style="--mark: var(--git-add)"
+                    >
                       <path class="fill" d="M0 20C16 20 32 20 48 20L48 40C32 40 16 40 0 40Z"></path>
                       <path class="edge" d="M0 20H48M0 40H48"></path>
                     </svg>
-                    <i class="band" data-highlight="sweep" style="grid-column: 1; grid-row: 4 / 6; --mark: var(--git-mod)"></i>
-                    <i class="band" data-highlight="sweep" style="grid-column: 3; grid-row: 4 / 6; --mark: var(--git-mod)"></i>
-                    <svg class="ribbon" data-highlight="sweep" viewBox="0 0 48 120" preserveAspectRatio="none" style="--mark: var(--git-mod)">
+                    <i
+                      class="band"
+                      data-highlight="sweep"
+                      style="grid-column: 1; grid-row: 4 / 6; --mark: var(--git-mod)"
+                    ></i>
+                    <i
+                      class="band"
+                      data-highlight="sweep"
+                      style="grid-column: 3; grid-row: 4 / 6; --mark: var(--git-mod)"
+                    ></i>
+                    <svg
+                      class="ribbon"
+                      data-highlight="sweep"
+                      viewBox="0 0 48 120"
+                      preserveAspectRatio="none"
+                      style="--mark: var(--git-mod)"
+                    >
                       <path class="fill" d="M0 60C16 60 32 60 48 60L48 100C32 100 16 100 0 100Z"></path>
                       <path class="edge" d="M0 60H48M0 100H48"></path>
                     </svg>
@@ -768,10 +704,14 @@
                     <p class="code" style="grid-column: 3; grid-row: 3"><span class="fn">- [ ] </span>接入移动桥接</p>
 
                     <p class="code" style="grid-column: 1; grid-row: 4">选区用 <em>偏移量</em> 表示</p>
-                    <p class="code" style="grid-column: 3; grid-row: 4">选区用 <span class="str">*偏移量*</span> 表示</p>
+                    <p class="code" style="grid-column: 3; grid-row: 4">
+                      选区用 <span class="str">*偏移量*</span> 表示
+                    </p>
 
                     <p class="code" style="grid-column: 1; grid-row: 5">可直接入库与 Git diff</p>
-                    <p class="code" style="grid-column: 3; grid-row: 5">可直接入库与 <span class="ty">`Git diff`</span></p>
+                    <p class="code" style="grid-column: 3; grid-row: 5">
+                      可直接入库与 <span class="ty">`Git diff`</span>
+                    </p>
                   </div>
                 </div>
               </div>
@@ -886,9 +826,17 @@
                     </div>
                     <div class="mw-main">
                       <span class="mw-tab">new Editor()</span>
-                      <span class="mw-line"><b style="width: 18%; background: var(--kw)"></b><b style="width: 34%; background: var(--fn)"></b></span>
-                      <span class="mw-line" style="margin-left: 8%"><b style="width: 24%; background: var(--ty)"></b><b style="width: 26%; background: var(--str)"></b></span>
-                      <span class="mw-line" style="margin-left: 8%"><b style="width: 42%; background: var(--fn)"></b></span>
+                      <span class="mw-line"
+                        ><b style="width: 18%; background: var(--kw)"></b
+                        ><b style="width: 34%; background: var(--fn)"></b
+                      ></span>
+                      <span class="mw-line" style="margin-left: 8%"
+                        ><b style="width: 24%; background: var(--ty)"></b
+                        ><b style="width: 26%; background: var(--str)"></b
+                      ></span>
+                      <span class="mw-line" style="margin-left: 8%"
+                        ><b style="width: 42%; background: var(--fn)"></b
+                      ></span>
                     </div>
                   </div>
                   <div class="mini-window" style="--k: 1">
@@ -900,9 +848,17 @@
                     </div>
                     <div class="mw-main">
                       <span class="mw-tab">&lt;V5Editor /&gt;</span>
-                      <span class="mw-line"><b style="width: 20%; background: var(--fn)"></b><b style="width: 28%; background: var(--ty)"></b></span>
-                      <span class="mw-line" style="margin-left: 8%"><b style="width: 38%; background: var(--str)"></b></span>
-                      <span class="mw-line" style="margin-left: 8%"><b style="width: 26%; background: var(--kw)"></b><b style="width: 22%; background: var(--fn)"></b></span>
+                      <span class="mw-line"
+                        ><b style="width: 20%; background: var(--fn)"></b
+                        ><b style="width: 28%; background: var(--ty)"></b
+                      ></span>
+                      <span class="mw-line" style="margin-left: 8%"
+                        ><b style="width: 38%; background: var(--str)"></b
+                      ></span>
+                      <span class="mw-line" style="margin-left: 8%"
+                        ><b style="width: 26%; background: var(--kw)"></b
+                        ><b style="width: 22%; background: var(--fn)"></b
+                      ></span>
                     </div>
                   </div>
                   <div class="mini-window" style="--k: 2">
@@ -914,9 +870,17 @@
                     </div>
                     <div class="mw-main">
                       <span class="mw-tab">&lt;V5Editor v-model /&gt;</span>
-                      <span class="mw-line"><b style="width: 16%; background: var(--ty)"></b><b style="width: 32%; background: var(--str)"></b></span>
-                      <span class="mw-line" style="margin-left: 8%"><b style="width: 40%; background: var(--fn)"></b></span>
-                      <span class="mw-line" style="margin-left: 8%"><b style="width: 22%; background: var(--kw)"></b><b style="width: 28%; background: var(--str)"></b></span>
+                      <span class="mw-line"
+                        ><b style="width: 16%; background: var(--ty)"></b
+                        ><b style="width: 32%; background: var(--str)"></b
+                      ></span>
+                      <span class="mw-line" style="margin-left: 8%"
+                        ><b style="width: 40%; background: var(--fn)"></b
+                      ></span>
+                      <span class="mw-line" style="margin-left: 8%"
+                        ><b style="width: 22%; background: var(--kw)"></b
+                        ><b style="width: 28%; background: var(--str)"></b
+                      ></span>
                     </div>
                   </div>
                 </div>
@@ -924,7 +888,8 @@
               <div class="work-copy">
                 <h3>不锁死框架</h3>
                 <p class="work-text">
-                  同一套 `@v5md/view` 内核驱动 Vue 3、React 18/19 与原生 DOM；顶部 Samples 可立即体验两个框架的完整示例。
+                  同一套 `@v5md/view` 内核驱动 Vue 3、React 18/19 与原生 DOM；顶部 Samples
+                  可立即体验两个框架的完整示例。
                 </p>
               </div>
             </li>
@@ -993,7 +958,8 @@
             <p class="kicker">主题</p>
             <h2>十一套主题，​各有其时</h2>
             <p class="aside">
-              默认自带衬线纸感的 Paper 与清爽无衬线的 GitHub，入夜可切到 Tokyo Night、Nord、Catppuccin、One Dark 或 Dracula。全部收纳在一份 `@v5md/view/theme.css` 里。
+              默认自带衬线纸感的 Paper 与清爽无衬线的 GitHub，入夜可切到 Tokyo Night、Nord、Catppuccin、One Dark 或
+              Dracula。全部收纳在一份 `@v5md/view/theme.css` 里。
             </p>
           </div>
 
@@ -1083,16 +1049,26 @@
                 </div>
                 <div class="tp-code">
                   <p><span class="tp-num">1</span><span class="t-cm">// 引入一次主题 CSS，即可使用 11 套主题</span></p>
-                  <p><span class="tp-num">2</span><span class="t-kw">import</span> <span class="t-str">'@v5md/view/theme.css'</span></p>
-                  <p><span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> } <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span></p>
+                  <p>
+                    <span class="tp-num">2</span><span class="t-kw">import</span>
+                    <span class="t-str">'@v5md/view/theme.css'</span>
+                  </p>
+                  <p>
+                    <span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> }
+                    <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span>
+                  </p>
                   <p><span class="tp-num">4</span></p>
-                  <p><span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn">querySelector</span>(<span class="t-str">'#editor'</span>)!</p>
+                  <p>
+                    <span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn"
+                      >querySelector</span
+                    >(<span class="t-str">'#editor'</span>)!
+                  </p>
                   <p><span class="tp-num">6</span>el.dataset.theme = <span class="t-str">'paper'</span></p>
                   <p><span class="tp-num">7</span></p>
                   <p><span class="tp-num">8</span><span class="t-kw">new</span> <span class="t-ty">Editor</span>({</p>
-                  <p><span class="tp-num">9</span>  element: el,</p>
-                  <p><span class="tp-num">10</span>  locale: <span class="t-str">'zh-CN'</span>,</p>
-                  <p><span class="tp-num">11</span>  value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
+                  <p><span class="tp-num">9</span> element: el,</p>
+                  <p><span class="tp-num">10</span> locale: <span class="t-str">'zh-CN'</span>,</p>
+                  <p><span class="tp-num">11</span> value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
                   <p><span class="tp-num">12</span>})</p>
                 </div>
               </div>
@@ -1122,16 +1098,26 @@
                 </div>
                 <div class="tp-code">
                   <p><span class="tp-num">1</span><span class="t-cm">// 引入一次主题 CSS，即可使用 11 套主题</span></p>
-                  <p><span class="tp-num">2</span><span class="t-kw">import</span> <span class="t-str">'@v5md/view/theme.css'</span></p>
-                  <p><span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> } <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span></p>
+                  <p>
+                    <span class="tp-num">2</span><span class="t-kw">import</span>
+                    <span class="t-str">'@v5md/view/theme.css'</span>
+                  </p>
+                  <p>
+                    <span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> }
+                    <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span>
+                  </p>
                   <p><span class="tp-num">4</span></p>
-                  <p><span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn">querySelector</span>(<span class="t-str">'#editor'</span>)!</p>
+                  <p>
+                    <span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn"
+                      >querySelector</span
+                    >(<span class="t-str">'#editor'</span>)!
+                  </p>
                   <p><span class="tp-num">6</span>el.dataset.theme = <span class="t-str">'github'</span></p>
                   <p><span class="tp-num">7</span></p>
                   <p><span class="tp-num">8</span><span class="t-kw">new</span> <span class="t-ty">Editor</span>({</p>
-                  <p><span class="tp-num">9</span>  element: el,</p>
-                  <p><span class="tp-num">10</span>  locale: <span class="t-str">'zh-CN'</span>,</p>
-                  <p><span class="tp-num">11</span>  value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
+                  <p><span class="tp-num">9</span> element: el,</p>
+                  <p><span class="tp-num">10</span> locale: <span class="t-str">'zh-CN'</span>,</p>
+                  <p><span class="tp-num">11</span> value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
                   <p><span class="tp-num">12</span>})</p>
                 </div>
               </div>
@@ -1161,16 +1147,26 @@
                 </div>
                 <div class="tp-code">
                   <p><span class="tp-num">1</span><span class="t-cm">// 引入一次主题 CSS，即可使用 11 套主题</span></p>
-                  <p><span class="tp-num">2</span><span class="t-kw">import</span> <span class="t-str">'@v5md/view/theme.css'</span></p>
-                  <p><span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> } <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span></p>
+                  <p>
+                    <span class="tp-num">2</span><span class="t-kw">import</span>
+                    <span class="t-str">'@v5md/view/theme.css'</span>
+                  </p>
+                  <p>
+                    <span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> }
+                    <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span>
+                  </p>
                   <p><span class="tp-num">4</span></p>
-                  <p><span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn">querySelector</span>(<span class="t-str">'#editor'</span>)!</p>
+                  <p>
+                    <span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn"
+                      >querySelector</span
+                    >(<span class="t-str">'#editor'</span>)!
+                  </p>
                   <p><span class="tp-num">6</span>el.dataset.theme = <span class="t-str">'tokyo-night'</span></p>
                   <p><span class="tp-num">7</span></p>
                   <p><span class="tp-num">8</span><span class="t-kw">new</span> <span class="t-ty">Editor</span>({</p>
-                  <p><span class="tp-num">9</span>  element: el,</p>
-                  <p><span class="tp-num">10</span>  locale: <span class="t-str">'zh-CN'</span>,</p>
-                  <p><span class="tp-num">11</span>  value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
+                  <p><span class="tp-num">9</span> element: el,</p>
+                  <p><span class="tp-num">10</span> locale: <span class="t-str">'zh-CN'</span>,</p>
+                  <p><span class="tp-num">11</span> value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
                   <p><span class="tp-num">12</span>})</p>
                 </div>
               </div>
@@ -1200,16 +1196,26 @@
                 </div>
                 <div class="tp-code">
                   <p><span class="tp-num">1</span><span class="t-cm">// 引入一次主题 CSS，即可使用 11 套主题</span></p>
-                  <p><span class="tp-num">2</span><span class="t-kw">import</span> <span class="t-str">'@v5md/view/theme.css'</span></p>
-                  <p><span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> } <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span></p>
+                  <p>
+                    <span class="tp-num">2</span><span class="t-kw">import</span>
+                    <span class="t-str">'@v5md/view/theme.css'</span>
+                  </p>
+                  <p>
+                    <span class="tp-num">3</span><span class="t-kw">import</span> { <span class="t-ty">Editor</span> }
+                    <span class="t-kw">from</span> <span class="t-str">'@v5md/view'</span>
+                  </p>
                   <p><span class="tp-num">4</span></p>
-                  <p><span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn">querySelector</span>(<span class="t-str">'#editor'</span>)!</p>
+                  <p>
+                    <span class="tp-num">5</span><span class="t-kw">const</span> el = document.<span class="t-fn"
+                      >querySelector</span
+                    >(<span class="t-str">'#editor'</span>)!
+                  </p>
                   <p><span class="tp-num">6</span>el.dataset.theme = <span class="t-str">'nord'</span></p>
                   <p><span class="tp-num">7</span></p>
                   <p><span class="tp-num">8</span><span class="t-kw">new</span> <span class="t-ty">Editor</span>({</p>
-                  <p><span class="tp-num">9</span>  element: el,</p>
-                  <p><span class="tp-num">10</span>  locale: <span class="t-str">'zh-CN'</span>,</p>
-                  <p><span class="tp-num">11</span>  value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
+                  <p><span class="tp-num">9</span> element: el,</p>
+                  <p><span class="tp-num">10</span> locale: <span class="t-str">'zh-CN'</span>,</p>
+                  <p><span class="tp-num">11</span> value: <span class="t-str">'# 光标落下，# 才显形'</span>,</p>
                   <p><span class="tp-num">12</span>})</p>
                 </div>
               </div>
@@ -1253,25 +1259,15 @@
               </li>
               <li>
                 <span class="dl-slot" data-slot>原生 JS / Bridge</span>
-                <button
-                  type="button"
-                  class="dl-cmd"
-                  data-instant
-                  data-copy="npm i @v5md/view"
-                  title="点击复制安装命令"
-                >
+                <button type="button" class="dl-cmd" data-instant data-copy="npm i @v5md/view" title="点击复制安装命令">
                   npm i @v5md/view
                 </button>
                 <span class="req">无框架依赖；移动端加装 @v5md/bridge</span>
               </li>
             </ul>
             <div class="actions">
-              <a class="button button--ink" href="/samples/vue/" data-frame>
-                体验 Vue 示例
-              </a>
-              <a class="button button--line" href="/samples/react/" data-frame>
-                体验 React 示例
-              </a>
+              <a class="button button--ink" href="/samples/vue/" data-frame> 体验 Vue 示例 </a>
+              <a class="button button--line" href="/samples/react/" data-frame> 体验 React 示例 </a>
               <a
                 class="button button--line"
                 href="https://github.com/zyw/v5md"
@@ -1299,20 +1295,10 @@
           <li><a href="/samples/react/">React 示例</a></li>
           <li><a href="/llms.txt">llms.txt</a></li>
           <li>
-            <a
-              href="https://www.npmjs.com/package/@v5md/view"
-              target="_blank"
-              rel="noopener"
-              >npm</a
-            >
+            <a href="https://www.npmjs.com/package/@v5md/view" target="_blank" rel="noopener">npm</a>
           </li>
           <li>
-            <a
-              class="foot-social"
-              href="https://github.com/zyw/v5md"
-              target="_blank"
-              rel="noopener"
-            >
+            <a class="foot-social" href="https://github.com/zyw/v5md" target="_blank" rel="noopener">
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path
                   d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"

@@ -327,7 +327,7 @@ onUnmounted(() => {
             :aria-pressed="hasCustomPadding"
             :disabled="sourceMode"
             @click="
-              themeMenuOpen = false;
+              themeMenuOpen = false
               paddingMenuOpen = !paddingMenuOpen
             "
           >
@@ -372,7 +372,7 @@ onUnmounted(() => {
             aria-haspopup="menu"
             :aria-expanded="themeMenuOpen"
             @click="
-              paddingMenuOpen = false;
+              paddingMenuOpen = false
               themeMenuOpen = !themeMenuOpen
             "
           >
